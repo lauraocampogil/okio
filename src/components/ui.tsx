@@ -1,12 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, depth, fonts, outline, radius, size, space, type CandyName } from '@/theme';
+import { candy, colors, fonts, radius, shadow, size, space, type CandyName } from '@/theme';
 
 type Tone = 'display' | 'body';
 
-const SKIRT = 7; // how far the scales hang below a block
-const SCALE = 26; // width of one hanging scale
 
 export function Title({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   return <Text style={[styles.title, style]}>{children}</Text>;
@@ -17,42 +15,41 @@ export function Body({ children, style, tone = 'body' }: { children: ReactNode; 
 }
 
 /**
- * A chunky 3D block: a darker edge sits under the top face. Used for buttons, banners and cards.
- * When pressable, the face drops onto its edge while pressed.
+ * A soft surface: flat colour, generous rounding and a diffuse coloured shadow, no outline.
+ * Used for buttons, banners and cards. When pressable it eases down a little while pressed.
  */
-export function Block3D({
+export function Surface({
   colour = 'cream',
   children,
   onPress,
   style,
   faceStyle,
-  edge = depth.md,
   rounded = radius.pill,
-  scales = false,
+  lift = 'md',
 }: {
   colour?: CandyName;
   children: ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   faceStyle?: StyleProp<ViewStyle>;
-  edge?: number;
   rounded?: number;
-  /** Hang a row of Okio's scales under the edge instead of a flat bottom. */
-  scales?: boolean;
+  lift?: keyof typeof shadow;
 }) {
   const [pressed, setPressed] = useState(false);
   const c = candy[colour];
-  const drop = pressed ? edge : 0;
-  const content = (
-    <View style={[{ paddingBottom: edge }, onPress ? null : style]}>
-      {scales && <ScaleSkirt colour={c.edge} inset={Math.min(rounded, 28) * 0.6} />}
-      <View style={[StyleSheet.absoluteFill, styles.line, { top: edge, backgroundColor: c.edge, borderRadius: rounded }]} />
-      <View style={[styles.face, styles.line, { backgroundColor: c.top, borderRadius: rounded, transform: [{ translateY: drop }] }, faceStyle]}>
-        {children}
-      </View>
+  const face = (
+    <View
+      style={[
+        { backgroundColor: c.top, borderRadius: rounded, boxShadow: shadow[lift](c.glow) },
+        pressed && styles.pressed,
+        faceStyle,
+        onPress ? null : style,
+      ]}
+    >
+      {children}
     </View>
   );
-  if (!onPress) return content;
+  if (!onPress) return face;
   return (
     <Pressable
       accessibilityRole="button"
@@ -64,39 +61,28 @@ export function Block3D({
         onPress();
       }}
     >
-      {content}
+      {face}
     </Pressable>
   );
 }
 
-/** Row of overlapping half-scales that peeks out under a block: Okio's signature edge. */
-export function ScaleSkirt({ colour, inset = 16, count = 24 }: { colour: string; inset?: number; count?: number }) {
+export function Button({ label, colour = 'purple', onPress, style }: { label: string; colour?: CandyName; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
-    <View pointerEvents="none" style={[styles.skirt, { left: inset, right: inset }]}>
-      {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={[styles.scale, styles.line, { backgroundColor: colour }]} />
-      ))}
-    </View>
-  );
-}
-
-export function Button3D({ label, colour = 'purple', onPress, style }: { label: string; colour?: CandyName; onPress: () => void; style?: StyleProp<ViewStyle> }) {
-  return (
-    <Block3D colour={colour} onPress={onPress} style={style} faceStyle={styles.button} scales>
+    <Surface colour={colour} onPress={onPress} style={style} faceStyle={styles.button} lift="lg">
       <Text style={[styles.buttonLabel, { color: candy[colour].on }]}>{label}</Text>
-    </Block3D>
+    </Surface>
   );
 }
 
-/** A small white 3D pill with an icon and a number (battery, coins, streak). */
+/** A small white pill with an icon and a number (battery, coins, streak). */
 export function StatPill({ icon, value, label }: { icon: ReactNode; value: string | number; label: string }) {
   return (
-    <Block3D colour="cream" edge={depth.sm} faceStyle={styles.stat}>
+    <Surface colour="cream" lift="sm" faceStyle={styles.stat}>
       <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.statRow}>
         {icon}
         <Text style={styles.statValue}>{value}</Text>
       </View>
-    </Block3D>
+    </Surface>
   );
 }
 
@@ -110,23 +96,18 @@ export function Bubble({ text, style }: { text: string; style?: StyleProp<ViewSt
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
+  title: { fontFamily: fonts.displayBold, fontSize: size.xxl - 4, color: colors.ink, letterSpacing: -0.5 },
   body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
   bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
-  face: { overflow: 'hidden' },
-  line: { borderWidth: outline.width, borderColor: outline.color },
-  // extra scales wrap onto a hidden second row, so any width shows only whole scales
-  skirt: { position: 'absolute', bottom: -SKIRT, height: SCALE * 0.7, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', overflow: 'hidden' },
-  scale: { width: SCALE, height: SCALE * 0.7, marginHorizontal: -2, borderRadius: radius.pill },
+  pressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },
   button: { paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center' },
-  buttonLabel: { fontFamily: fonts.displayBold, fontSize: size.lg },
+  buttonLabel: { fontFamily: fonts.bodyBold, fontSize: size.lg, letterSpacing: -0.2 },
   stat: { paddingVertical: space.sm, paddingHorizontal: space.md },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  statValue: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
+  statValue: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
   bubble: {
     backgroundColor: colors.white,
-    borderWidth: outline.width,
-    borderColor: outline.color,
+    boxShadow: '0px 8px 24px rgba(30, 21, 48, 0.12)',
     borderRadius: radius.lg,
     paddingVertical: space.sm,
     paddingHorizontal: space.md,

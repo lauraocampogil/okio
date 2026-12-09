@@ -1,86 +1,80 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Ellipse, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, depth, fonts, outline, size } from '@/theme';
+import { candy, colors, fonts, size } from '@/theme';
 import type { LessonState } from '@/data/worlds';
 import { CheckIcon, LockIcon } from './icons';
 
-const R = 40; // radius of the scale dome
-const W = R * 2;
-const BASE = 8; // flat strip under the dome
-const H = R + BASE;
-const D = depth.lg;
+const D = 72; // orb diameter
+const BOX = D + 28;
 
-/** Dome with a short flat base: the outline of one of Okio's scales. */
-function dome(r: number, cx: number, baseY: number, base: number) {
-  return `M${cx - r} ${baseY} A${r} ${r} 0 0 1 ${cx + r} ${baseY} L${cx + r} ${baseY + base - 4} Q${cx + r} ${baseY + base} ${cx + r - 4} ${baseY + base} L${cx - r + 4} ${baseY + base} Q${cx - r} ${baseY + base} ${cx - r} ${baseY + base - 4} Z`;
-}
-
-/** Open arc (no base), for the layered growth rings inside a scale. */
-function arc(r: number, cx: number, baseY: number) {
-  return `M${cx - r} ${baseY} A${r} ${r} 0 0 1 ${cx + r} ${baseY}`;
+/** Mix a hex colour with white (0 = colour, 1 = white). */
+function tint(hex: string, amount: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (255 - c) * amount));
+  return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /**
- * A lesson on the map, drawn as one of Okio's back scales: a dome of layered rings
- * sitting on a darker copy of itself. done = pink with a tick, current = big yellow scale
- * that bobs, locked = lavender with a lock, boss = orange scale with a star.
+ * A lesson on the map, drawn as a small soft orb, like a tiny planet: light from the top left,
+ * a deeper tone at the bottom and a soft shadow on the ground. done = pink with a tick,
+ * current = bigger yellow orb with a glow that floats, locked = pale lilac with a lock, boss = purple with a star.
  */
 export function LessonNode({ state, number, boss, onPress }: { state: LessonState; number: number; boss?: boolean; onPress: () => void }) {
   const [pressed, setPressed] = useState(false);
-  const bob = useRef(new Animated.Value(0)).current;
+  const float = useRef(new Animated.Value(0)).current;
   const current = state === 'current';
-  const scale = current || boss ? 1.22 : 1;
+  const scale = (current || boss ? 1.18 : 1) * (pressed ? 0.94 : 1);
   const tone = boss ? candy.purple : state === 'done' ? candy.pink : current ? candy.yellow : candy.locked;
-  const dimmed = boss && state === 'locked';
+  const id = `orb-${number}-${state}`;
 
   useEffect(() => {
     if (!current) return;
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(bob, { toValue: -6, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(bob, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(float, { toValue: -6, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(float, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [current, bob]);
+  }, [current, float]);
 
   const label = boss ? 'Jefe final' : `Lección ${number}`;
   const stateLabel = state === 'done' ? 'hecha' : current ? 'siguiente' : 'bloqueada';
-  const drop = pressed ? D : 0;
-  const cx = R + 6;
-  const vbW = W + 12;
-  const vbH = H + D + 10;
+  const c = BOX / 2;
 
   return (
-    <Animated.View style={{ transform: [{ translateY: bob }, { scale }], opacity: dimmed ? 0.85 : 1 }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label}, ${stateLabel}`}
-        onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-          onPress();
-        }}
-        style={styles.hit}
-      >
-        <Svg width={vbW} height={vbH} viewBox={`0 0 ${vbW} ${vbH}`} style={styles.svg}>
-          {/* ground shadow */}
-          <Ellipse cx={cx} cy={R + BASE + D + 2} rx={R + 6} ry={7} fill={colors.ink} opacity={0.18} />
-          {/* current lesson: an extra halo ring, like a scale about to open */}
-          {current && <Path d={arc(R + 5, cx, R + 4)} stroke={colors.white} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.85} />}
-          {/* darker body underneath */}
-          <Path d={dome(R, cx, R + 4 + D, BASE)} fill={tone.edge} stroke={outline.color} strokeWidth={outline.width} />
-          {/* lit face, drops onto the body when pressed */}
-          <Path d={dome(R, cx, R + 4 + drop, BASE)} fill={tone.top} stroke={outline.color} strokeWidth={outline.width} strokeLinejoin="round" />
-          {/* layered growth rings */}
-          <Path d={arc(R * 0.74, cx, R + 4 + drop + BASE * 0.5)} stroke={tone.edge} strokeWidth={4} fill="none" opacity={0.55} />
-          <Path d={arc(R * 0.48, cx, R + 4 + drop + BASE * 0.5)} stroke={tone.edge} strokeWidth={4} fill="none" opacity={0.35} />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${stateLabel}`}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {});
+        onPress();
+      }}
+      style={styles.hit}
+    >
+      {/* ground shadow stays put while the orb floats */}
+      <Svg width={BOX} height={BOX} style={StyleSheet.absoluteFill}>
+        <Ellipse cx={c} cy={c + D / 2 + 4} rx={D * 0.42 * scale} ry={6} fill={colors.ink} opacity={0.16} />
+      </Svg>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: float }, { scale }] }]}>
+        <Svg width={BOX} height={BOX}>
+          <Defs>
+            <RadialGradient id={id} cx="36%" cy="30%" r="75%">
+              <Stop offset="0" stopColor={tint(tone.top, 0.45)} />
+              <Stop offset="0.55" stopColor={tone.top} />
+              <Stop offset="1" stopColor={tone.edge} />
+            </RadialGradient>
+          </Defs>
+          {current && <Circle cx={c} cy={c} r={D / 2 + 10} fill={tone.top} opacity={0.28} />}
+          {current && <Circle cx={c} cy={c} r={D / 2 + 5} fill={colors.white} opacity={0.55} />}
+          <Circle cx={c} cy={c} r={D / 2} fill={`url(#${id})`} />
         </Svg>
-        <View style={[styles.content, { transform: [{ translateY: drop }] }]}>
+        <View style={styles.content}>
           {boss ? (
             <Text style={[styles.number, { color: tone.on }]}>★</Text>
           ) : state === 'done' ? (
@@ -91,16 +85,15 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
             <Text style={[styles.number, { color: tone.on }]}>{number}</Text>
           )}
         </View>
-      </Pressable>
-    </Animated.View>
+      </Animated.View>
+    </Pressable>
   );
 }
 
-export const NODE_SIZE = { w: W + 12, h: H + D + 10 };
+export const NODE_SIZE = { w: BOX, h: BOX };
 
 const styles = StyleSheet.create({
-  hit: { width: NODE_SIZE.w, height: NODE_SIZE.h },
-  svg: { position: 'absolute', top: 0, left: 0 },
-  content: { position: 'absolute', left: 0, right: 0, top: R * 0.5, height: R * 0.6, alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: fonts.displayBold, fontSize: size.lg },
+  hit: { width: BOX, height: BOX },
+  content: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  number: { fontFamily: fonts.displayBold, fontSize: size.xl + 2 },
 });

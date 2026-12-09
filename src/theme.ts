@@ -1,12 +1,12 @@
 /**
- * Okio design tokens. Sticker style: cream base, vivid flat colours, thick black outlines, chunky 3D blocks.
+ * Okio design tokens. Soft premium: warm cream base, vivid but calm colours, no outlines, diffuse coloured shadows.
  * Every screen uses these tokens only: never a literal colour, radius or font size.
  */
 export const colors = {
-  cream: '#FFF4E3',
+  cream: '#FBF6EE',
   creamDeep: '#F1E2C8',
   card: '#FFFFFF',
-  ink: '#1A1033',
+  ink: '#1E1530',
   inkSoft: '#4A3F66',
   muted: '#7A6F8F',
   white: '#FFFFFF',
@@ -14,16 +14,16 @@ export const colors = {
   tabOff: '#6E6880',
 } as const;
 
-/** Vivid colours, each with its darker "3D" edge. */
+/** Vivid colours: face, a deeper tone for depth on the map, text colour on top, and the shadow glow. */
 export const candy = {
-  purple: { top: '#7C5CFF', edge: '#5A3BD9', on: '#FFFFFF' },
-  pink: { top: '#FF5FA2', edge: '#C23177', on: '#FFFFFF' },
-  lime: { top: '#B6F23B', edge: '#86B81E', on: '#1A1033' },
-  blue: { top: '#3D7BFF', edge: '#2A5CD6', on: '#FFFFFF' },
-  yellow: { top: '#FFD23F', edge: '#D9A400', on: '#5A3A00' },
-  cream: { top: '#FFFFFF', edge: '#E9DCC6', on: '#1A1033' },
-  locked: { top: '#D9CCFF', edge: '#A894E8', on: '#6B5BB0' },
-  okio: { top: '#FF5FA2', edge: '#7C5CFF', on: '#FFFFFF' },
+  purple: { top: '#6B4EFF', edge: '#4B32D1', on: '#FFFFFF', glow: 'rgba(107, 78, 255, 0.35)' },
+  pink: { top: '#FF5FA2', edge: '#D8427F', on: '#FFFFFF', glow: 'rgba(255, 95, 162, 0.35)' },
+  lime: { top: '#B6F23B', edge: '#8DC51F', on: '#1E1530', glow: 'rgba(141, 197, 31, 0.35)' },
+  blue: { top: '#3D7BFF', edge: '#2A5CD6', on: '#FFFFFF', glow: 'rgba(61, 123, 255, 0.35)' },
+  yellow: { top: '#FFD23F', edge: '#E5AE12', on: '#4A3300', glow: 'rgba(229, 174, 18, 0.4)' },
+  cream: { top: '#FFFFFF', edge: '#EDE4D6', on: '#1E1530', glow: 'rgba(30, 21, 48, 0.10)' },
+  locked: { top: '#E4DCFF', edge: '#C3B4F5', on: '#7B6BC4', glow: 'rgba(123, 107, 196, 0.18)' },
+  okio: { top: '#FF5FA2', edge: '#6B4EFF', on: '#FFFFFF', glow: 'rgba(255, 95, 162, 0.35)' },
 } as const;
 
 export type CandyName = keyof typeof candy;
@@ -45,14 +45,18 @@ export const savanna = {
 } as const;
 
 export const fonts = {
-  display: 'BricolageGrotesque_700Bold',
-  displayBold: 'BricolageGrotesque_800ExtraBold',
-  body: 'BricolageGrotesque_500Medium',
-  bodyBold: 'BricolageGrotesque_700Bold',
+  display: 'Fraunces_500Medium',
+  displayBold: 'Fraunces_600SemiBold',
+  body: 'Figtree_500Medium',
+  bodyBold: 'Figtree_700Bold',
 } as const;
 
-/** The sticker outline every block, node and drawing gets. */
-export const outline = { width: 3, color: '#111111' } as const;
+/** Diffuse shadows tinted with the surface's own colour (pass `candy[x].glow`). */
+export const shadow = {
+  sm: (glow: string) => `0px 4px 12px ${glow}`,
+  md: (glow: string) => `0px 10px 24px ${glow}`,
+  lg: (glow: string) => `0px 14px 32px ${glow}`,
+} as const;
 
 export const size = {
   xs: 12,

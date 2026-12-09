@@ -4,11 +4,11 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SavannaScene, MAP_H, MAP_W, spots } from '@/components/SavannaScene';
 import { LessonNode, NODE_SIZE } from '@/components/LessonNode';
-import { Block3D, Bubble, StatPill } from '@/components/ui';
+import { Bubble, StatPill, Surface } from '@/components/ui';
 import { ScaleBadge } from '@/components/ScaleBadge';
 import { BatteryIcon, CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonState, progress, worlds } from '@/data/worlds';
-import { candy, colors, depth, fonts, radius, size, space } from '@/theme';
+import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 const okioWave = require('../../../assets/okio/wave.png');
 
@@ -73,7 +73,7 @@ export default function RouteScreen() {
           <StatPill label="Monedas" value={progress.coins} icon={<CoinIcon />} />
           <StatPill label="Días sin esconderte" value={progress.streak} icon={<FlameIcon color={candy.okio.top} />} />
         </View>
-        <Block3D colour={world.colour} edge={depth.md} rounded={radius.pill} faceStyle={styles.banner} scales>
+        <Surface colour={world.colour} rounded={radius.pill} faceStyle={styles.banner}>
           <View style={styles.bannerRow}>
             <ScaleBadge number={1} colour={world.colour} />
             <View style={styles.bannerText}>
@@ -81,7 +81,7 @@ export default function RouteScreen() {
               <Text style={styles.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>{world.name}</Text>
             </View>
           </View>
-        </Block3D>
+        </Surface>
       </View>
     </View>
   );
@@ -91,9 +91,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   node: { position: 'absolute' },
   okio: { position: 'absolute', width: 96, height: 108, alignItems: 'center' },
-  okioImg: { width: 92, height: 108 },
-  bubbleRight: { position: 'absolute', bottom: 112, left: 0, width: 170 },
-  bubbleLeft: { position: 'absolute', bottom: 112, right: 0, width: 170 },
+  okioImg: { width: 100, height: 108 },
+  bubbleRight: { position: 'absolute', top: 122, left: 0, width: 170 },
+  bubbleLeft: { position: 'absolute', top: 122, right: 0, width: 170 },
   header: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: space.lg, gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
   banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.xl },

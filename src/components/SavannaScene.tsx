@@ -1,7 +1,8 @@
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { outline, savanna } from '@/theme';
+import { savanna } from '@/theme';
 
-const LINE = { stroke: outline.color, strokeWidth: outline.width, strokeLinejoin: 'round' as const };
+/** No outlines in the soft style: shapes are read by their colour and their shadows. */
+const LINE = {};
 
 /** Design space for the world map: everything is laid out in this box and scaled to the screen. */
 export const MAP_W = 390;
@@ -11,7 +12,7 @@ export type Point = { x: number; y: number };
 
 /** Lesson spots, top (lesson 1, done first) down to the termite-mound boss at the bottom. */
 export const spots: Point[] = [
-  { x: 195, y: 260 },
+  { x: 195, y: 295 },
   { x: 285, y: 385 },
   { x: 175, y: 510 },
   { x: 90, y: 635 },
@@ -38,6 +39,8 @@ const terrain = {
   grassTop: '#86DA42',
   grassSide: '#4E9E22',
   shadow: '#1A1033',
+  padTop: '#FFE7B8',
+  padSide: '#E2B66A',
   roadEdge: '#E7C99B',
   rockTop: '#C9B8FF',
   rockSide: '#8F7BE0',
@@ -56,12 +59,26 @@ function roadPath(points: Point[]) {
   }, '');
 }
 
-/** A terrain band: darker side face shifted down, lit top on top of it. */
-function Terrace({ d, top, side, lip = 16 }: { d: string; top: string; side: string; lip?: number }) {
+/**
+ * A terrain step seen from below: the darker cliff face shows on top, a soft contact shadow
+ * under it, then the walkable top surface. Further steps sit higher, like climbing a hill.
+ */
+function Terrace({ d, top, side, lip = 26 }: { d: string; top: string; side: string; lip?: number }) {
   return (
     <G>
-      <Path d={d} fill={side} transform={`translate(0 ${lip})`} {...LINE} />
-      <Path d={d} fill={top} {...LINE} />
+      <Path d={d} fill={side} {...LINE} />
+      <Path d={d} fill={terrain.shadow} opacity={0.22} transform={`translate(0 ${lip})`} />
+      <Path d={d} fill={top} transform={`translate(0 ${lip + 6})`} {...LINE} />
+    </G>
+  );
+}
+
+/** A little round platform under each lesson so it sits on the ground, not floating. */
+function Pad({ x, y }: { x: number; y: number }) {
+  return (
+    <G>
+      <Ellipse cx={x} cy={y + 9} rx={54} ry={16} fill={terrain.padSide} {...LINE} />
+      <Ellipse cx={x} cy={y} rx={54} ry={16} fill={terrain.padTop} {...LINE} />
     </G>
   );
 }
@@ -97,7 +114,7 @@ function Rock({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 function Grass({ x, y }: { x: number; y: number }) {
   return (
     <G>
-      <Path d={`M${x} ${y} C${x - 2} ${y - 6} ${x - 6} ${y - 10} ${x - 7} ${y - 14} C${x - 3} ${y - 11} ${x} ${y - 7} ${x + 1} ${y} Z`} fill={terrain.limeSide} {...LINE} strokeWidth={2} />
+      <Path d={`M${x} ${y} C${x - 2} ${y - 6} ${x - 6} ${y - 10} ${x - 7} ${y - 14} C${x - 3} ${y - 11} ${x} ${y - 7} ${x + 1} ${y} Z`} fill={terrain.limeSide} />
       <Path d={`M${x} ${y} C${x} ${y - 7} ${x + 1} ${y - 13} ${x + 2} ${y - 18} C${x + 4} ${y - 12} ${x + 3} ${y - 6} ${x + 3} ${y} Z`} fill={terrain.grassTop} />
       <Path d={`M${x + 2} ${y} C${x + 4} ${y - 5} ${x + 8} ${y - 9} ${x + 10} ${y - 12} C${x + 8} ${y - 7} ${x + 6} ${y - 3} ${x + 5} ${y} Z`} fill={terrain.limeSide} />
     </G>
@@ -149,14 +166,14 @@ export function SavannaScene({ width }: { width: number }) {
       <Cloud x={60} y={480} s={0.7} />
 
       {/* terraces, back to front */}
-      <Terrace d="M0 470 C70 400 150 450 220 410 S340 380 390 420 L390 1560 L0 1560 Z" top={terrain.pinkTop} side={terrain.pinkSide} lip={18} />
-      <Ellipse cx={195} cy={314} rx={112} ry={28} fill={terrain.limeSide} {...LINE} />
-      <Ellipse cx={195} cy={300} rx={110} ry={26} fill={terrain.limeTop} {...LINE} />
-      <Terrace d="M0 640 C90 590 170 650 260 600 S360 580 390 600 L390 1560 L0 1560 Z" top={terrain.limeTop} side={terrain.limeSide} lip={18} />
-      <Terrace d="M0 900 C80 860 180 920 270 870 S370 860 390 880 L390 1560 L0 1560 Z" top={terrain.lime2Top} side={terrain.lime2Side} lip={16} />
-      <Terrace d="M0 1080 C100 1030 200 1100 300 1050 S380 1040 390 1050 L390 1560 L0 1560 Z" top={terrain.goldTop} side={terrain.goldSide} lip={18} />
-      <Terrace d="M0 1350 C90 1310 210 1370 300 1330 S380 1320 390 1330 L390 1560 L0 1560 Z" top={terrain.gold2Top} side={terrain.gold2Side} lip={16} />
-      <Terrace d="M0 1490 C120 1460 260 1500 390 1470 L390 1560 L0 1560 Z" top={terrain.grassTop} side={terrain.grassSide} lip={12} />
+      <Terrace d="M0 470 C70 400 150 450 220 410 S340 380 390 420 L390 1560 L0 1560 Z" top={terrain.pinkTop} side={terrain.pinkSide} />
+      <Ellipse cx={195} cy={344} rx={112} ry={28} fill={terrain.limeSide} {...LINE} />
+      <Ellipse cx={195} cy={330} rx={110} ry={26} fill={terrain.limeTop} {...LINE} />
+      <Terrace d="M0 640 C90 590 170 650 260 600 S360 580 390 600 L390 1560 L0 1560 Z" top={terrain.limeTop} side={terrain.limeSide} />
+      <Terrace d="M0 900 C80 860 180 920 270 870 S370 860 390 880 L390 1560 L0 1560 Z" top={terrain.lime2Top} side={terrain.lime2Side} />
+      <Terrace d="M0 1080 C100 1030 200 1100 300 1050 S380 1040 390 1050 L390 1560 L0 1560 Z" top={terrain.goldTop} side={terrain.goldSide} />
+      <Terrace d="M0 1350 C90 1310 210 1370 300 1330 S380 1320 390 1330 L390 1560 L0 1560 Z" top={terrain.gold2Top} side={terrain.gold2Side} />
+      <Terrace d="M0 1490 C120 1460 260 1500 390 1470 L390 1560 L0 1560 Z" top={terrain.grassTop} side={terrain.grassSide} />
 
       {/* trees, rocks and grass */}
       <Acacia x={330} y={650} s={1.1} />
@@ -174,10 +191,15 @@ export function SavannaScene({ width }: { width: number }) {
       <Grass x={40} y={760} />
 
       {/* the road: darker edge underneath, cream surface, yellow dots */}
-      <Path d={road} fill="none" stroke={outline.color} strokeWidth={32} strokeLinecap="round" transform="translate(0 5)" />
-      <Path d={road} fill="none" stroke={outline.color} strokeWidth={32} strokeLinecap="round" />
+      <Path d={road} fill="none" stroke={terrain.shadow} opacity={0.14} strokeWidth={30} strokeLinecap="round" transform="translate(0 7)" />
+      <Path d={road} fill="none" stroke={terrain.roadEdge} strokeWidth={28} strokeLinecap="round" transform="translate(0 4)" />
       <Path d={road} fill="none" stroke={savanna.road} strokeWidth={26} strokeLinecap="round" />
       <Path d={road} fill="none" stroke={savanna.roadDots} strokeWidth={4} strokeLinecap="round" strokeDasharray="2 12" />
+
+      {/* platforms under the lessons (the boss stands on its mound) */}
+      {spots.slice(0, -1).map((p, i) => (
+        <Pad key={i} x={p.x} y={p.y + 30} />
+      ))}
 
       {/* termite mound boss: lit left half, shaded right half, ground shadow */}
       <G transform="translate(195 1450)">

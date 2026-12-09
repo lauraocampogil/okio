@@ -37,14 +37,6 @@ and bobbing (next), lavender with a lock (locked).
 | La montaña de la persuasión | Persuading and negotiating | Asking for a raise |
 | La ciudad del networking | Meeting new people | An event where you know nobody |
 
-## Signature: Okio's scales
-
-Everything that would be a plain disc or rectangle in other apps borrows the layered scales on Okio's back:
-
-- **Lesson nodes** are scale domes (`LessonNode`): a half-dome with two growth rings, sitting on a darker copy of itself. Pressing drops the face onto the body.
-- **Buttons and banners** hang a row of half-scales under their edge (`ScaleSkirt`, `Block3D scales`).
-- **World badge** (`ScaleBadge`): cream medallion with nested scale rings and the world number.
-- **Map direction:** lesson 1 is at the top and the route goes down; the boss waits at the bottom of each world.
 
 ## Sarcasm everywhere
 
@@ -57,8 +49,13 @@ Name the real thing, then undercut it with a short aside. Never mean about the u
 - Missions end with a cheeky rule: "Esconderte en el baño no cuenta."
 - Exceptions: tab names, accessibility labels and errors that block the user stay plain and clear.
 
-## Illustration style (mascot and UI)
+## Look: soft premium (current direction)
 
-Thick black outlines (`outline` token, 3 px) and flat vivid colours: pink, purple, lime and cream. No white sticker border, no gradients, no glossy highlights.
-Okio is a chubby pangolin with pink, purple and lime scales, a cream face and belly, and half-closed, unimpressed eyes. The poses live in `assets/okio/` (wave, ball, mic, head).
-The same outline goes on blocks, lesson nodes, bubbles and every drawing in the world maps.
+Calm and premium, never "gamey": think a modern companion app, not an arcade.
+
+- **No outlines, no hard 3D edges, no shine stripes.** Depth comes from diffuse shadows tinted with the surface colour (`shadow.sm/md/lg(candy[x].glow)`).
+- **Buttons** (`Button`, `Surface`): flat pill, sans label, soft coloured shadow, they ease to 97 % when pressed.
+- **Lessons** (`LessonNode`): small soft orbs lit from the top left, like tiny planets. The next one is bigger, glows and floats slowly.
+- **Type**: Fraunces (soft serif) for titles and numbers, Figtree for everything else (`fonts`).
+- **World map**: steps seen from below (cliff face, contact shadow, top surface), round sand platforms under the lessons, no outlines.
+- **Map direction:** lesson 1 at the top, the boss at the bottom of each world.

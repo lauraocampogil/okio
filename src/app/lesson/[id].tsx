@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Block3D, Body, Button3D, Title } from '@/components/ui';
+import { Body, Button, Surface, Title } from '@/components/ui';
 import { findLesson, lessonState, progress } from '@/data/worlds';
 import { colors, fonts, radius, size, space } from '@/theme';
 
@@ -37,16 +37,16 @@ export default function LessonSheet() {
       <Title style={styles.center}>{lesson.title}</Title>
       <Body style={styles.center}>{lesson.okio}</Body>
 
-      <Block3D colour="cream" rounded={radius.lg} faceStyle={styles.mission} style={styles.full}>
+      <Surface colour="cream" rounded={radius.lg} faceStyle={styles.mission} style={styles.full}>
         <Text style={styles.missionKicker}>Misión en la vida real (sí, fuera del móvil)</Text>
         <Text style={styles.missionText}>{lesson.mission}</Text>
-      </Block3D>
+      </Surface>
 
       <View style={styles.spacer} />
       {locked ? (
-        <Button3D label="Todavía no. Paciencia." colour="locked" onPress={() => router.back()} style={styles.full} />
+        <Button label="Todavía no. Paciencia." colour="locked" onPress={() => router.back()} style={styles.full} />
       ) : (
-        <Button3D label={state === 'done' ? 'Otra vez, por si acaso' : 'Vale, vamos. Qué remedio.'} colour="purple" onPress={() => router.back()} style={styles.full} />
+        <Button label={state === 'done' ? 'Otra vez, por si acaso' : 'Vale, vamos. Qué remedio.'} colour="purple" onPress={() => router.back()} style={styles.full} />
       )}
     </View>
   );
