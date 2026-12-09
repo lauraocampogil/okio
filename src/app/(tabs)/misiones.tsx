@@ -68,7 +68,7 @@ export default function MissionsScreen() {
         </View>
         <View style={styles.okioRow}>
           <Okio pose="wave" size={84} wearing={p.wearing} />
-          <OkioSays text="Las misiones se hacen fuera del móvil. Lo sé. A mí también me horroriza." tail="left" style={{ flex: 1 }} />
+          <OkioSays text="Las misiones se hacen fuera del móvil. Ahí es donde se nota." tail="left" style={{ flex: 1 }} />
         </View>
 
         {/* daily chest */}
@@ -81,7 +81,7 @@ export default function MissionsScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[styles.cardTitle, { color: candy.yellow.on }]}>Cofre del día</Text>
             <Text style={[styles.cardText, { color: candy.yellow.on }]}>
-              {chestWin ? `¡+${chestWin} monedas! Vuelve mañana.` : chestOpen ? 'Ya lo has abierto hoy. Vuelve mañana.' : 'Tócalo. No muerde. Creo.'}
+              {chestWin ? `¡+${chestWin} monedas! Vuelve mañana.` : chestOpen ? 'Ya lo has abierto hoy. Vuelve mañana.' : 'Tócalo para abrirlo.'}
             </Text>
           </View>
         </Surface>
@@ -90,10 +90,10 @@ export default function MissionsScreen() {
         <Surface colour="pink" rounded={radius.xl} faceStyle={styles.block}>
           <Text style={styles.cardTitleW}>¿Te atreves?</Text>
           <Text style={styles.cardTextW}>
-            {dareText ?? 'Un reto pequeño de la vida real al día. Gira y acepta lo que salga. Sin trampas.'}
+            {dareText ?? 'Un reto pequeño de la vida real al día. Gira y acepta lo que salga.'}
           </Text>
           {dareToday?.done ? (
-            <Text style={styles.cardTextW}>Hecho. +{REWARD.dare} monedas. Okio está orgulloso. No se lo digas.</Text>
+            <Text style={styles.cardTextW}>Hecho. +{REWARD.dare} monedas.</Text>
           ) : dareToday ? (
             <Button label={`Lo he hecho (+${REWARD.dare})`} colour="cream" onPress={finishDare} />
           ) : (
@@ -106,7 +106,7 @@ export default function MissionsScreen() {
         {open.length === 0 ? (
           <Surface colour="cream" rounded={radius.lg} faceStyle={styles.block}>
             <Text style={styles.cardText}>
-              {p.lessonsDone.length === 0 ? 'Termina tu primera lección y aquí aparecerá tu primera misión real.' : 'No tienes misiones pendientes. ¿Quién eres?'}
+              {p.lessonsDone.length === 0 ? 'Termina tu primera lección y aquí aparecerá tu primera misión real.' : 'No tienes misiones pendientes. Bien hecho.'}
             </Text>
             {p.lessonsDone.length === 0 && <Button label="Ir al camino" colour="purple" onPress={() => router.navigate('/')} />}
           </Surface>
@@ -119,7 +119,7 @@ export default function MissionsScreen() {
             </Surface>
           ))
         )}
-        {doneCount > 0 && <Text style={styles.small}>{doneCount} misiones reales completadas. Fuera del móvil. Increíble.</Text>}
+        {doneCount > 0 && <Text style={styles.small}>{doneCount} misiones reales completadas.</Text>}
 
         {/* 30-day season */}
         <Text style={styles.section}>Temporada de 30 días</Text>

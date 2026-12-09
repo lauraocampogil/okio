@@ -3,10 +3,10 @@ export type Item = { id: string; name: string; price: number; okio: string; slot
 
 export const outfits: Item[] = [
   { id: 'gorro', name: 'Gorro de fiesta', price: 40, okio: 'Para fiestas a las que no pienso ir.', slot: 'head' },
-  { id: 'gafas', name: 'Gafas de «no te veo»', price: 60, okio: 'Si yo no te veo, tú no me ves. Ciencia.', slot: 'eyes' },
-  { id: 'lazo', name: 'Lazo de primera cita', price: 70, okio: 'Elegante. Nervioso. Pero elegante.', slot: 'neck' },
+  { id: 'gafas', name: 'Gafas de «no te veo»', price: 60, okio: 'Si no te veo, no me ves.', slot: 'eyes' },
+  { id: 'lazo', name: 'Lazo de primera cita', price: 70, okio: 'Elegante.', slot: 'neck' },
   { id: 'bufanda', name: 'Bufanda de «no estoy nervioso»', price: 90, okio: 'Lo estoy. Pero abrigado.', slot: 'neck' },
-  { id: 'corona', name: 'Corona del small talk', price: 150, okio: 'Me la he ganado. Bueno, me la has comprado.', slot: 'head' },
+  { id: 'corona', name: 'Corona del small talk', price: 150, okio: 'Me queda bien.', slot: 'head' },
 ];
 
 /** Coin packs (real payments switch on with the App Store release). */

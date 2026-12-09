@@ -8,9 +8,14 @@ import type { Step } from '@/data/lessons';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
+/** Short, natural reactions from Okio after an answer (not a joke every time). */
+const RIGHT = ['Eso es.', 'Bien.', 'Exacto.', 'Correcto.', 'Mira tú.', 'Así se hace.'];
+const WRONG = ['Casi.', 'No del todo.', 'Mmm, no.', 'Pues no.', 'Esta engaña.'];
+const pick = (list: string[], seed: number) => list[seed % list.length];
+
 /**
- * Plays a list of steps one by one: Okio talks, ideas, scenario questions and "say it out loud".
- * A wrong answer costs a bar of social battery when `usesBattery` is on; at zero the lesson pauses.
+ * Plays a lesson Duolingo-style: one question per screen, tap an answer, and a strip slides up from the
+ * bottom with the one-line takeaway. A wrong answer costs a bar of social battery when `usesBattery` is on.
  */
 export function LessonPlayer({
   steps,
@@ -29,6 +34,9 @@ export function LessonPlayer({
   const [mistakes, setMistakes] = useState(0);
   const step = steps[i];
   const empty = usesBattery && p.battery === 0 && picked === null;
+  const isQuestion = step.kind === 'tf' || step.kind === 'choice' || step.kind === 'fill';
+  const correct = step.kind === 'tf' ? (step.answer ? 0 : 1) : step.kind === 'choice' || step.kind === 'fill' ? step.correct : -1;
+  const right = picked !== null && picked === correct;
 
   const next = () => {
     setPicked(null);
@@ -36,16 +44,31 @@ export function LessonPlayer({
     else setI(i + 1);
   };
 
-  const choose = (n: number) => {
-    if (step.kind !== 'choice' || picked !== null) return;
+  const answer = (n: number) => {
+    if (!isQuestion || picked !== null) return;
     setPicked(n);
-    if (n === step.correct) {
+    if (n === correct) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } else {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
       setMistakes((m) => m + 1);
       if (usesBattery) loseBattery();
     }
+  };
+
+  const option = (label: string, n: number, wide = true) => {
+    const isRight = picked !== null && n === correct;
+    const isWrong = picked === n && n !== correct;
+    return (
+      <Pressable
+        key={n}
+        accessibilityRole="button"
+        onPress={() => answer(n)}
+        style={[wide ? styles.option : styles.chip, isRight && styles.optionRight, isWrong && styles.optionWrong, picked !== null && !isRight && !isWrong && styles.optionDim]}
+      >
+        <Text style={wide ? styles.optionText : styles.chipText}>{label}</Text>
+      </Pressable>
+    );
   };
 
   return (
@@ -71,10 +94,10 @@ export function LessonPlayer({
           <Okio pose="ball" size={150} mood="shy" />
           <Title style={styles.tc}>Batería social a cero</Title>
           <Body style={styles.tc}>
-            Yo también me apago. {nextBarIn ? `Te vuelve una barra en ${nextBarIn} min.` : ''} Hacer una misión real la recarga entera.
+            {nextBarIn ? `Vuelve una barra en ${nextBarIn} min. ` : ''}Una misión real la recarga entera.
           </Body>
-          <Button label={`Recargar ahora (50 monedas)`} colour="pink" onPress={() => refillBattery()} style={styles.full} />
-          <Button label="Vale, me voy a la siesta" colour="cream" onPress={onExit} style={styles.full} />
+          <Button label="Recargar ahora (50 monedas)" colour="pink" onPress={() => refillBattery()} style={styles.full} />
+          <Button label="Vale, lo dejo por hoy" colour="cream" onPress={onExit} style={styles.full} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
@@ -87,10 +110,19 @@ export function LessonPlayer({
 
           {step.kind === 'idea' && (
             <View style={{ gap: space.lg }}>
-              <Text style={styles.kicker}>La idea</Text>
               <Title>{step.title}</Title>
               <Body style={styles.ideaText}>{step.text}</Body>
-              {step.source ? <Text style={styles.source}>Fuente: {step.source}</Text> : null}
+            </View>
+          )}
+
+          {step.kind === 'tf' && (
+            <View style={{ gap: space.xl }}>
+              <Text style={styles.kicker}>¿Verdad o mito?</Text>
+              <Title style={styles.prompt}>{step.statement}</Title>
+              <View style={styles.tfRow}>
+                {option('Verdad', 0, false)}
+                {option('Mito', 1, false)}
+              </View>
             </View>
           )}
 
@@ -98,26 +130,17 @@ export function LessonPlayer({
             <View style={{ gap: space.md }}>
               <Text style={styles.kicker}>¿Qué harías?</Text>
               <Title style={styles.prompt}>{step.prompt}</Title>
-              {step.options.map((o, n) => {
-                const isRight = picked !== null && n === step.correct;
-                const isWrong = picked === n && n !== step.correct;
-                return (
-                  <Pressable
-                    key={n}
-                    accessibilityRole="button"
-                    onPress={() => choose(n)}
-                    style={[styles.option, isRight && styles.optionRight, isWrong && styles.optionWrong, picked !== null && !isRight && !isWrong && styles.optionDim]}
-                  >
-                    <Text style={styles.optionText}>{o}</Text>
-                  </Pressable>
-                );
-              })}
-              {picked !== null && (
-                <View style={styles.feedback}>
-                  <Okio pose={picked === step.correct ? 'wave' : 'ball'} size={74} mood={picked === step.correct ? 'idle' : 'shy'} />
-                  <OkioSays text={picked === step.correct ? step.right : step.wrong} tail="left" style={{ flex: 1 }} />
-                </View>
-              )}
+              {step.options.map((o, n) => option(o, n))}
+            </View>
+          )}
+
+          {step.kind === 'fill' && (
+            <View style={{ gap: space.xl }}>
+              <Text style={styles.kicker}>Completa la frase</Text>
+              <Text style={styles.sentence}>
+                {step.before} <Text style={[styles.blank, picked !== null && { color: right ? candy.lime.edge : candy.pink.edge }]}>{picked !== null ? step.options[picked] : '______'}</Text> {step.after}
+              </Text>
+              <View style={styles.chips}>{step.options.map((o, n) => option(o, n, false))}</View>
             </View>
           )}
 
@@ -128,8 +151,8 @@ export function LessonPlayer({
               <Surface colour="yellow" rounded={radius.lg} faceStyle={styles.line}>
                 <Text style={styles.lineText}>«{step.line}»</Text>
               </Surface>
-              <View style={styles.feedback}>
-                <Okio pose="mic" size={74} />
+              <View style={styles.feedbackRow}>
+                <Okio pose="mic" size={70} />
                 <OkioSays text={step.tip} tail="left" style={{ flex: 1 }} />
               </View>
             </View>
@@ -137,22 +160,40 @@ export function LessonPlayer({
         </ScrollView>
       )}
 
-      {!empty && (
-        <View style={styles.bottom}>
-          {step.kind === 'choice' ? (
-            picked !== null ? <Button label="Seguir" colour={picked === step.correct ? 'purple' : 'pink'} onPress={next} /> : null
-          ) : step.kind === 'say' ? (
-            <>
-              <Button label="Ya lo he dicho en voz alta" colour="purple" onPress={next} />
-              <Pressable accessibilityRole="button" onPress={next} style={styles.skip}>
-                <Text style={styles.skipText}>Ahora no puedo hablar</Text>
-              </Pressable>
-            </>
-          ) : (
-            <Button label={step.kind === 'okio' ? 'Vale, Okio' : 'Entendido'} colour="purple" onPress={next} />
-          )}
-        </View>
-      )}
+      {/* bottom: the answer strip after a question, or the button to continue */}
+      {!empty &&
+        (isQuestion ? (
+          picked !== null ? (
+            <View style={[styles.sheet, { backgroundColor: right ? '#E9F9D2' : '#FFE3EE' }]}>
+              <View style={styles.feedbackRow}>
+                <Okio pose={right ? 'wave' : 'ball'} size={58} mood={right ? 'idle' : 'shy'} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.verdict, { color: right ? candy.lime.edge : candy.pink.edge }]}>
+                    {right
+                      ? step.kind === 'choice' && step.right ? step.right : pick(RIGHT, i)
+                      : step.kind === 'choice' && step.wrong ? step.wrong : pick(WRONG, i)}
+                  </Text>
+                  <Text style={styles.why}>{step.why}</Text>
+                  {step.kind === 'tf' && step.source ? <Text style={styles.source}>{step.source}</Text> : null}
+                </View>
+              </View>
+              <Button label="Seguir" colour={right ? 'purple' : 'pink'} onPress={next} />
+            </View>
+          ) : null
+        ) : (
+          <View style={styles.bottom}>
+            {step.kind === 'say' ? (
+              <>
+                <Button label="Ya lo he dicho" colour="purple" onPress={next} />
+                <Pressable accessibilityRole="button" onPress={next} style={styles.skip}>
+                  <Text style={styles.skipText}>Ahora no puedo hablar</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Button label={step.kind === 'okio' ? 'Vamos' : 'Entendido'} colour="purple" onPress={next} />
+            )}
+          </View>
+        ))}
     </View>
   );
 }
@@ -169,18 +210,27 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.xl },
   tc: { textAlign: 'center' },
   bigSays: { maxWidth: 300 },
-  kicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.purple.edge, letterSpacing: 0.3 },
+  kicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.purple.edge },
   ideaText: { fontSize: size.lg, lineHeight: size.lg * 1.45 },
-  source: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
-  prompt: { fontSize: size.xl - 2 },
+  prompt: { fontSize: size.xl - 2, lineHeight: (size.xl - 2) * 1.25 },
+  tfRow: { flexDirection: 'row', gap: space.md },
   option: { padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.creamDeep },
+  chip: { flexGrow: 1, paddingVertical: space.lg, paddingHorizontal: space.lg, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.creamDeep, alignItems: 'center' },
   optionRight: { borderColor: candy.lime.edge, backgroundColor: '#F1FCD9' },
   optionWrong: { borderColor: candy.pink.edge, backgroundColor: '#FFE6F0' },
   optionDim: { opacity: 0.5 },
   optionText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
-  feedback: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
+  chipText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, textAlign: 'center' },
+  sentence: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.4 },
+  blank: { color: candy.purple.top },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   line: { padding: space.xl },
   lineText: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: candy.yellow.on, lineHeight: (size.xl - 2) * 1.3 },
+  sheet: { padding: space.lg, gap: space.md, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
+  verdict: { fontFamily: fonts.displayBold, fontSize: size.lg },
+  why: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.35 },
+  source: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
   bottom: { padding: space.lg, gap: space.sm },
   full: { alignSelf: 'stretch' },
   skip: { alignItems: 'center', padding: space.sm },

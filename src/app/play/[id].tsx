@@ -15,9 +15,9 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
 function jumpTest(id: string): Step[] {
   const pool = lessonsBefore(id)
     .filter((l) => playable(l.id))
-    .flatMap((l) => (lessonSteps[l.id] ?? []).filter((s) => s.kind === 'choice'));
+    .flatMap((l) => (lessonSteps[l.id] ?? []).filter((s) => s.kind === 'choice' || s.kind === 'tf' || s.kind === 'fill'));
   const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
-  return [{ kind: 'okio', text: 'Examen sorpresa. Bueno, no tan sorpresa: lo has pedido tú. Puedes fallar una, no más.' }, ...picked];
+  return [{ kind: 'okio', text: 'Un examen rápido. Puedes fallar una, no más.' }, ...picked];
 }
 
 /** Plays a lesson (or the skip-ahead test) and shows what you earned. */
@@ -59,7 +59,7 @@ export default function Play() {
           {isJump ? (
             <>
               <OkioSays
-                text={result.passed ? 'Vale, lo sabías. Me has impresionado. Un poco.' : `Has fallado ${result.mistakes}. Mejor vamos paso a paso. Sin prisa.`}
+                text={result.passed ? 'Lo sabías. Te salto esas lecciones.' : `Has fallado ${result.mistakes}. Mejor vamos paso a paso.`}
                 tail="bottom"
                 style={styles.says}
               />
@@ -69,7 +69,7 @@ export default function Play() {
           ) : (
             <>
               <OkioSays
-                text={result.mistakes === 0 ? 'Cero fallos. ¿Quién eres y qué has hecho con la persona tímida?' : 'Hecho. Con algún tropiezo, como debe ser.'}
+                text={result.mistakes === 0 ? 'Cero fallos. Muy bien.' : 'Hecho. Los fallos también cuentan: así se aprende.'}
                 tail="bottom"
                 style={styles.says}
               />

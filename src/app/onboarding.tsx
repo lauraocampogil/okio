@@ -58,11 +58,11 @@ export default function Onboarding() {
 
   switch (step) {
     case 'hola':
-      okio = 'Hola. Soy Okio. Me enrollo en bola cuando alguien me habla. Vamos a arreglarlo. A los dos.';
+      okio = 'Hola. Soy Okio. Cuando alguien me habla, me enrollo en bola. Vamos a trabajar en eso. Los dos.';
       cta = 'Hola, Okio';
       break;
     case 'nombre':
-      okio = '¿Cómo te llamo? Prometo no usarlo en vano.';
+      okio = '¿Cómo te llamas?';
       body = <TextInput value={a.name} onChangeText={(name) => setA({ ...a, name })} placeholder="Tu nombre" placeholderTextColor={colors.muted} style={s.input} autoFocus maxLength={24} />;
       canGo = a.name.trim().length > 0;
       break;
@@ -72,7 +72,7 @@ export default function Onboarding() {
       canGo = !!a.focus;
       break;
     case 'para':
-      okio = '¿Y para qué lo quieres? Sin juzgar. Bueno, un poco.';
+      okio = '¿Para qué lo quieres?';
       body = whyOptions.map((o) => <Choice key={o} label={o} on={a.why === o} onPress={() => setA({ ...a, why: o })} />);
       canGo = !!a.why;
       break;
@@ -82,7 +82,7 @@ export default function Onboarding() {
       canGo = a.comfort > 0;
       break;
     case 'cuesta':
-      okio = '¿Qué situaciones te cuestan? Puedes elegir varias. Yo las elegiría todas.';
+      okio = '¿Qué situaciones te cuestan? Puedes elegir varias.';
       body = hardOptions.map((o) => (
         <Choice key={o} label={o} on={a.hard.includes(o)} onPress={() => setA({ ...a, hard: a.hard.includes(o) ? a.hard.filter((h) => h !== o) : [...a.hard, o] })} />
       ));
@@ -99,7 +99,7 @@ export default function Onboarding() {
     case 'r3': {
       const q = Number(step[1]);
       const item = reading[q];
-      okio = q === 0 ? 'Ahora una lectura rápida de tu estilo social. Tranquilidad: no es un examen. Es peor, es sobre ti.' : `Pregunta ${q + 1} de 4.`;
+      okio = q === 0 ? 'Cuatro preguntas sobre cómo eres con la gente. No hay respuestas malas.' : `Pregunta ${q + 1} de 4.`;
       body = (
         <>
           <Title style={s.q}>{item.q}</Title>
@@ -121,7 +121,7 @@ export default function Onboarding() {
       break;
     }
     case 'carta':
-      okio = 'Ya te tengo calado. Mira tu carta.';
+      okio = 'Esta es tu carta.';
       body = (
         <Surface colour={card.colour} rounded={radius.xl} faceStyle={s.card}>
           <Text style={[s.cardKicker, { color: candy[card.colour].on }]}>Tu estilo social</Text>
@@ -137,14 +137,14 @@ export default function Onboarding() {
           </View>
         </Surface>
       );
-      cta = 'Me encaja (más o menos)';
+      cta = 'Me encaja';
       break;
     case 'okio':
-      okio = 'Y yo, ¿cómo me llamo para ti? Okio está bien. Pero acepto sugerencias.';
+      okio = '¿Y yo cómo me llamo? Okio me gusta, pero tú decides.';
       body = <TextInput value={a.okioName} onChangeText={(okioName) => setA({ ...a, okioName })} placeholder="Okio" placeholderTextColor={colors.muted} style={s.input} maxLength={18} />;
       break;
     case 'pacto':
-      okio = `Último paso antes de empezar: un pacto. Mantén pulsado para firmarlo.`;
+      okio = 'Un pacto antes de empezar. Mantén pulsado para firmarlo.';
       body = (
         <Pact
           text={`Yo, ${a.name.trim()}, me comprometo a no esconderme ${a.minutes} minutos al día${focusWorld ? ` para mejorar en «${focusWorld.skill.toLowerCase()}»` : ''}.`}
@@ -154,7 +154,7 @@ export default function Onboarding() {
       cta = '';
       break;
     case 'plus':
-      okio = `${a.okioName.trim() || 'Okio'} está listo para conocerte de verdad. ¿Lo hacemos sin límites?`;
+      okio = `${a.okioName.trim() || 'Okio'} ya está listo. ¿Sin límites?`;
       body = (
         <Surface colour="purple" rounded={radius.xl} faceStyle={s.plus}>
           <Text style={s.plusTitle}>Okio Plus</Text>
@@ -250,7 +250,7 @@ function Pact({ text, onSigned }: { text: string; onSigned: () => void }) {
       </Surface>
       <Pressable accessibilityRole="button" accessibilityLabel="Mantén pulsado para firmar el pacto" onPressIn={start} onPressOut={stop} style={s.hold}>
         <Animated.View style={[s.holdFill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
-        <Text style={s.holdText}>{signed ? 'Firmado. No hay vuelta atrás.' : 'Mantén pulsado para firmar'}</Text>
+        <Text style={s.holdText}>{signed ? 'Firmado.' : 'Mantén pulsado para firmar'}</Text>
       </Pressable>
     </View>
   );

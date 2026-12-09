@@ -16,7 +16,7 @@ export default function LessonSheet() {
   if (!found) {
     return (
       <View style={styles.screen}>
-        <Title>Esta lección se ha escondido. Como yo.</Title>
+        <Title>No encuentro esta lección.</Title>
       </View>
     );
   }
@@ -27,9 +27,9 @@ export default function LessonSheet() {
   const canJump = state === 'locked' && ready;
 
   let okioLine = lesson.okio;
-  if (!ready) okioLine = 'Esta lección todavía está en el horno. Yo vigilo que no se queme.';
-  else if (canJump) okioLine = `¿Ya sabes todo esto? Demuéstramelo y te salto ${skipCount === 1 ? 'una lección' : `${skipCount} lecciones`}.`;
-  else if (p.battery === 0 && state !== 'done') okioLine = 'Tienes la batería social a cero. Hasta yo necesito una siesta.';
+  if (!ready) okioLine = 'Esta lección todavía no está lista.';
+  else if (canJump) okioLine = `¿Ya sabes esto? Haz el examen y te salto ${skipCount === 1 ? 'una lección' : `${skipCount} lecciones`}.`;
+  else if (p.battery === 0 && state !== 'done') okioLine = 'Tienes la batería social a cero. Descansa un poco.';
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom + space.xl }]}>
@@ -52,7 +52,7 @@ export default function LessonSheet() {
 
       <View style={styles.spacer} />
       {!ready ? (
-        <Button label="Vale, esperaré. Qué remedio." colour="locked" onPress={() => router.back()} style={styles.full} />
+        <Button label="Vale, esperaré" colour="locked" onPress={() => router.back()} style={styles.full} />
       ) : canJump ? (
         <>
           <Button label="Saltar hasta aquí" colour="purple" onPress={() => router.replace({ pathname: '/play/[id]', params: { id: `jump:${lesson.id}` } })} style={styles.full} />

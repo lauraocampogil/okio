@@ -1,381 +1,115 @@
 /**
- * Lesson content for world 1, La sabana del small talk.
+ * Lessons for world 1, La sabana del small talk.
  *
- * Every lesson follows the same short loop, built on how skills actually stick:
- * 1. Okio frames the fear (normalising it lowers anxiety).
- * 2. One idea, backed by research, in plain words.
- * 3. Scenario questions: deciding what to do in a real situation (retrieval practice beats rereading).
- * 4. Say it out loud: rehearsal makes the words available when nerves hit.
- * 5. A real-life mission: exposure in small steps is what changes behaviour.
- * Okio speaks in the first person, always a little sarcastic, never mean.
+ * Built like Duolingo or Ziggy: almost no reading. You answer first, then get one short line explaining why.
+ * Questioning yourself and getting instant feedback is what makes it stick (retrieval practice).
+ * Every lesson: a short line from Okio, 5–6 quick questions of mixed kinds, then one line to say out loud.
+ *
+ * Kinds:
+ * - tf: true or myth. One statement, tap Verdad or Mito.
+ * - choice: what would you do / which sounds better. 2–3 short options.
+ * - fill: complete the sentence with one of the chips.
+ * - say: one line to say out loud.
+ * `why` is the one-line takeaway shown after answering (right or wrong).
  */
 
 export type Step =
   | { kind: 'okio'; text: string }
   | { kind: 'idea'; title: string; text: string; source?: string }
-  | { kind: 'choice'; prompt: string; options: string[]; correct: number; right: string; wrong: string }
+  | { kind: 'tf'; statement: string; answer: boolean; why: string; source?: string }
+  | { kind: 'choice'; prompt: string; options: string[]; correct: number; why: string; right?: string; wrong?: string }
+  | { kind: 'fill'; before: string; after: string; options: string[]; correct: number; why: string }
   | { kind: 'say'; prompt: string; line: string; tip: string };
 
 export const lessonSteps: Record<string, Step[]> = {
   'sabana-1': [
-    { kind: 'okio', text: 'Antes de nada: yo me enrollo en bola cuando alguien me dice «hola». Tú vas mejor de lo que crees.' },
-    {
-      kind: 'idea',
-      title: 'El efecto foco',
-      text: 'Creemos que todo el mundo se fija en nosotros: el grano, la frase rara, el silencio. En realidad, los demás notan mucho menos de lo que imaginamos, porque están ocupados pensando en sí mismos.',
-      source: 'Gilovich y colegas, 2000, "efecto foco".',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Llegas a una clase con una mancha en la camiseta. ¿Cuánta gente crees que se da cuenta de verdad?',
-      options: ['Todo el mundo, obviamente', 'Bastante menos de los que crees', 'Nadie, jamás, nunca'],
-      correct: 1,
-      right: 'Exacto. Algunos quizá. La mayoría está pensando en su propia mancha.',
-      wrong: 'Mmm, no. Ni todos, ni nadie: bastante menos de los que tu cerebro te jura.',
-    },
-    {
-      kind: 'idea',
-      title: 'Le caes mejor de lo que piensas',
-      text: 'Después de hablar con alguien nuevo, solemos creer que le hemos caído peor de lo que realmente le hemos caído. Los investigadores lo llaman la brecha de simpatía.',
-      source: 'Boothby y colegas, 2018, "liking gap".',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Terminas de hablar con alguien y piensas «he sido rarísima». ¿Qué es lo más probable?',
-      options: ['Que le hayas caído mejor de lo que crees', 'Que ahora te odie en secreto', 'Que se lo cuente a todo el mundo'],
-      correct: 0,
-      right: 'Eso es. Tu crítico interno exagera. Lo dice la ciencia, no yo. Bueno, yo también.',
-      wrong: 'Dramático. Lo más probable es que le hayas caído mejor de lo que crees.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Dilo en voz alta, aunque te dé vergüenza (nadie te oye, salvo yo):',
-      line: 'Nadie me está mirando tanto como creo.',
-      tip: 'Decirlo en voz alta lo vuelve más creíble que pensarlo. Raro, pero funciona.',
-    },
+    { kind: 'okio', text: 'Empezamos por el miedo. El tuyo y el mío.' },
+    { kind: 'tf', statement: 'Cuando haces algo raro, casi todo el mundo se da cuenta.', answer: false, why: 'La gente nota mucho menos de lo que crees. Están pensando en sí mismos.', source: 'Gilovich, 2000' },
+    { kind: 'choice', prompt: 'Tienes una mancha en la camiseta. ¿Cuántos se fijan?', options: ['Todos', 'Bastantes menos de los que crees', 'Nadie nunca'], correct: 1, why: 'Ni todos ni nadie: menos de los que tu cabeza imagina.' },
+    { kind: 'tf', statement: 'Después de hablar con alguien nuevo, solemos pensar que le hemos caído peor de lo que le hemos caído.', answer: true, why: 'Se llama brecha de simpatía. Le caíste mejor de lo que crees.', source: 'Boothby, 2018' },
+    { kind: 'fill', before: 'Los demás están más pendientes de', after: 'que de ti.', options: ['sí mismos', 'tu ropa', 'tus fallos'], correct: 0, why: 'Exacto. Cada uno va con su propia película.' },
+    { kind: 'choice', prompt: 'Sales de una charla pensando «he sido rarísima». ¿Qué es lo más probable?', options: ['Que caíste bien', 'Que te odian'], correct: 0, why: 'Tu crítico interno exagera. Bastante.' },
+    { kind: 'say', prompt: 'Dilo en voz alta:', line: 'Nadie me mira tanto como creo.', tip: 'Decirlo en voz alta convence más que pensarlo.' },
   ],
   'sabana-2': [
-    { kind: 'okio', text: 'Yo tengo ojos de canica. Tú los tienes normales, así que vamos a usarlos.' },
-    {
-      kind: 'idea',
-      title: 'Mirar, sin clavar',
-      text: 'El contacto visual transmite interés y confianza, pero sostenerlo sin parar incomoda. Una guía útil: míralo a los ojos unos segundos, aparta un momento la mirada y vuelve. Mientras escuchas, mira más; mientras hablas, puedes mirar algo menos.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Alguien te cuenta algo. ¿Qué haces con la mirada?',
-      options: ['Mirarle fijo sin pestañear', 'Mirar al suelo todo el rato', 'Mirarle a los ojos y apartar la vista de vez en cuando'],
-      correct: 2,
-      right: 'Perfecto. Interés sin modo depredador.',
-      wrong: 'Ni asesino ni avestruz. Mírale y aparta la vista de vez en cuando.',
-    },
-    {
-      kind: 'idea',
-      title: 'El truco del triángulo',
-      text: 'Si mirar a los ojos te cuesta, alterna entre un ojo, el otro y la boca. Desde fuera parece contacto visual normal, y a ti te resulta menos intenso.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Te pones nerviosa mirando a los ojos. ¿Qué pruebas?',
-      options: ['Gafas de sol en interior', 'Alternar ojos y boca', 'Cerrar los ojos y esperar'],
-      correct: 1,
-      right: 'Eso. Las gafas de sol en interior son para estrellas de rock y para mí.',
-      wrong: 'Tentador, pero no. Alterna ojo, ojo, boca.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Practica con un espejo o con tu reflejo en el móvil. Mírate y di:',
-      line: 'Gracias, que tengas un buen día.',
-      tip: 'Sostén la mirada mientras lo dices y suelta al terminar. Así es al pagar en una tienda.',
-    },
+    { kind: 'okio', text: 'Ojos. Los tienes. Vamos a usarlos.' },
+    { kind: 'tf', statement: 'Para mostrar interés, hay que mirar fijamente sin parar.', answer: false, why: 'Mirar sin parar incomoda. Mira, aparta un momento y vuelve.' },
+    { kind: 'choice', prompt: '¿Cuándo miras más a los ojos?', options: ['Cuando escuchas', 'Cuando hablas'], correct: 0, why: 'Escuchando se mira más. Hablando, un poco menos es natural.' },
+    { kind: 'fill', before: 'Si mirar a los ojos te cuesta, alterna entre los ojos y', after: '.', options: ['la boca', 'el techo', 'el móvil'], correct: 0, why: 'Ojo, ojo, boca. Desde fuera parece contacto visual normal.' },
+    { kind: 'choice', prompt: 'Pagas en una tienda. ¿Qué haces?', options: ['Miro al datáfono', 'Miro a los ojos y digo gracias'], correct: 1, why: 'Dos segundos de mirada y un gracias. Ya está.' },
+    { kind: 'tf', statement: 'Apartar la mirada de vez en cuando es de mala educación.', answer: false, why: 'Al contrario: hace la conversación más cómoda para los dos.' },
+    { kind: 'say', prompt: 'Mírate en la pantalla y dilo:', line: 'Gracias, que tengas buen día.', tip: 'Sostén la mirada mientras lo dices. Suelta al terminar.' },
   ],
   'sabana-3': [
-    { kind: 'okio', text: 'Saludar da miedo. Lo sé. Yo me enrollo en bola. Pero tú no tienes escamas, así que vamos.' },
-    {
-      kind: 'idea',
-      title: 'Empieza por lo que compartís',
-      text: 'La forma más fácil de abrir una conversación es comentar algo que los dos estáis viviendo en ese momento: el sitio, la cola, el tiempo, la música. No necesitas una frase brillante, solo una puerta.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Estás en la cola de un café que no avanza. ¿Cómo abres?',
-      options: ['«¿Siempre va tan lento o hoy es especial?»', '«Hola. ¿Cuál es tu mayor miedo?»', 'No decir nada nunca jamás'],
-      correct: 0,
-      right: 'Eso es. Algo del momento, con una pregunta fácil de contestar.',
-      wrong: 'Demasiado profundo o demasiado silencio. Comenta algo de la cola.',
-    },
-    {
-      kind: 'idea',
-      title: 'Sonrisa, frase y pregunta',
-      text: 'Una apertura que casi siempre funciona tiene tres partes: sonríe, comenta algo del momento y añade una pregunta sencilla. La pregunta le da a la otra persona algo fácil que responder.',
-    },
-    {
-      kind: 'choice',
-      prompt: '¿Cuál de estas aperturas deja la conversación más fácil de seguir?',
-      options: ['«Hace frío.»', '«Hace frío, ¿eh? ¿Tú también te has olvidado la chaqueta?»', '«Frío.»'],
-      correct: 1,
-      right: 'Bien. La pregunta deja la puerta abierta.',
-      wrong: 'Funciona, pero se queda corta. Añade una pregunta al final.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Sonríe y dilo en voz alta, como si tuvieras a alguien delante:',
-      line: 'Qué cola, ¿eh? ¿Vienes mucho por aquí?',
-      tip: 'Dilo un poco más alto y más despacio de lo que te sale natural. Los nervios aceleran.',
-    },
+    { kind: 'okio', text: 'Hoy toca saludar. Yo me enrollaría. Tú no.' },
+    { kind: 'choice', prompt: 'Cola de un café que no avanza. ¿Cómo abres?', options: ['«¿Siempre va tan lento?»', '«¿Cuál es tu mayor miedo?»', 'Silencio'], correct: 0, why: 'Comenta algo que estáis viviendo los dos. Es la puerta más fácil.' },
+    { kind: 'tf', statement: 'Para empezar una conversación necesitas una frase brillante.', answer: false, why: 'Basta con algo del momento. Nadie espera un monólogo.' },
+    { kind: 'choice', prompt: '¿Cuál deja la conversación más fácil de seguir?', options: ['«Hace frío.»', '«Hace frío, ¿eh? ¿Tú también sin chaqueta?»'], correct: 1, why: 'La pregunta al final le da algo fácil que responder.' },
+    { kind: 'fill', before: 'Sonríe, comenta algo del momento y', after: '.', options: ['haz una pregunta', 'vete', 'habla del tiempo diez minutos'], correct: 0, why: 'Sonrisa, comentario, pregunta. La fórmula que casi nunca falla.' },
+    { kind: 'tf', statement: 'A la mayoría de la gente le molesta que un desconocido le hable.', answer: false, why: 'Solemos subestimar cuánto disfrutan los demás una charla corta.', source: 'Epley y Schroeder, 2014' },
+    { kind: 'say', prompt: 'Sonríe y dilo:', line: 'Qué cola, ¿eh? ¿Vienes mucho por aquí?', tip: 'Un poco más despacio de lo que te sale. Los nervios aceleran.' },
   ],
   'sabana-4': [
-    { kind: 'okio', text: 'Si preguntas «¿bien?», te van a contestar «bien». Y ahí muere todo. Yo lo he visto.' },
-    {
-      kind: 'idea',
-      title: 'Preguntas abiertas',
-      text: 'Las preguntas que se responden con sí o no cierran la conversación. Las que empiezan por qué, cómo o cuál invitan a contar algo. Además, la gente que hace más preguntas suele caer mejor.',
-      source: 'Huang y colegas, 2017, sobre preguntar y agradar.',
-    },
-    {
-      kind: 'choice',
-      prompt: '¿Cuál es una pregunta abierta?',
-      options: ['«¿Te gustó la peli?»', '«¿Qué es lo que más te gustó de la peli?»', '«¿La viste?»'],
-      correct: 1,
-      right: 'Eso. Con «qué» o «cómo» hay que contar algo, no solo decir sí.',
-      wrong: 'Esa se responde con un sí. Prueba con «qué» o «cómo».',
-    },
-    {
-      kind: 'idea',
-      title: 'Abre con algo cotidiano',
-      text: 'Cuatro temas que casi siempre funcionan con alguien nuevo: de dónde es, a qué se dedica o qué estudia, qué hace en su tiempo libre y qué planes tiene. Seguros, fáciles y dan para mucho.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Alguien te dice que acaba de mudarse a la ciudad. ¿Qué preguntas?',
-      options: ['«Ah, vale.»', '«¿Y qué te ha traído hasta aquí?»', '«¿Te gusta?»'],
-      correct: 1,
-      right: 'Perfecto. Le das pie a contar su historia.',
-      wrong: 'Se queda corto. Pregunta qué le ha traído hasta aquí.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Practica tres preguntas abiertas seguidas, en voz alta:',
-      line: '¿Qué te trae por aquí? ¿Cómo empezaste con eso? ¿Qué es lo que más te gusta?',
-      tip: 'Fíjate en cómo cambia tu tono: las preguntas abiertas suenan a curiosidad de verdad.',
-    },
+    { kind: 'okio', text: 'Preguntas. Las buenas. No las que mueren en un «sí».' },
+    { kind: 'choice', prompt: '¿Cuál es una pregunta abierta?', options: ['«¿Te gustó la peli?»', '«¿Qué te gustó de la peli?»'], correct: 1, why: 'Con «qué» o «cómo» hay que contar algo, no solo decir sí.' },
+    { kind: 'tf', statement: 'La gente que hace más preguntas suele caer mejor.', answer: true, why: 'Sobre todo si son preguntas de verdad, no de trámite.', source: 'Huang, 2017' },
+    { kind: 'fill', before: 'Las preguntas abiertas suelen empezar por', after: '.', options: ['qué o cómo', '¿verdad que…?', 'sí o no'], correct: 0, why: 'Qué, cómo, cuál, por qué. Invitan a contar.' },
+    { kind: 'choice', prompt: 'Te dice que se acaba de mudar. ¿Qué preguntas?', options: ['«¿Te gusta?»', '«¿Qué te ha traído aquí?»'], correct: 1, why: 'Le das pie a contar su historia.' },
+    { kind: 'choice', prompt: '¿Cuál de estos temas suele funcionar con alguien nuevo?', options: ['Su sueldo', 'Qué hace en su tiempo libre', 'Su ex'], correct: 1, why: 'De dónde es, a qué se dedica, qué le gusta hacer, qué planes tiene. Seguros.' },
+    { kind: 'say', prompt: 'Tres preguntas abiertas seguidas:', line: '¿Qué te trae por aquí? ¿Cómo empezaste? ¿Qué es lo que más te gusta?', tip: 'Fíjate en cómo suena a curiosidad de verdad.' },
   ],
   'sabana-5': [
-    { kind: 'okio', text: 'Asentir mientras piensas en lo que vas a decir no es escuchar. Yo también lo hago, por eso lo sé.' },
-    {
-      kind: 'idea',
-      title: 'Preguntas de seguimiento',
-      text: 'La pregunta que más hace que caigas bien es la de seguimiento: la que se basa en lo que la otra persona acaba de decir. Demuestra que la estabas escuchando de verdad.',
-      source: 'Huang y colegas, 2017.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Te dicen: «Este finde he empezado a hacer cerámica». ¿Qué respondes?',
-      options: ['«Yo este finde dormí mucho.»', '«¿Y qué fue lo primero que hiciste?»', '«Guay.»'],
-      correct: 1,
-      right: 'Eso es seguimiento. Has escuchado y quieres saber más.',
-      wrong: 'Eso es cambiar de tema hacia ti, o cerrarlo. Pregunta por su cerámica.',
-    },
-    {
-      kind: 'idea',
-      title: 'Resume y pregunta',
-      text: 'Un truco de escucha activa: repite con tus palabras lo que has entendido y añade una pregunta. «O sea, que te cambiaste de carrera a mitad. ¿Cómo lo decidiste?»',
-    },
-    {
-      kind: 'choice',
-      prompt: '¿Qué demuestra mejor que estás escuchando?',
-      options: ['Asentir mucho', 'Resumir lo que te han dicho y preguntar', 'Decir «ajá» cada dos segundos'],
-      correct: 1,
-      right: 'Bien. Asentir lo hace cualquiera. Resumir solo quien escucha.',
-      wrong: 'Eso lo puede hacer alguien que piensa en la cena. Resume y pregunta.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Imagina que te cuentan que van a viajar a Japón. Responde en voz alta:',
-      line: 'Qué bien. ¿Y qué es lo que más ganas tienes de ver allí?',
-      tip: 'Las mejores preguntas de seguimiento usan una palabra de lo que te han dicho.',
-    },
+    { kind: 'okio', text: 'Escuchar. No esperar tu turno. Hay diferencia.' },
+    { kind: 'choice', prompt: '«He empezado a hacer cerámica.» ¿Qué respondes?', options: ['«Yo dormí todo el finde.»', '«¿Qué fue lo primero que hiciste?»'], correct: 1, why: 'Eso es una pregunta de seguimiento: demuestra que escuchaste.' },
+    { kind: 'tf', statement: 'Asentir mucho es la mejor prueba de que escuchas.', answer: false, why: 'Asentir lo hace cualquiera. Preguntar sobre lo que te dicen, solo quien escucha.' },
+    { kind: 'fill', before: 'Resume lo que te han dicho y', after: '.', options: ['haz una pregunta', 'cambia de tema', 'cuenta lo tuyo'], correct: 0, why: '«O sea que cambiaste de carrera. ¿Cómo lo decidiste?»' },
+    { kind: 'tf', statement: 'Las preguntas de seguimiento son las que más hacen que caigas bien.', answer: true, why: 'Más que cualquier otro tipo de pregunta.', source: 'Huang, 2017' },
+    { kind: 'choice', prompt: '«Me voy a Japón en verano.» ¿Mejor respuesta?', options: ['«Qué bien. ¿Qué es lo que más ganas tienes de ver?»', '«Yo fui a Italia.»'], correct: 0, why: 'Usa algo de lo que te dicen y pregunta más.' },
+    { kind: 'say', prompt: 'Responde en voz alta:', line: 'Qué bien. ¿Y qué es lo que más ganas tienes de ver?', tip: 'Las mejores preguntas repiten una palabra de lo que te han dicho.' },
   ],
   'sabana-6': [
-    { kind: 'okio', text: 'Nadie ha pedido tu biografía. Pero tampoco quieren hablar con una pared. Equilibrio.' },
-    {
-      kind: 'idea',
-      title: 'Contar algo crea confianza',
-      text: 'Compartir algo personal, poco a poco, hace que la otra persona también se abra. Es recíproco: tú cuentas un poco, ella cuenta un poco, y la conversación se vuelve más cercana.',
-      source: 'Collins y Miller, 1994, sobre la autorrevelación.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Te preguntan «¿qué tal el finde?». ¿Qué contestas?',
-      options: ['«Bien.»', '«Bien, fui a un concierto pequeño y me encantó. ¿Y tú?»', 'Tu finde, hora a hora, durante doce minutos'],
-      correct: 1,
-      right: 'Eso. Un detalle tuyo y la pelota de vuelta.',
-      wrong: 'Muy poco o demasiado. Un detalle y devuelve la pregunta.',
-    },
-    {
-      kind: 'idea',
-      title: 'Detalle, sentimiento, pregunta',
-      text: 'Una forma sencilla de hablar de ti: cuenta un detalle concreto, di cómo te sentiste y devuelve una pregunta. Corto, personal y le da algo con lo que seguir.',
-    },
-    {
-      kind: 'choice',
-      prompt: '¿Cuál suena más cercano?',
-      options: ['«Trabajo en marketing.»', '«Trabajo en marketing, y lo que más me gusta es cuando una idea rara funciona. ¿Tú a qué te dedicas?»', '«Marketing. Siguiente pregunta.»'],
-      correct: 1,
-      right: 'Bien. Ahora sabe algo de ti, no solo tu puesto.',
-      wrong: 'Correcto pero frío. Añade algo que sientas y devuelve la pregunta.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Cuenta tu día en tres frases, en voz alta: detalle, sentimiento, pregunta.',
-      line: 'Hoy he probado un café nuevo cerca de casa. Me ha alegrado la mañana. ¿Tú tienes algún sitio favorito?',
-      tip: 'Cámbialo por algo tuyo de verdad. Funciona mejor con tu vida que con la mía.',
-    },
+    { kind: 'okio', text: 'Hablar de ti. Sin contar tu vida entera.' },
+    { kind: 'choice', prompt: '«¿Qué tal el finde?»', options: ['«Bien.»', '«Bien, fui a un concierto pequeño. ¿Y tú?»', 'El finde entero, hora a hora'], correct: 1, why: 'Un detalle tuyo y la pelota de vuelta.' },
+    { kind: 'tf', statement: 'Contar algo personal hace que la otra persona también se abra.', answer: true, why: 'Es recíproco: tú cuentas un poco, la otra persona también.', source: 'Collins y Miller, 1994' },
+    { kind: 'fill', before: 'Un detalle, cómo te sentiste y', after: '.', options: ['una pregunta', 'tu currículum', 'un silencio'], correct: 0, why: 'Corto, personal y le das algo con lo que seguir.' },
+    { kind: 'choice', prompt: '¿Cuál suena más cercano?', options: ['«Trabajo en marketing.»', '«Trabajo en marketing, me encanta cuando una idea rara funciona.»'], correct: 1, why: 'Ahora sabe algo de ti, no solo tu puesto.' },
+    { kind: 'tf', statement: 'Cuanto más cuentes de golpe, más cercano pareces.', answer: false, why: 'Poco a poco funciona mejor. De golpe, abruma.' },
+    { kind: 'say', prompt: 'Cuenta tu día en tres frases:', line: 'Hoy he probado un café nuevo. Me ha alegrado la mañana. ¿Tú tienes un sitio favorito?', tip: 'Cámbialo por algo tuyo. Funciona mejor con tu vida.' },
   ],
   'sabana-7': [
-    { kind: 'okio', text: 'El silencio no muerde. Yo tampoco. Casi nunca.' },
-    {
-      kind: 'idea',
-      title: 'Cuatro segundos',
-      text: 'En una conversación, una pausa de unos cuatro segundos ya empieza a sentirse incómoda. Pero esa incomodidad la sienten los dos, y una pausa corta es completamente normal.',
-      source: 'Koudenburg y colegas, 2011, sobre los silencios.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Se hace un silencio de unos segundos. ¿Qué es lo mejor?',
-      options: ['Huir', 'Volver a algo que se dijo antes', 'Mirar el móvil fijamente'],
-      correct: 1,
-      right: 'Eso. Volver a un tema anterior es la salida más natural.',
-      wrong: 'Tentador, pero no. Retoma algo que se dijo antes.',
-    },
-    {
-      kind: 'idea',
-      title: 'El hilo de vuelta',
-      text: 'Durante la conversación, guárdate dos o tres cosas que haya dicho la otra persona. Cuando llegue el silencio, tira de una: «Antes me decías que te estás mudando, ¿cómo lo llevas?»',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Antes te contó que entrena para un medio maratón. Llega un silencio. ¿Qué dices?',
-      options: ['«Bueno… ¿y el tiempo?»', '«Oye, ¿y cómo va el entrenamiento del medio maratón?»', '«Me tengo que ir» (no tienes que irte)'],
-      correct: 1,
-      right: 'Perfecto. Le demuestras que te acordabas.',
-      wrong: 'Se puede, pero tienes algo mejor: su medio maratón.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Practica una frase para retomar el hilo, en voz alta:',
-      line: 'Oye, antes me decías que… ¿cómo acabó al final?',
-      tip: 'Tenerla preparada hace que el silencio dé menos miedo. Es tu salvavidas.',
-    },
+    { kind: 'okio', text: 'Silencios incómodos. Spoiler: se sobreviven.' },
+    { kind: 'tf', statement: 'Un silencio de unos cuatro segundos ya empieza a sentirse incómodo.', answer: true, why: 'Pero lo sienten los dos. Y es normal.', source: 'Koudenburg, 2011' },
+    { kind: 'choice', prompt: 'Se hace un silencio. ¿Qué es lo más natural?', options: ['Volver a algo que se dijo antes', 'Mirar el móvil'], correct: 0, why: 'Retomar un tema anterior es la salida más fácil.' },
+    { kind: 'fill', before: 'Durante la charla, guárdate', after: 'que diga la otra persona.', options: ['dos o tres cosas', 'nada', 'todos los datos'], correct: 0, why: 'Son tu salvavidas para cuando llegue el silencio.' },
+    { kind: 'choice', prompt: 'Antes te contó que entrena para un medio maratón. Silencio. ¿Qué dices?', options: ['«¿Y el tiempo?»', '«¿Cómo va el entrenamiento?»'], correct: 1, why: 'Le demuestras que te acordabas.' },
+    { kind: 'tf', statement: 'Si hay un silencio, la conversación ha fracasado.', answer: false, why: 'Las pausas son parte de cualquier conversación normal.' },
+    { kind: 'say', prompt: 'Tu frase salvavidas:', line: 'Oye, antes me decías que… ¿cómo acabó?', tip: 'Tenerla preparada hace que el silencio dé menos miedo.' },
   ],
   'sabana-8': [
-    { kind: 'okio', text: 'Pedir algo con cinco «perdona» seguidos agota a cualquiera. A mí el primero.' },
-    {
-      kind: 'idea',
-      title: 'La gente dice que sí más de lo que crees',
-      text: 'Cuando pedimos ayuda a desconocidos, solemos subestimar mucho cuántos van a decir que sí. A la mayoría le gusta ayudar, sobre todo con algo pequeño.',
-      source: 'Flynn y Lake, 2008.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Quieres preguntar a alguien por una calle. ¿Cómo lo dices?',
-      options: ['«Perdona, perdona, siento molestar, perdona…»', '«Perdona, ¿sabes dónde está la calle Mayor?»', 'Abrir Google Maps y sufrir'],
-      correct: 1,
-      right: 'Eso. Un «perdona» y al grano. Más claro y más fácil de ayudar.',
-      wrong: 'Demasiadas disculpas o ninguna pregunta. Un «perdona» y al grano.',
-    },
-    {
-      kind: 'idea',
-      title: 'Claro, corto y con «gracias»',
-      text: 'Una buena petición es concreta y breve. Y al final, cambia el «perdón por molestar» por un «gracias». Agradecer deja mejor sabor que disculparse.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Te han ayudado. ¿Cómo cierras?',
-      options: ['«Perdón por molestarte tanto.»', '«¡Muchas gracias, me has salvado!»', 'Irte corriendo'],
-      correct: 1,
-      right: 'Bien. El agradecimiento hace que la otra persona se sienta bien por ayudar.',
-      wrong: 'Funciona, pero un «gracias» deja mejor sabor que un «perdón».',
-    },
-    {
-      kind: 'say',
-      prompt: 'Pide una recomendación en voz alta, con un solo «perdona»:',
-      line: 'Perdona, ¿me recomiendas algo de aquí? Es mi primera vez.',
-      tip: 'Decir que es tu primera vez hace que la gente quiera ayudarte aún más.',
-    },
+    { kind: 'okio', text: 'Pedir cosas. Con un «perdona». Uno.' },
+    { kind: 'tf', statement: 'Cuando pedimos ayuda, solemos acertar cuánta gente dirá que sí.', answer: false, why: 'Subestimamos mucho cuántos dirán que sí.', source: 'Flynn y Lake, 2008' },
+    { kind: 'choice', prompt: '¿Cómo preguntas por una calle?', options: ['«Perdona, perdona, siento molestar…»', '«Perdona, ¿sabes dónde está la calle Mayor?»'], correct: 1, why: 'Un «perdona» y al grano. Más fácil de ayudar.' },
+    { kind: 'fill', before: 'Al terminar, mejor', after: 'que «perdón por molestar».', options: ['«gracias»', '«lo siento»', 'nada'], correct: 0, why: 'Agradecer deja mejor sabor que disculparse.' },
+    { kind: 'choice', prompt: '¿Qué hace que la gente quiera ayudarte más?', options: ['Decir que es tu primera vez', 'Pedirlo muy rápido'], correct: 0, why: 'A casi todos les gusta ayudar a quien empieza.' },
+    { kind: 'tf', statement: 'Una petición concreta es más fácil de aceptar que una vaga.', answer: true, why: 'Cuanto más claro, más fácil decir que sí.' },
+    { kind: 'say', prompt: 'Pide una recomendación:', line: 'Perdona, ¿me recomiendas algo? Es mi primera vez aquí.', tip: 'Un solo «perdona». Ya.' },
   ],
   'sabana-9': [
-    { kind: 'okio', text: 'Tu móvil no ha sonado. Lo sabemos todos. Vamos a salir con elegancia.' },
-    {
-      kind: 'idea',
-      title: 'Las conversaciones duran más de lo que queremos',
-      text: 'Un estudio encontró que casi nunca terminamos las conversaciones cuando queremos, y que muchas veces la otra persona también quería terminar antes. Despedirse no es de mala educación: suele ser un alivio para los dos.',
-      source: 'Mastroianni y colegas, 2021.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Quieres terminar una conversación. ¿Qué es lo más elegante?',
-      options: ['Fingir una llamada', 'Resumir algo bonito y despedirte', 'Desaparecer sin decir nada'],
-      correct: 1,
-      right: 'Exacto. Terminar bien hace que te recuerden bien.',
-      wrong: 'Lo hemos hecho todos. Pero mejor resumir algo bonito y despedirte.',
-    },
-    {
-      kind: 'idea',
-      title: 'Agradece, resume, despídete',
-      text: 'Una salida limpia: agradece la charla, menciona algo que te haya gustado de ella y despídete. «Me ha encantado que me contaras lo de tu viaje. Me voy a por algo de beber, ¡disfruta de la fiesta!»',
-    },
-    {
-      kind: 'choice',
-      prompt: '¿Cuál es una buena salida?',
-      options: ['«Bueno… pues… eso.»', '«Me ha encantado charlar, suerte con la entrevista del lunes. ¡Nos vemos!»', '«Uy, mi madre me llama» (no te llama)'],
-      correct: 1,
-      right: 'Perfecto. Y encima te acordabas de su entrevista.',
-      wrong: 'Esa no termina bien. Agradece, menciona algo suyo y despídete.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Practica tu frase de salida en voz alta:',
-      line: 'Me ha encantado hablar contigo. Te dejo seguir, ¡que vaya genial!',
-      tip: 'Dila con una sonrisa y sin justificarte. No hace falta excusa.',
-    },
+    { kind: 'okio', text: 'Salir de una conversación. Sin fingir una llamada.' },
+    { kind: 'tf', statement: 'Las conversaciones suelen terminar justo cuando los dos quieren.', answer: false, why: 'Casi nunca. Muchas veces los dos querían terminar antes.', source: 'Mastroianni, 2021' },
+    { kind: 'choice', prompt: '¿La salida más elegante?', options: ['Fingir una llamada', 'Resumir algo bonito y despedirte'], correct: 1, why: 'Terminar bien hace que te recuerden bien.' },
+    { kind: 'fill', before: 'Agradece la charla, menciona algo suyo y', after: '.', options: ['despídete', 'pide su número', 'empieza otro tema'], correct: 0, why: '«Me ha encantado lo de tu viaje. ¡Disfruta de la fiesta!»' },
+    { kind: 'choice', prompt: '¿Cuál es una buena salida?', options: ['«Bueno… pues… eso.»', '«Me ha gustado charlar, suerte con la entrevista. ¡Nos vemos!»'], correct: 1, why: 'Y además te acordabas de su entrevista.' },
+    { kind: 'tf', statement: 'Despedirse primero es de mala educación.', answer: false, why: 'Suele ser un alivio para los dos.' },
+    { kind: 'say', prompt: 'Tu frase de salida:', line: 'Me ha encantado hablar contigo. Te dejo seguir, ¡que vaya genial!', tip: 'Sin excusas. No hacen falta.' },
   ],
   'sabana-10': [
-    { kind: 'okio', text: 'El jefe final: el termitero. Yo llevo las termitas. Tú llevas todo lo que has aprendido.' },
-    {
-      kind: 'idea',
-      title: 'Una conversación completa',
-      text: 'Ya tienes las piezas: abrir con algo del momento, hacer preguntas abiertas, seguir lo que te cuentan, contar algo tuyo, rescatar los silencios y despedirte bien. Hoy las juntas en cinco minutos.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Primer paso con alguien nuevo en un evento. ¿Qué haces?',
-      options: ['Esperar a que te hable', 'Comentar algo del evento y preguntar', 'Contarle tu vida'],
-      correct: 1,
-      right: 'Eso. Algo del momento y una pregunta.',
-      wrong: 'Empieza por lo que compartís: el evento.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Te cuenta que es su primera vez en este tipo de eventos. ¿Y ahora?',
-      options: ['«Yo vengo mucho.»', '«¿Y qué te ha animado a venir hoy?»', '«Ah.»'],
-      correct: 1,
-      right: 'Pregunta abierta y de seguimiento. De manual.',
-      wrong: 'Sigue con lo que te ha dicho: pregúntale qué le ha animado.',
-    },
-    {
-      kind: 'choice',
-      prompt: 'Llevas cinco minutos y quieres seguir circulando. ¿Cómo sales?',
-      options: ['«Bueno, adiós.»', '«Me ha gustado conocerte, suerte con tu primer evento. ¡Hasta luego!»', 'Ir al baño y no volver'],
-      correct: 1,
-      right: 'Salida perfecta. Te acaban de recordar con cariño.',
-      wrong: 'Agradece, menciona algo suyo y despídete.',
-    },
-    {
-      kind: 'say',
-      prompt: 'Ensaya tu conversación entera en voz alta: apertura, pregunta y salida.',
-      line: 'Qué buen sitio, ¿eh? ¿Qué te ha traído hoy? … Me ha encantado conocerte, ¡hasta luego!',
-      tip: 'Cuanto más lo ensayes, menos te costará hacerlo en la vida real. Y eso es la misión.',
-    },
+    { kind: 'okio', text: 'El jefe final. Junta todo lo que sabes.' },
+    { kind: 'choice', prompt: 'Primer paso con alguien nuevo en un evento:', options: ['Esperar a que te hable', 'Comentar algo del evento y preguntar'], correct: 1, why: 'Algo del momento y una pregunta.' },
+    { kind: 'choice', prompt: '«Es mi primera vez en algo así.» ¿Y ahora?', options: ['«Yo vengo mucho.»', '«¿Qué te ha animado a venir?»'], correct: 1, why: 'Pregunta abierta y de seguimiento a la vez.' },
+    { kind: 'fill', before: 'Si llega un silencio,', after: '.', options: ['retoma algo de antes', 'mira el móvil', 'vete al baño'], correct: 0, why: 'Para eso guardaste dos o tres cosas.' },
+    { kind: 'tf', statement: 'Contar algo tuyo ayuda a que la otra persona se abra.', answer: true, why: 'Un detalle tuyo, y la pelota de vuelta.' },
+    { kind: 'choice', prompt: 'Quieres seguir circulando. ¿Cómo sales?', options: ['«Bueno, adiós.»', '«Me ha gustado conocerte, suerte en tu primer evento.»'], correct: 1, why: 'Agradece, menciona algo suyo y despídete.' },
+    { kind: 'say', prompt: 'Ensaya la conversación entera:', line: 'Qué buen sitio, ¿eh? ¿Qué te ha traído hoy? … Me ha encantado conocerte, ¡hasta luego!', tip: 'Cuanto más lo ensayes, menos te costará en la vida real.' },
   ],
 };

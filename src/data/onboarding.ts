@@ -76,41 +76,25 @@ export const reading: { q: string; a: { text: string; style: StyleId }[] }[] = [
 export const whyOptions = ['Trabajo y entrevistas', 'Hacer amigos', 'Clase o universidad', 'Citas', 'Confianza en general'];
 
 export const comfortOptions = [
-  'Facilísimo, soy un loro',
-  'Bien, si el otro pone de su parte',
+  'Fácil',
+  'Bien, si el otro ayuda',
   'Depende del día',
   'Me cuesta bastante',
-  'Prefiero enrollarme en bola',
+  'Muy difícil',
 ];
 
 export const hardOptions = ['Saludar a alguien nuevo', 'Mantener la conversación', 'Hablar en grupo', 'Hablar en público', 'Decir que no', 'Entrevistas de trabajo'];
 
 export const minuteOptions = [
-  { m: 3, label: '3 min al día', okio: 'Lo justo para no sentirte culpable.' },
+  { m: 3, label: '3 min al día', okio: 'Para empezar suave.' },
   { m: 5, label: '5 min al día', okio: 'Lo que tardas en elegir serie.' },
-  { m: 10, label: '10 min al día', okio: 'Ahora sí nos entendemos.' },
-  { m: 15, label: '15 min al día', okio: '¿Quién eres? ¿Una persona productiva?' },
+  { m: 10, label: '10 min al día', okio: 'Buen ritmo.' },
+  { m: 15, label: '15 min al día', okio: 'Ambicioso. Me gusta.' },
 ];
 
 /** A taste of a real lesson before the paywall (from "Saludar sin morir en el intento"). */
 export const taste: Step[] = [
-  {
-    kind: 'idea',
-    title: 'Empieza por lo que compartís',
-    text: 'La forma más fácil de abrir una conversación es comentar algo que los dos estáis viviendo: el sitio, la cola, el tiempo. No necesitas una frase brillante, solo una puerta.',
-  },
-  {
-    kind: 'choice',
-    prompt: 'Estás en la cola de un café que no avanza. ¿Cómo abres?',
-    options: ['«¿Siempre va tan lento o hoy es especial?»', '«Hola. ¿Cuál es tu mayor miedo?»', 'No decir nada nunca jamás'],
-    correct: 0,
-    right: 'Eso es. Algo del momento, con una pregunta fácil. Ya has empezado.',
-    wrong: 'Demasiado profundo o demasiado silencio. Comenta algo de la cola.',
-  },
-  {
-    kind: 'say',
-    prompt: 'Sonríe y dilo en voz alta:',
-    line: 'Qué cola, ¿eh? ¿Vienes mucho por aquí?',
-    tip: 'Dilo un poco más despacio de lo que te sale. Los nervios aceleran.',
-  },
+  { kind: 'choice', prompt: 'Cola de un café que no avanza. ¿Cómo abres?', options: ['«¿Siempre va tan lento?»', '«¿Cuál es tu mayor miedo?»', 'Silencio'], correct: 0, why: 'Comenta algo que estáis viviendo los dos. Es la puerta más fácil.' },
+  { kind: 'tf', statement: 'Para empezar una conversación necesitas una frase brillante.', answer: false, why: 'Basta con algo del momento. Nadie espera un monólogo.' },
+  { kind: 'say', prompt: 'Sonríe y dilo:', line: 'Qué cola, ¿eh? ¿Vienes mucho por aquí?', tip: 'Un poco más despacio de lo que te sale.' },
 ];

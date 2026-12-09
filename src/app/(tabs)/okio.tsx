@@ -42,7 +42,7 @@ export default function OkioHouse() {
             <StatPill label="Monedas" value={p.coins} icon={<CoinIcon />} />
           </View>
           <OkioSays
-            text={line ?? (away ? `Me he ido de aventura. Vuelvo en ${minsLeft} min. No me eches de menos. Bueno, un poco.` : back ? '¡He vuelto! Y traigo cosas. Toca el botón.' : moodLine(p.okioMood))}
+            text={line ?? (away ? `Estoy de aventura. Vuelvo en ${minsLeft} min.` : back ? 'He vuelto. Traigo cosas.' : moodLine(p.okioMood))}
             tail="bottom"
             style={styles.says}
           />
@@ -55,7 +55,7 @@ export default function OkioHouse() {
               size={150 + stage.index * 16}
               wearing={p.wearing}
               style={styles.okio}
-              onPress={() => setLine(pat() ? '¡Ay! Vale, sí, me gusta. No se lo digas a nadie.' : 'Ya me has acariciado hace poco. Tampoco te pases.')}
+              onPress={() => setLine(pat() ? 'Vale. Me gusta.' : 'Ya me has acariciado hace un rato.')}
             />
           )}
         </View>
@@ -126,7 +126,7 @@ export default function OkioHouse() {
           <View style={styles.actions}>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setLine(feed() ? 'Ñam. Hormigas crujientes. Te quiero un 3 % más.' : 'No te llegan las monedas ni para hormigas.')}
+              onPress={() => setLine(feed() ? 'Hormigas. Gracias.' : 'No te llegan las monedas.')}
               style={styles.action}
             >
               <Text style={styles.actionIcon}>🐜</Text>
@@ -141,8 +141,8 @@ export default function OkioHouse() {
                   collectAdventure();
                   setLine(`${st} (+${p.adventure?.coins} monedas)`);
                 } else if (away) setLine(`Sigo de aventura. ${minsLeft} min más.`);
-                else if (sendOnAdventure(stories.length)) setLine('¡Me voy de aventura! Vuelvo en una hora. Con suerte, con monedas.');
-                else setLine(`Necesito ${ADVENTURE_MOOD} de ánimo para salir. Ahora mismo no salgo ni a la puerta.`);
+                else if (sendOnAdventure(stories.length)) setLine('Me voy de aventura. Vuelvo en una hora.');
+                else setLine(`Necesito ${ADVENTURE_MOOD} de ánimo para salir.`);
               }}
               style={[styles.action, back && { backgroundColor: candy.lime.top }]}
             >
@@ -172,7 +172,7 @@ export default function OkioHouse() {
               <Button
                 label={`Recargar ahora (${REFILL_COST} monedas)`}
                 colour={p.coins >= REFILL_COST ? 'pink' : 'locked'}
-                onPress={() => say(refillBattery() ? 'Batería llena. A socializar. O a fingirlo.' : 'No te llega. Ni a mí.')}
+                onPress={() => say(refillBattery() ? 'Batería llena.' : 'No te llegan las monedas.')}
               />
             )}
           </Surface>
@@ -191,9 +191,9 @@ export default function OkioHouse() {
                   onPress={() => {
                     if (owned) {
                       wear(on ? null : o.id);
-                      say(on ? 'Desnudo otra vez. Bueno, con escamas.' : o.okio);
+                      say(on ? 'Sin nada. Solo escamas.' : o.okio);
                     } else if (buy(o.id, o.price)) say(`¡Comprado! ${o.okio}`);
-                    else say(`Te faltan ${o.price - p.coins} monedas. Haz misiones. O mira los packs.`);
+                    else say(`Te faltan ${o.price - p.coins} monedas.`);
                   }}
                   style={[styles.item, on && styles.itemOn]}
                 >
@@ -221,7 +221,7 @@ export default function OkioHouse() {
             <Button
               label={`Comprar (${FREEZE_COST} monedas)`}
               colour={p.coins >= FREEZE_COST ? 'purple' : 'locked'}
-              onPress={() => say(buyFreeze() ? 'Escondite guardado. Úsalo con sabiduría. O con pereza.' : 'No te llega. Haz una misión.')}
+              onPress={() => say(buyFreeze() ? 'Escondite guardado.' : 'No te llegan las monedas.')}
             />
           </Surface>
 
@@ -232,7 +232,7 @@ export default function OkioHouse() {
             <Pressable
               key={c.id}
               accessibilityRole="button"
-              onPress={() => say('Los pagos se activan cuando la app esté en la App Store. De momento, gánatelas. Es más sano.')}
+              onPress={() => say('Las compras se activan cuando la app esté en la App Store.')}
               style={styles.pack}
             >
               <CoinIcon size={30} />

@@ -61,3 +61,15 @@ Calm and premium, never "gamey": think a modern companion app, not an arcade.
 - **World map**: steps seen from below (cliff face, contact shadow, top surface), round sand platforms under the lessons, no outlines.
 - **Map direction:** lesson 1 at the top, the boss at the bottom of each world.
 - **Mascot**: soft illustrated Okio, a chubby pangolin with pink, purple and lime scales, a cream belly, a thin warm-brown line and half-closed, unimpressed eyes. Poses in `assets/okio/` (wave, ball, mic, head).
+
+## Voice, revised: natural sarcasm
+
+Okio's humour is dry and occasional, never a punchline in every line.
+- Most lines are short and plain ("Saludar da miedo. Luego no tanto."). One wry touch per screen at most.
+- Reactions after answers are one or two words ("Eso es.", "Casi."); the learning sits in the one-line why.
+- Okio speaks in the first person, from his own bubble, and is never mean.
+
+## Lessons: questions, not reading
+
+Lessons work like Duolingo or Ziggy: answer first, learn from the one-line explanation.
+Types: true or myth, what would you do, complete the sentence, and one line to say out loud. No paragraphs.

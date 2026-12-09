@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Button } from '@/components/ui';
 import { OkioSays } from '@/components/Okio';
 import { worlds, type World } from '@/data/worlds';
@@ -88,7 +87,7 @@ export default function WorldsSheet() {
       </View>
 
       <View style={styles.bottom}>
-        <OkioSays text={page === 0 ? 'Aquí empezó todo. Y aquí sigo sudando.' : 'Puedes mirar. Entrar, ya es otra cosa.'} tail="bottom" style={styles.says} />
+        <OkioSays text={page === 0 ? 'Aquí empieza todo.' : 'Puedes mirarlo. Llegarás.'} tail="bottom" style={styles.says} />
         <Button
           label={page === 0 ? 'Ir a este mundo' : `Ir al mundo ${page + 1}`}
           colour={worlds[page].colour}
@@ -102,135 +101,38 @@ export default function WorldsSheet() {
   );
 }
 
-/** Each world's own little scene: sky, hills in its colours, what grows there and its boss landmark. */
+const islands: Record<string, number> = {
+  sabana: require('../../assets/worlds/sabana.png'),
+  selva: require('../../assets/worlds/selva.png'),
+  bambu: require('../../assets/worlds/bambu.png'),
+  volcan: require('../../assets/worlds/volcan.png'),
+  montana: require('../../assets/worlds/montana.png'),
+  ciudad: require('../../assets/worlds/ciudad.png'),
+};
+
+/** Each world as a floating 3D island (rendered with three.js), gently bobbing in its own sky. */
 function WorldArt({ world, width, height }: { world: World; width: number; height: number }) {
-  const L = world.look;
-  const id = `w-${world.id}`;
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bob, { toValue: 1, duration: 1800, useNativeDriver: true }),
+        Animated.timing(bob, { toValue: 0, duration: 1800, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [bob]);
   return (
-    <Svg width={width} height={height} viewBox="0 0 300 285">
-      <Defs>
-        <LinearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={L.sky} />
-          <Stop offset="1" stopColor="#FFFFFF" />
-        </LinearGradient>
-      </Defs>
-      <Rect width={300} height={285} fill={`url(#${id}-sky)`} />
-      <Circle cx={240} cy={60} r={26} fill="#FFE68A" opacity={0.9} />
-      {/* back hills */}
-      <Path d="M0 170 Q60 120 120 150 T240 140 T300 150 L300 285 L0 285 Z" fill={L.terrace[1]} />
-      {/* island with thickness */}
-      <Ellipse cx={150} cy={232} rx={140} ry={44} fill={L.groundSide} />
-      <Ellipse cx={150} cy={218} rx={140} ry={44} fill={L.ground} />
-      <Path d="M70 236 Q120 200 150 214 T230 196" stroke={L.path} strokeWidth={14} fill="none" strokeLinecap="round" />
-      {/* props */}
-      {[
-        [48, 214, 1],
-        [252, 222, 0.9],
-        [94, 194, 0.8],
-      ].map(([px, py, s], n) => (
-        <G key={n} transform={`translate(${px} ${py}) scale(${s})`}>
-          <Prop kind={L.prop} colours={L.propColours} />
-        </G>
-      ))}
-      {/* boss landmark */}
-      <G transform="translate(176 200)">
-        <Boss kind={L.boss} look={L} />
-      </G>
-    </Svg>
+    <View style={{ width, height, backgroundColor: world.look.sky, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF', opacity: 0.25, top: height * 0.55 }]} />
+      <Animated.Image
+        source={islands[world.id]}
+        resizeMode="contain"
+        style={{ width: width * 0.92, height: height * 0.86, transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [6, -6] }) }] }}
+      />
+    </View>
   );
-}
-
-function Prop({ kind, colours }: { kind: World['look']['prop']; colours: string[] }) {
-  const [a, b] = colours;
-  switch (kind) {
-    case 'acacia':
-      return (
-        <>
-          <Rect x={-2} y={-26} width={4} height={26} fill={b} />
-          <Ellipse cx={0} cy={-30} rx={22} ry={7} fill={a} />
-        </>
-      );
-    case 'palm':
-      return (
-        <>
-          <Path d="M0 0 Q4 -18 2 -34" stroke={b} strokeWidth={4} fill="none" />
-          <Path d="M2 -34 Q-16 -38 -22 -26 M2 -34 Q20 -40 24 -26 M2 -34 Q0 -48 -10 -50 M2 -34 Q14 -48 18 -46" stroke={a} strokeWidth={5} fill="none" strokeLinecap="round" />
-        </>
-      );
-    case 'bamboo':
-      return (
-        <>
-          {[-6, 0, 6].map((dx, n) => (
-            <Rect key={n} x={dx - 2} y={-40 - n * 6} width={4} height={40 + n * 6} rx={2} fill={n % 2 ? a : b} />
-          ))}
-        </>
-      );
-    case 'rock':
-      return <Path d="M-14 0 L-10 -12 L2 -16 L12 -8 L14 0 Z" fill={a} />;
-    case 'pine':
-      return (
-        <>
-          <Path d="M-14 -6 L0 -36 L14 -6 Z" fill={a} />
-          <Path d="M-5 -28 L0 -36 L5 -28 Z" fill="#FFFFFF" />
-        </>
-      );
-    case 'building':
-      return (
-        <>
-          <Rect x={-10} y={-40} width={20} height={40} rx={3} fill={a} />
-          <Rect x={-6} y={-34} width={4} height={4} fill="#FFFFFF" />
-          <Rect x={2} y={-34} width={4} height={4} fill="#FFFFFF" />
-          <Rect x={-6} y={-24} width={4} height={4} fill="#FFFFFF" />
-          <Rect x={2} y={-24} width={4} height={4} fill="#FFFFFF" />
-        </>
-      );
-  }
-}
-
-function Boss({ kind, look }: { kind: World['look']['boss']; look: World['look'] }) {
-  switch (kind) {
-    case 'mound':
-      return <Path d="M-26 0 C-22 -30 -10 -60 0 -74 C10 -60 22 -30 26 0 Z" fill="#E58A4E" />;
-    case 'tree':
-      return (
-        <>
-          <Rect x={-6} y={-50} width={12} height={50} fill="#7A4A2A" />
-          <Circle cx={0} cy={-66} r={30} fill="#2E9E5B" />
-        </>
-      );
-    case 'gate':
-      return (
-        <>
-          <Rect x={-26} y={-56} width={6} height={56} fill="#E2574C" />
-          <Rect x={20} y={-56} width={6} height={56} fill="#E2574C" />
-          <Rect x={-34} y={-62} width={68} height={7} rx={2} fill="#3A2B44" />
-          <Rect x={-28} y={-48} width={56} height={5} fill="#E2574C" />
-        </>
-      );
-    case 'crater':
-      return (
-        <>
-          <Path d="M-40 0 L-16 -50 L16 -50 L40 0 Z" fill="#7A4E6E" />
-          <Ellipse cx={0} cy={-50} rx={16} ry={5} fill="#FF7A3D" />
-          <Path d="M-4 -56 Q0 -70 6 -80" stroke="#FFB38F" strokeWidth={4} fill="none" strokeLinecap="round" />
-        </>
-      );
-    case 'peak':
-      return (
-        <>
-          <Path d="M-40 0 L0 -84 L40 0 Z" fill={look.groundSide} />
-          <Path d="M-14 -54 L0 -84 L14 -54 L6 -58 L0 -50 L-6 -58 Z" fill="#FFFFFF" />
-        </>
-      );
-    case 'tower':
-      return (
-        <>
-          <Rect x={-14} y={-90} width={28} height={90} rx={3} fill="#7C5CFF" />
-          <Rect x={-9} y={-106} width={18} height={16} fill="#FF8FC4" />
-          <Rect x={-1} y={-122} width={2} height={16} fill="#FFFFFF" />
-        </>
-      );
-  }
 }
 
 const styles = StyleSheet.create({

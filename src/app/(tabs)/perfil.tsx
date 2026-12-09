@@ -100,7 +100,7 @@ export default function Profile() {
         <Surface colour="cream" rounded={radius.lg} faceStyle={styles.block}>
           <View style={styles.okioRow}>
             <Okio pose="ball" size={64} mood="shy" />
-            <OkioSays text="Aún no tienes amigos aquí. Yo tampoco. Somos dos." tail="left" style={{ flex: 1 }} />
+            <OkioSays text="Aún no tienes amigos aquí. Se hace mejor en compañía." tail="left" style={{ flex: 1 }} />
           </View>
           <Text style={styles.text}>Invita a tus amigos para hacer misiones juntos, retaros en duelos y ver vuestras rachas.</Text>
           <Button

@@ -1,10 +1,10 @@
 /** How you feel today (the daily check-in that cares for you, and for Okio). */
 export const moods = [
-  { n: 1, face: '😣', label: 'Fatal', okio: 'Gracias por decírmelo. Hoy vamos despacio. Yo me enrollo contigo.' },
+  { n: 1, face: '😣', label: 'Fatal', okio: 'Gracias por decírmelo. Hoy vamos despacio.' },
   { n: 2, face: '😕', label: 'Regular', okio: 'Regular también vale. No hace falta brillar todos los días.' },
-  { n: 3, face: '😐', label: 'Normal', okio: 'Normal. Mi estado favorito. Bueno, después de dormir.' },
-  { n: 4, face: '🙂', label: 'Bien', okio: 'Bien. Me alegro. Que no se te suba.' },
-  { n: 5, face: '😄', label: 'Genial', okio: '¿Genial? ¿Tú? Apúntalo, que esto no pasa todos los días.' },
+  { n: 3, face: '😐', label: 'Normal', okio: 'Normal. Mi estado favorito.' },
+  { n: 4, face: '🙂', label: 'Bien', okio: 'Me alegro.' },
+  { n: 5, face: '😄', label: 'Genial', okio: '¿Genial? Apúntalo.' },
 ];
 
 /** What Okio brings back from an adventure. */
@@ -21,8 +21,8 @@ export const stories = [
 
 /** What Okio says depending on his mood. */
 export function moodLine(mood: number) {
-  if (mood >= 80) return 'Estoy de buen humor. No te acostumbres.';
-  if (mood >= 50) return 'Estoy bien. Unas hormigas no me vendrían mal. Indirecta.';
-  if (mood >= 25) return 'Me siento un poco abandonado. Pero no digo nada. Bueno, lo acabo de decir.';
-  return 'Estoy hecho una bola. Literalmente. Cuéntame cómo estás y me animo.';
+  if (mood >= 80) return 'Estoy de buen humor.';
+  if (mood >= 50) return 'Estoy bien. Unas hormigas no me vendrían mal.';
+  if (mood >= 25) return 'Me siento un poco solo.';
+  return 'Estoy hecho una bola. Cuéntame cómo estás.';
 }
