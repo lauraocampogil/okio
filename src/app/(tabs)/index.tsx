@@ -77,7 +77,7 @@ export default function RouteScreen() {
           <View style={styles.bannerRow}>
             <ScaleBadge number={1} colour={world.colour} />
             <View style={styles.bannerText}>
-              <Text style={styles.bannerKicker}>{world.skill}</Text>
+              <Text style={styles.bannerKicker} numberOfLines={1}>{world.skill}</Text>
               <Text style={styles.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>{world.name}</Text>
             </View>
           </View>

@@ -38,7 +38,7 @@ export default function LessonSheet() {
       <Body style={styles.center}>{lesson.okio}</Body>
 
       <Block3D colour="cream" rounded={radius.lg} faceStyle={styles.mission} style={styles.full}>
-        <Text style={styles.missionKicker}>Misión real al terminar</Text>
+        <Text style={styles.missionKicker}>Misión en la vida real (sí, fuera del móvil)</Text>
         <Text style={styles.missionText}>{lesson.mission}</Text>
       </Block3D>
 
@@ -46,7 +46,7 @@ export default function LessonSheet() {
       {locked ? (
         <Button3D label="Todavía no. Paciencia." colour="locked" onPress={() => router.back()} style={styles.full} />
       ) : (
-        <Button3D label={state === 'done' ? 'Repasar' : 'Empezar'} colour="purple" onPress={() => router.back()} style={styles.full} />
+        <Button3D label={state === 'done' ? 'Otra vez, por si acaso' : 'Vale, vamos. Qué remedio.'} colour="purple" onPress={() => router.back()} style={styles.full} />
       )}
     </View>
   );

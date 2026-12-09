@@ -45,3 +45,14 @@ Everything that would be a plain disc or rectangle in other apps borrows the lay
 - **Buttons and banners** hang a row of half-scales under their edge (`ScaleSkirt`, `Block3D scales`).
 - **World badge** (`ScaleBadge`): cream medallion with nested scale rings and the world number.
 - **Map direction:** lesson 1 is at the top and the route goes down; the boss waits at the bottom of each world.
+
+## Sarcasm everywhere
+
+Every line a user can read has Okio's voice: the benchmark is "Saludar sin morir en el intento".
+Name the real thing, then undercut it with a short aside. Never mean about the user; Okio laughs *with* them.
+
+- Titles: "Mirar a los ojos sin parecer un asesino", "Salir de una conversación sin fingir una llamada".
+- Buttons: "Vale, vamos. Qué remedio." / "Otra vez, por si acaso" / "Todavía no. Paciencia."
+- Labels and kickers: "Hablar con humanos sin sudar", "Misión en la vida real (sí, fuera del móvil)".
+- Missions end with a cheeky rule: "Esconderte en el baño no cuenta."
+- Exceptions: tab names, accessibility labels and errors that block the user stay plain and clear.
