@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { BlurView } from 'expo-blur';
 import { candy, colors, fonts, radius, shadow, size, space, type CandyName } from '@/theme';
 
 type Tone = 'display' | 'body';
@@ -76,26 +75,22 @@ export function Button({ label, colour = 'purple', onPress, style }: { label: st
 }
 
 /**
- * Frosted glass: blurs whatever is behind it, with a light veil and a bright hairline edge.
- * Used for the small things that float over the map: the counters and the tab bar.
+ * A white floating pill with a soft shadow, for the small things that sit over the map:
+ * the counters and the tab bar.
  */
-export function Glass({ children, style, rounded = radius.pill }: { children: ReactNode; style?: StyleProp<ViewStyle>; rounded?: number }) {
-  return (
-    <BlurView intensity={40} tint="light" style={[styles.glass, { borderRadius: rounded }, style]}>
-      {children}
-    </BlurView>
-  );
+export function Floating({ children, style, rounded = radius.pill }: { children: ReactNode; style?: StyleProp<ViewStyle>; rounded?: number }) {
+  return <View style={[styles.floating, { borderRadius: rounded }, style]}>{children}</View>;
 }
 
-/** A small glass pill with an icon and a number (battery, coins, streak). */
+/** A small white pill with an icon and a number (battery, coins, streak). */
 export function StatPill({ icon, value, label }: { icon: ReactNode; value: string | number; label: string }) {
   return (
-    <Glass style={styles.stat}>
+    <Floating style={styles.stat}>
       <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.statRow}>
         {icon}
         <Text style={styles.statValue}>{value}</Text>
       </View>
-    </Glass>
+    </Floating>
   );
 }
 
@@ -112,12 +107,9 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.displayBold, fontSize: size.xl + 2, color: colors.ink, letterSpacing: -0.6 },
   body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
   bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
-  glass: {
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.7)',
-    boxShadow: '0px 8px 24px rgba(30, 21, 48, 0.12)',
+  floating: {
+    backgroundColor: colors.white,
+    boxShadow: '0px 8px 24px rgba(30, 21, 48, 0.14)',
   },
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },
   button: { paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center' },

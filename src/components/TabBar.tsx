@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { candy, colors, radius, space } from '@/theme';
 import { MissionIcon, ProfileIcon, RouteIcon } from './icons';
-import { Glass } from './ui';
+import { Floating } from './ui';
 
 const okioHead = require('../../assets/okio/head.png');
 
@@ -29,12 +29,12 @@ function Icon({ name, active }: { name: string; active: boolean }) {
   }
 }
 
-/** Frosted glass pill nav with soft, chunky icons. The active tab gets a dot. */
+/** White floating pill nav with soft, chunky icons. The active tab gets a dot. */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
-      <Glass style={styles.bar}>
+      <Floating style={styles.bar}>
         {state.routes.map((route, i) => {
           const active = state.index === i;
           return (
@@ -57,7 +57,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
             </Pressable>
           );
         })}
-      </Glass>
+      </Floating>
     </View>
   );
 }
