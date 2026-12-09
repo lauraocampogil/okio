@@ -1,10 +1,9 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { findLesson, lessonState, progress } from '@/data/worlds';
-import { backdrop, colors, fonts, radius, size, space } from '@/theme';
+import { colors, fonts, radius, size, space } from '@/theme';
 
 const okioMic = require('../../../assets/okio/mic.png');
 const okioBall = require('../../../assets/okio/ball.png');
@@ -27,8 +26,6 @@ export default function LessonSheet() {
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom + space.xl }]}>
-      {/* the sheet opens over the map, so it brings its own pastel backdrop */}
-      <LinearGradient colors={backdrop} style={StyleSheet.absoluteFill} />
       <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => router.back()} style={styles.close}>
         <Text style={styles.closeText}>✕</Text>
       </Pressable>
@@ -60,11 +57,11 @@ export default function LessonSheet() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', paddingHorizontal: space.xl, paddingTop: space.xl, gap: space.md },
+  screen: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', paddingHorizontal: space.xl, paddingTop: space.xl, gap: space.md },
   close: { alignSelf: 'flex-start', padding: space.sm },
   closeText: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.muted },
   stage: { width: 200, height: 180, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255, 255, 255, 0.55)', boxShadow: '0px 0px 70px 30px rgba(255, 255, 255, 0.45)' },
+  halo: { position: 'absolute', width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(183, 160, 255, 0.28)', boxShadow: '0px 0px 70px 30px rgba(255, 155, 210, 0.3)' },
   img: { width: 150, height: 170 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted, textAlign: 'center' },
   center: { textAlign: 'center' },

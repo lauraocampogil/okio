@@ -1,21 +1,21 @@
 /**
- * Okio design tokens. "Glow, pastel": the whole app sits on a soft pastel gradient (peach, lilac, sky),
- * colour behaves like soft light, surfaces are frosted white glass, motion breathes slowly.
+ * Okio design tokens. "Glow": a calm night base, colour that behaves like soft light
+ * (coral, peach, sky, mint, lilac blending into each other), frosted glass surfaces, slow breathing motion.
  * Every screen uses these tokens only: never a literal colour, radius or font size.
  */
 export const colors = {
-  bg: '#F6E6F0', // fallback behind the gradient
-  bgDeep: '#E9DDF5',
-  text: '#241B4A',
-  textSoft: 'rgba(36, 27, 74, 0.72)',
-  muted: 'rgba(36, 27, 74, 0.48)',
-  glass: 'rgba(255, 255, 255, 0.5)',
-  glassStrong: 'rgba(255, 255, 255, 0.72)',
-  glassLine: 'rgba(255, 255, 255, 0.85)',
+  bg: '#0D1135', // night indigo
+  bgDeep: '#080B26',
+  text: '#F5F1FF',
+  textSoft: 'rgba(245, 241, 255, 0.74)',
+  muted: 'rgba(245, 241, 255, 0.5)',
+  glass: 'rgba(255, 255, 255, 0.08)',
+  glassStrong: 'rgba(255, 255, 255, 0.14)',
+  glassLine: 'rgba(255, 255, 255, 0.16)',
   white: '#FFFFFF',
-  black: '#241B4A',
-  tabOff: 'rgba(36, 27, 74, 0.38)',
-  ink: '#241B4A', // dark text on light glows
+  black: '#05061A',
+  tabOff: 'rgba(245, 241, 255, 0.42)',
+  ink: '#1B1640', // dark text on light glows
 } as const;
 
 /** The light itself: soft colours that blend into each other. */
@@ -51,21 +51,18 @@ export const candy = {
 
 export type CandyName = keyof typeof candy;
 
-/** The app's backdrop: a soft pastel gradient, top to bottom. */
-export const backdrop = ['#8FB6F2', '#B9A8EE', '#F2B3CC', '#FFD7B8'] as const;
-
-/** World 1 at golden hour: a dreamy pastel savanna. */
+/** World 1 at night: a dreamy savanna under a soft moon. */
 export const savanna = {
-  sky: ['#86B2F0', '#B4A6EE', '#F3B6CF'] as const,
-  moon: '#FFF4E6', // the low sun
-  hillFar: ['#D9B8F2', '#B79BEA'] as const,
-  hillMid: ['#FFC2CF', '#E7A3D2'] as const,
-  hillNear: ['#FFD2B6', '#F2A9BE'] as const,
-  ground: ['#BFE9DF', '#9CC8F0'] as const,
-  tree: '#7A68B8',
-  path: 'rgba(255, 255, 255, 0.95)',
-  pathGlow: 'rgba(255, 255, 255, 0.45)',
-  mound: ['#FFC9A8', '#E58FA6'] as const,
+  sky: ['#0B0F33', '#1B1752', '#3B2A6E'] as const,
+  moon: '#FFE3C9',
+  hillFar: ['#5A4AB8', '#2F2C80'] as const,
+  hillMid: ['#E07FA7', '#7A5BC8'] as const,
+  hillNear: ['#FF9C8E', '#B26ACB'] as const,
+  ground: ['#6DA8F5', '#3F57C9'] as const,
+  tree: '#1A1446',
+  path: 'rgba(255, 236, 214, 0.85)',
+  pathGlow: 'rgba(255, 198, 165, 0.35)',
+  mound: ['#FFB38F', '#C4627E'] as const,
 } as const;
 
 export const fonts = {

@@ -49,15 +49,14 @@ Name the real thing, then undercut it with a short aside. Never mean about the u
 - Missions end with a cheeky rule: "Esconderte en el baño no cuenta."
 - Exceptions: tab names, accessibility labels and errors that block the user stay plain and clear.
 
-## Look: Glow, pastel (current direction)
+## Look: Glow (current direction)
 
-Relaxing, dreamy and premium: the whole app floats on a soft pastel gradient where colour behaves like light. Okio stays sarcastic: the calm is in the look, never in the voice.
+Relaxing, dreamy and premium: a calm night where colour behaves like soft light. Okio stays sarcastic: the calm is in the look, never in the voice.
 
-- **Base**: one pastel gradient behind every screen (`backdrop`: sky, lilac, pink, peach), soft haze blobs, faint sparkles. Dark ink text.
-- **Mascot**: soft Tolan-like volume with gentle gradients and a simple face, not glowing or translucent.
+- **Base**: night indigo (`colors.bg`), soft aurora blobs of coral, lilac and sky light, tiny stars and fireflies.
 - **Colour as light** (`glow`, `aura`): coral, peach, pink, lilac, sky and mint, always blended in gradients, never flat blocks.
-- **Surfaces**: frosted white glass (white veil, bright hairline edge). Main buttons are pills of blended light (`aura.dawn`) with dark text.
-- **Lessons**: small orbs of light with an aura. Done = warm, next = brightest and breathes slowly (`breath`), locked = white glass, boss = mint and sky.
+- **Surfaces**: frosted glass (faint white veil, hairline edge). Main buttons are pills of blended light (`aura.dawn`) with dark text.
+- **Lessons**: small orbs of light with an aura. Done = warm, next = brightest and breathes slowly (`breath`), locked = faint glass, boss = mint and sky.
 - **Motion**: slow, breathing rhythm (about 5 s a cycle). Nothing snaps or bounces.
 - **Type**: sans serif only. Sora for titles and numbers, Figtree for text.
 - **Map direction**: lesson 1 at the top, the boss at the bottom of each world.
