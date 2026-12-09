@@ -54,6 +54,7 @@ Name the real thing, then undercut it with a short aside. Never mean about the u
 Calm and premium, never "gamey": think a modern companion app, not an arcade.
 
 - **No outlines, no hard 3D edges, no shine stripes.** Depth comes from diffuse shadows tinted with the surface colour (`shadow.sm/md/lg(candy[x].glow)`).
+- **Glass** (`Glass`): the counters and the tab bar are frosted glass that blurs the map behind them.
 - **Buttons** (`Button`, `Surface`): flat pill, sans label, soft coloured shadow, they ease to 97 % when pressed.
 - **Lessons** (`LessonNode`): small soft orbs lit from the top left, like tiny planets. The next one is bigger, glows and floats slowly.
 - **Type**: sans serif only. Sora for titles and numbers, Figtree for everything else (`fonts`). No serif fonts.

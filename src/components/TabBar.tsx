@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { candy, colors, radius, space } from '@/theme';
 import { MissionIcon, ProfileIcon, RouteIcon } from './icons';
+import { Glass } from './ui';
 
 const okioHead = require('../../assets/okio/head.png');
 
@@ -18,7 +19,7 @@ const labels: Record<string, string> = { index: 'Ruta', misiones: 'Misiones', ok
 function Icon({ name, active }: { name: string; active: boolean }) {
   switch (name) {
     case 'index':
-      return <RouteIcon color={active ? '#A98BFF' : colors.tabOff} />;
+      return <RouteIcon color={active ? '#7C5CFF' : colors.tabOff} />;
     case 'misiones':
       return <MissionIcon color={active ? candy.lime.top : colors.tabOff} />;
     case 'okio':
@@ -28,12 +29,12 @@ function Icon({ name, active }: { name: string; active: boolean }) {
   }
 }
 
-/** Black pill nav with soft, chunky icons. The active tab gets a dot. */
+/** Frosted glass pill nav with soft, chunky icons. The active tab gets a dot. */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
-      <View style={styles.bar}>
+      <Glass style={styles.bar}>
         {state.routes.map((route, i) => {
           const active = state.index === i;
           return (
@@ -56,7 +57,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
             </Pressable>
           );
         })}
-      </View>
+      </Glass>
     </View>
   );
 }
@@ -65,12 +66,10 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    backgroundColor: colors.black,
-    borderRadius: radius.pill,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     gap: space.lg,
   },
   item: { width: 56, alignItems: 'center', gap: space.xs },
-  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.white },
+  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.ink },
 });
