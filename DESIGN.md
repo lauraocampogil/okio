@@ -1,0 +1,38 @@
+# Okio design system
+
+Okio is a sarcastic, gamified app to practise social skills, with a pangolin that curls into a ball
+under pressure. This file is the single source of truth for how it looks. Tokens live in
+`src/theme.ts`; never write a literal colour, radius or font size in a screen.
+
+## Voice
+
+Sarcastic and kind, a parody of serious learning apps. Lesson names are awkward real moments
+("Saludar sin morir en el intento", "Salir de una conversación sin fingir una llamada"). Okio never
+threatens or guilts: it curls into a ball instead. Hearts are a **social battery**, the streak is
+**days without hiding**.
+
+## Look
+
+- **Cream base** (`colors.cream`) with **vivid candy colours** (`candy`): purple, pink, lime, blue,
+  yellow. Orange belongs to Okio only.
+- **Chunky 3D**: every button, banner, pill and lesson has a darker edge under its face
+  (`Block3D`, `depth`). Pressing drops the face onto the edge. A soft white shine sits on top.
+- **No corners**: pills and large radii only (`radius`).
+- **Black pill nav** with soft, filled icons; Okio's tab is its face.
+- **Type**: Fredoka for titles and numbers, Nunito for text (`fonts`).
+
+## Worlds
+
+Each skill is a world drawn behind the lessons, like a game map. World 1 is the savanna (where
+pangolins live): stacked 3D terraces (lit top, darker side), acacias, rocks, clouds, a winding road
+and a termite mound as the boss. Lessons are glossy candy discs: pink with a tick (done), big yellow
+and bobbing (next), lavender with a lock (locked).
+
+| World | Skill | Boss |
+| --- | --- | --- |
+| La sabana del small talk | Starting conversations | 5 minutes with someone new |
+| La selva de los silencios incómodos | Keeping a conversation going | Dinner with your partner's friends |
+| El bosque de bambú de las entrevistas | Job interviews | "Tell me about yourself" |
+| El volcán de las presentaciones | Public speaking | Presenting to the whole class |
+| La montaña de la persuasión | Persuading and negotiating | Asking for a raise |
+| La ciudad del networking | Meeting new people | An event where you know nobody |

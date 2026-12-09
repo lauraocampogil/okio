@@ -1,0 +1,74 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
+import { candy, colors, radius, space } from '@/theme';
+import { MissionIcon, OkioFaceIcon, ProfileIcon, RouteIcon } from './icons';
+
+type Route = { key: string; name: string };
+type Props = {
+  state: { index: number; routes: Route[] };
+  emitter: { emit: (e: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean } };
+  navigateToTab: (routeKey: string) => void;
+};
+
+const labels: Record<string, string> = { index: 'Ruta', misiones: 'Misiones', okio: 'Okio', perfil: 'Perfil' };
+
+function Icon({ name, active }: { name: string; active: boolean }) {
+  switch (name) {
+    case 'index':
+      return <RouteIcon color={active ? '#A98BFF' : colors.tabOff} />;
+    case 'misiones':
+      return <MissionIcon color={active ? candy.lime.top : colors.tabOff} />;
+    case 'okio':
+      return <OkioFaceIcon dim={!active} />;
+    default:
+      return <ProfileIcon color={active ? '#FF8FC4' : colors.tabOff} />;
+  }
+}
+
+/** Black pill nav with soft, chunky icons. The active tab gets a dot. */
+export function TabBar({ state, emitter, navigateToTab }: Props) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
+      <View style={styles.bar}>
+        {state.routes.map((route, i) => {
+          const active = state.index === i;
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={labels[route.name] ?? route.name}
+              style={styles.item}
+              onPress={() => {
+                const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (!active && !e.defaultPrevented) {
+                  Haptics.selectionAsync().catch(() => {});
+                  navigateToTab(route.key);
+                }
+              }}
+            >
+              <Icon name={route.name} active={active} />
+              <View style={[styles.dot, { opacity: active ? 1 : 0 }]} />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  bar: {
+    flexDirection: 'row',
+    backgroundColor: colors.black,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    gap: space.lg,
+  },
+  item: { width: 56, alignItems: 'center', gap: space.xs },
+  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.white },
+});
