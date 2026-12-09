@@ -1,87 +1,174 @@
-import { useEffect, useRef } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
-import { router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SavannaScene, MAP_H, MAP_W, spots } from '@/components/SavannaScene';
+import Svg, { Path } from 'react-native-svg';
 import { LessonNode, NODE_SIZE } from '@/components/LessonNode';
-import { Bubble, StatPill, Surface } from '@/components/ui';
+import { Okio, OkioSays } from '@/components/Okio';
+import { StatPill, Surface } from '@/components/ui';
 import { ScaleBadge } from '@/components/ScaleBadge';
 import { BatteryIcon, CoinIcon, FlameIcon } from '@/components/icons';
-import { lessonState, progress, worlds } from '@/data/worlds';
+import { lessonState, worlds } from '@/data/worlds';
+import { useProgress } from '@/state/store';
+import { takePendingJump } from '@/state/jump';
+import { World3D } from '@/world/World3D';
+import { MAP_H, MAP_W, TOP, allSpots, spots, trail, worldAt, worldTop } from '@/world/layout';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
-const okioWave = require('../../../assets/okio/wave.png');
-
-/** Route: the savanna world with the lessons on a winding road, Candy Crush style. */
+/** Route: every world stacked on one winding path over a 3D landscape. The title follows the world on screen. */
 export default function RouteScreen() {
-  const width = Math.min(useWindowDimensions().width, 440); // matches the phone-width column on web
+  const { width: winW, height } = useWindowDimensions();
+  const width = Math.min(winW, 440); // matches the phone-width column on web
   const insets = useSafeAreaInsets();
+  const { p, nextBarIn } = useProgress();
   const scroll = useRef<ScrollViewInstance>(null);
-  const world = worlds.find((w) => w.id === progress.worldId) ?? worlds[0];
+  const renderAt = useRef<((y: number) => void) | null>(null);
+  const [no3D, setNo3D] = useState(false);
+  const [worldOnScreen, setWorldOnScreen] = useState(0);
   const k = width / MAP_W;
-  const mapHeight = MAP_H * k;
-  const currentIndex = Math.min(progress.completed, world.lessons.length - 1);
-  const current = spots[currentIndex];
 
-  // Start scrolled to the current lesson.
+  const all = useMemo(() => worlds.flatMap((w) => w.lessons), []);
+  const currentIndex = Math.max(0, all.findIndex((l) => !p.lessonsDone.includes(l.id)));
+  const allDone = p.lessonsDone.length >= all.length;
+  const here = allSpots[allDone ? all.length - 1 : currentIndex];
+  const currentLesson = all[allDone ? all.length - 1 : currentIndex];
+
+  const lastY = useRef(0);
+  const onScrollY = useCallback(
+    (y: number) => {
+      lastY.current = y;
+      renderAt.current?.(y);
+      setWorldOnScreen(worldAt(y / k + 260));
+    },
+    [k],
+  );
+
+  const scrollToMapY = useCallback(
+    (mapY: number, animated: boolean) => {
+      const y = Math.max(0, Math.min(MAP_H * k - height, mapY * k - height * 0.45));
+      scroll.current?.scrollTo({ y, animated });
+      if (!animated) onScrollY(y);
+    },
+    [height, k, onScrollY],
+  );
+
+  // open on the current lesson
   useEffect(() => {
-    const y = Math.max(0, current.y * k - 420);
-    const t = setTimeout(() => scroll.current?.scrollTo({ y, animated: false }), 0);
+    const t = setTimeout(() => scrollToMapY(here.y, false), 0);
     return () => clearTimeout(t);
-  }, [current.y, k]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const okioLeft = current.x < MAP_W / 2;
-  const okioX = okioLeft ? current.x * k + 50 : current.x * k - 50 - 96;
-  // Keep Okio's bubble inside the screen.
-  const bubbleSide = okioX + 170 <= width - space.sm ? styles.bubbleRight : styles.bubbleLeft;
+  // coming back to the map: jump to a world picked from the title, and redraw the 3D scene
+  useFocusEffect(
+    useCallback(() => {
+      const t = setTimeout(() => {
+        const pending = takePendingJump();
+        if (pending != null) scrollToMapY(worldTop(pending) + 120, false);
+        else renderAt.current?.(lastY.current);
+      }, 60);
+      return () => clearTimeout(t);
+    }, [scrollToMapY]),
+  );
+
+  const world = worlds[worldOnScreen];
+  // Okio stands on the side of the current stone with more room; his bubble floats above him, kept on screen
+  const roomRight = here.x < MAP_W / 2;
+  const okioX = roomRight ? here.x * k + 50 : here.x * k - 50 - 104;
+  const bubbleW = 190;
+  const bubbleLeft = Math.max(space.sm - okioX, Math.min(width - space.sm - bubbleW - okioX, 52 - bubbleW / 2));
+  const fallbackTrail = useMemo(() => {
+    const pts = trail(allSpots, 14);
+    return pts.map((pt, i) => `${i ? 'L' : 'M'}${pt.x} ${pt.y}`).join(' ');
+  }, []);
 
   return (
     <View style={styles.screen}>
-      <ScrollView ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ height: mapHeight }}>
-        <SavannaScene width={width} />
-        {world.lessons.map((lesson, i) => {
-          const p = spots[i];
-          const state = lessonState(i, progress.completed);
-          return (
-            <View key={lesson.id} style={[styles.node, { left: p.x * k - NODE_SIZE.w / 2, top: p.y * k - NODE_SIZE.h / 2 }]}>
-              <LessonNode
-                state={state}
-                number={i + 1}
-                boss={lesson.boss}
-                onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
-              />
+      {!no3D && (
+        <World3D
+          width={width}
+          height={height}
+          k={k}
+          onReady={(fn) => {
+            renderAt.current = fn;
+            fn(0);
+          }}
+          onFail={() => setNo3D(true)}
+        />
+      )}
+      <ScrollView
+        ref={scroll}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={(e) => onScrollY(e.nativeEvent.contentOffset.y)}
+        contentContainerStyle={{ height: MAP_H * k }}
+      >
+        {no3D && (
+          <Svg width={width} height={MAP_H * k} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={StyleSheet.absoluteFill}>
+            <Path d={fallbackTrail} stroke="#FFF1D6" strokeWidth={32} fill="none" strokeLinecap="round" />
+          </Svg>
+        )}
+
+        {worlds.map((w, wi) =>
+          w.lessons.map((lesson, i) => {
+            const pt = spots[wi][i];
+            return (
+              <View key={lesson.id} style={[styles.node, { left: pt.x * k - NODE_SIZE.w / 2, top: pt.y * k - NODE_SIZE.groundY }]}>
+                <LessonNode
+                  state={lessonState(lesson.id, p.lessonsDone)}
+                  number={i + 1}
+                  boss={lesson.boss}
+                  onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+                />
+              </View>
+            );
+          }),
+        )}
+
+        {/* each world's name painted on the ground where it begins */}
+        {worlds.map((w, wi) =>
+          wi === 0 ? null : (
+            <View key={w.id} style={[styles.sign, { top: (worldTop(wi) - 10) * k }]}>
+              <Text style={styles.signKicker}>Mundo {wi + 1}</Text>
+              <Text style={styles.signTitle}>{w.name}</Text>
             </View>
-          );
-        })}
-        {/* Okio waits next to the current lesson, with a sarcastic line */}
-        <View
-          pointerEvents="none"
-          style={[
-            styles.okio,
-            { top: current.y * k - 70, left: okioX },
-          ]}
-        >
-          <Bubble text={world.lessons[currentIndex].okio} style={bubbleSide} />
-          <Image source={okioWave} style={styles.okioImg} resizeMode="contain" accessibilityLabel="Okio saluda" />
+          ),
+        )}
+
+        {/* Okio waits next to the current lesson and talks to you */}
+        <View pointerEvents="box-none" style={[styles.okio, { top: here.y * k - 96, left: okioX }]}>
+          <Okio pose="wave" size={104} wearing={p.wearing} />
+          <OkioSays
+            text={allDone ? 'Lo has hecho todo. Ahora sal ahí fuera. Yo me quedo.' : currentLesson.okio}
+            tail={bubbleLeft + bubbleW / 2 < 40 ? 'bottom-right' : bubbleLeft + bubbleW / 2 > 64 ? 'bottom-left' : 'bottom'}
+            style={[styles.says, { left: bubbleLeft, width: bubbleW }]}
+          />
         </View>
       </ScrollView>
 
-      {/* Header: stats and the world banner */}
+      {/* Header: counters and the world title (tap it to change world) */}
       <View pointerEvents="box-none" style={[styles.header, { paddingTop: insets.top + space.sm }]}>
         <View style={styles.stats}>
-          <StatPill label="Batería social" value={progress.energy} icon={<BatteryIcon color={candy.pink.top} />} />
-          <StatPill label="Monedas" value={progress.coins} icon={<CoinIcon />} />
-          <StatPill label="Días sin esconderte" value={progress.streak} icon={<FlameIcon color={candy.okio.top} />} />
+          <StatPill label="Batería social" value={nextBarIn ? `${p.battery}` : p.battery} icon={<BatteryIcon color={candy.pink.top} />} />
+          <StatPill label="Monedas" value={p.coins} icon={<CoinIcon />} />
+          <StatPill label="Días sin esconderte" value={p.streak} icon={<FlameIcon color={p.lastActiveDay ? candy.okio.top : colors.muted} />} />
         </View>
-        <Surface colour={world.colour} rounded={radius.pill} faceStyle={styles.banner}>
-          <View style={styles.bannerRow}>
-            <ScaleBadge number={1} colour={world.colour} />
-            <View style={styles.bannerText}>
-              <Text style={styles.bannerKicker} numberOfLines={1}>{world.skill}</Text>
-              <Text style={styles.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>{world.name}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Mundo ${worldOnScreen + 1}: ${world.name}. Cambiar de mundo`} onPress={() => router.push({ pathname: '/worlds', params: { from: String(worldOnScreen) } })}>
+          <Surface colour={world.colour} rounded={radius.pill} faceStyle={styles.banner}>
+            <View style={styles.bannerRow}>
+              <ScaleBadge number={worldOnScreen + 1} colour={world.colour} />
+              <View style={styles.bannerText}>
+                <Text style={[styles.bannerKicker, { color: candy[world.colour].on }]} numberOfLines={1}>
+                  {world.skill}
+                </Text>
+                <Text style={[styles.bannerTitle, { color: candy[world.colour].on }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {world.name}
+                </Text>
+              </View>
+              <Text style={[styles.chevron, { color: candy[world.colour].on }]}>⌄</Text>
             </View>
-          </View>
-        </Surface>
+          </Surface>
+        </Pressable>
       </View>
     </View>
   );
@@ -90,15 +177,17 @@ export default function RouteScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   node: { position: 'absolute' },
-  okio: { position: 'absolute', width: 96, height: 108, alignItems: 'center' },
-  okioImg: { width: 100, height: 108 },
-  bubbleRight: { position: 'absolute', top: 122, left: 0, width: 170 },
-  bubbleLeft: { position: 'absolute', top: 122, right: 0, width: 170 },
+  okio: { position: 'absolute', width: 104, height: 112 },
+  says: { position: 'absolute', bottom: 112 },
+  sign: { position: 'absolute', left: space.xl, right: space.xl, alignItems: 'center' },
+  signKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.white, opacity: 0.9 },
+  signTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.white, textAlign: 'center', textShadowColor: 'rgba(30,21,48,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 },
   header: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: space.lg, gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
-  banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.xl },
+  banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.lg },
   bannerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   bannerText: { flex: 1 },
-  bannerKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.white, opacity: 0.9 },
-  bannerTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.white },
+  bannerKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, opacity: 0.85 },
+  bannerTitle: { fontFamily: fonts.displayBold, fontSize: size.lg },
+  chevron: { fontFamily: fonts.displayBold, fontSize: size.xl, marginTop: -8 },
 });

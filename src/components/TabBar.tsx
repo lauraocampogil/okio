@@ -19,13 +19,13 @@ const labels: Record<string, string> = { index: 'Ruta', misiones: 'Misiones', ok
 function Icon({ name, active }: { name: string; active: boolean }) {
   switch (name) {
     case 'index':
-      return <RouteIcon color={active ? '#7C5CFF' : colors.tabOff} />;
+      return <RouteIcon size={32} color={active ? '#7C5CFF' : colors.tabOff} />;
     case 'misiones':
-      return <MissionIcon color={active ? candy.lime.top : colors.tabOff} />;
+      return <MissionIcon size={32} color={active ? candy.lime.top : colors.tabOff} />;
     case 'okio':
-      return <Image source={okioHead} style={{ width: 36, height: 32, opacity: active ? 1 : 0.55 }} resizeMode="contain" />;
+      return <Image source={okioHead} style={{ width: 42, height: 38, opacity: active ? 1 : 0.55 }} resizeMode="contain" />;
     default:
-      return <ProfileIcon color={active ? '#FF8FC4' : colors.tabOff} />;
+      return <ProfileIcon size={32} color={active ? '#FF8FC4' : colors.tabOff} />;
   }
 }
 
@@ -66,10 +66,10 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    gap: space.lg,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.lg,
+    gap: space.xl,
   },
-  item: { width: 56, alignItems: 'center', gap: space.xs },
+  item: { width: 58, alignItems: 'center', gap: space.xs + 2 },
   dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.ink },
 });
