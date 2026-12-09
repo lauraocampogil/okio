@@ -16,7 +16,7 @@ export function ComingSoon({ title, line, image }: { title: string; line: string
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', paddingHorizontal: space.xl, gap: space.md },
+  screen: { flex: 1, backgroundColor: colors.cream, alignItems: 'center', paddingHorizontal: space.xl, gap: space.md },
   img: { width: 180, height: 200 },
   center: { textAlign: 'center' },
 });
