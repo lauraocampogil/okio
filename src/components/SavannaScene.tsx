@@ -61,14 +61,14 @@ function Hill({ id, d, from, to, o = 1 }: { id: string; d: string; from: string;
   );
 }
 
-/** Acacia as a soft dark silhouette with a faint warm rim. */
+/** Acacia as a soft lilac silhouette with a faint warm rim. */
 function Acacia({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
-    <G transform={`translate(${x} ${y}) scale(${s})`} opacity={0.85}>
+    <G transform={`translate(${x} ${y}) scale(${s})`} opacity={0.55}>
       <Path d="M-2 0 C-1 -14 0 -26 1 -36 L5 -36 C5 -26 5 -14 6 0 Z" fill={savanna.tree} />
       <Path d="M3 -24 L18 -38 M2 -28 L-12 -38" stroke={savanna.tree} strokeWidth={4} strokeLinecap="round" />
       <Ellipse cx={3} cy={-42} rx={38} ry={12} fill={savanna.tree} />
-      <Ellipse cx={3} cy={-46} rx={34} ry={7} fill={glow.peach} opacity={0.12} />
+      <Ellipse cx={3} cy={-46} rx={34} ry={7} fill={glow.peach} opacity={0.35} />
     </G>
   );
 }
@@ -83,10 +83,10 @@ const STARS = Array.from({ length: 46 }, (_, i) => ({
 const FIREFLIES = Array.from({ length: 22 }, (_, i) => ({
   x: 20 + ((i * 97) % (MAP_W - 40)),
   y: 620 + ((i * 211) % 880),
-  c: [glow.peach, glow.mint, glow.pink][i % 3],
+  c: ['#FFFFFF', glow.peach, glow.mint][i % 3],
 }));
 
-/** The savanna world at night, behind the lessons: aurora sky, a soft moon, hills washed in light. */
+/** The savanna world at golden hour, behind the lessons: pastel sky, a low soft sun, hills washed in light. */
 export function SavannaScene({ width }: { width: number }) {
   const height = (width * MAP_H) / MAP_W;
   const trail = pathThrough(spots);
@@ -97,7 +97,7 @@ export function SavannaScene({ width }: { width: number }) {
           <Stop offset="0" stopColor={savanna.sky[0]} />
           <Stop offset="0.3" stopColor={savanna.sky[1]} />
           <Stop offset="0.55" stopColor={savanna.sky[2]} />
-          <Stop offset="1" stopColor={savanna.sky[0]} />
+          <Stop offset="1" stopColor={glow.peach} />
         </LinearGradient>
         <RadialGradient id="moon" cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={savanna.moon} />
@@ -117,7 +117,7 @@ export function SavannaScene({ width }: { width: number }) {
       <Haze id="h3" x={180} y={460} r={220} colour={glow.sky} o={0.25} />
 
       {STARS.map((s, i) => (
-        <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#FFFFFF" opacity={s.o} />
+        <Circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#FFFFFF" opacity={s.o * 0.7} />
       ))}
 
       {/* the moon and its halo */}
@@ -131,7 +131,7 @@ export function SavannaScene({ width }: { width: number }) {
       <Hill id="hillNear" d="M0 930 C80 880 180 950 270 895 S370 880 390 900 L390 1560 L0 1560 Z" from={savanna.hillNear[0]} to={savanna.hillMid[1]} o={0.85} />
       <Haze id="h5" x={80} y={1120} r={220} colour={glow.sky} o={0.3} />
       <Hill id="ground" d="M0 1150 C110 1100 220 1170 320 1120 S385 1110 390 1120 L390 1560 L0 1560 Z" from={savanna.ground[0]} to={savanna.ground[1]} o={0.9} />
-      <Hill id="front" d="M0 1450 C120 1420 260 1470 390 1435 L390 1560 L0 1560 Z" from={glow.lilac} to={savanna.sky[1]} o={0.9} />
+      <Hill id="front" d="M0 1450 C120 1420 260 1470 390 1435 L390 1560 L0 1560 Z" from={glow.peach} to={glow.pink} o={0.9} />
 
       <Acacia x={335} y={650} s={1.1} />
       <Acacia x={45} y={950} />

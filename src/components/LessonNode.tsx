@@ -15,7 +15,7 @@ const R = D / 2;
 const LIGHT = {
   done: { core: glow.peach, mid: glow.coral, rim: glow.lilac, aura: glow.coral, auraO: 0.35 },
   current: { core: '#FFFFFF', mid: glow.peach, rim: glow.pink, aura: glow.peach, auraO: 0.6 },
-  locked: { core: 'rgba(255,255,255,0.22)', mid: 'rgba(183,160,255,0.16)', rim: 'rgba(134,188,255,0.12)', aura: glow.sky, auraO: 0.08 },
+  locked: { core: 'rgba(255,255,255,0.75)', mid: 'rgba(255,255,255,0.5)', rim: 'rgba(255,255,255,0.32)', aura: '#FFFFFF', auraO: 0.25 },
   boss: { core: glow.mint, mid: glow.sky, rim: glow.lilac, aura: glow.sky, auraO: 0.4 },
 };
 
@@ -77,7 +77,7 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
           </Defs>
           <Circle cx={C} cy={C} r={BOX / 2} fill={`url(#${id}-aura)`} />
           <Circle cx={C} cy={C} r={R} fill={`url(#${id}-orb)`} />
-          {locked && <Circle cx={C} cy={C} r={R - 0.5} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth={1} />}
+          {locked && <Circle cx={C} cy={C} r={R - 0.5} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={1} />}
         </Svg>
         <View style={styles.content}>
           {boss ? (

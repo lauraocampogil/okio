@@ -65,15 +65,15 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(8, 11, 38, 0.72)',
+    backgroundColor: 'rgba(255, 255, 255, 0.62)',
     borderWidth: 1,
     borderColor: colors.glassLine,
-    boxShadow: '0px 10px 40px rgba(0, 0, 0, 0.35)',
+    boxShadow: '0px 10px 40px rgba(122, 104, 184, 0.28)',
     borderRadius: radius.pill,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     gap: space.lg,
   },
   item: { width: 56, alignItems: 'center', gap: space.xs },
-  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.white },
+  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.text },
 });

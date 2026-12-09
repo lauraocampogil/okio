@@ -38,7 +38,7 @@ export function Surface({
   colour?: CandyName;
 }) {
   const [pressed, setPressed] = useState(false);
-  const glowColour = colour ? candy[colour].glow : light ? 'rgba(183, 160, 255, 0.45)' : 'rgba(0, 0, 0, 0.25)';
+  const glowColour = colour ? candy[colour].glow : light ? 'rgba(183, 160, 255, 0.45)' : 'rgba(122, 104, 184, 0.18)';
   const base: StyleProp<ViewStyle> = [
     { borderRadius: rounded, overflow: 'hidden', boxShadow: shadow.md(glowColour) },
     light ? null : styles.glass,
