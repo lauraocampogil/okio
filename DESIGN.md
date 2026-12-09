@@ -59,3 +59,4 @@ Calm and premium, never "gamey": think a modern companion app, not an arcade.
 - **Type**: sans serif only. Sora for titles and numbers, Figtree for everything else (`fonts`). No serif fonts.
 - **World map**: steps seen from below (cliff face, contact shadow, top surface), round sand platforms under the lessons, no outlines.
 - **Map direction:** lesson 1 at the top, the boss at the bottom of each world.
+- **Mascot**: soft illustrated Okio, a chubby pangolin with pink, purple and lime scales, a cream belly, a thin warm-brown line and half-closed, unimpressed eyes. Poses in `assets/okio/` (wave, ball, mic, head).
