@@ -30,3 +30,10 @@ npx expo start
 Checks: `npx tsc --noEmit`. Design rules: see `DESIGN.md`.
 
 Okio helps with everyday shyness and nerves. It is not a treatment for social anxiety.
+
+## Web preview as a Claude artifact
+
+```bash
+CI=1 EXPO_OFFLINE=1 npx expo export --platform web
+python3 scripts/web_artifact.py dist ../okio-web   # base-relative paths, phone-width column
+```

@@ -14,7 +14,7 @@ const okioWave = require('../../../assets/okio/wave.png');
 
 /** Route: the savanna world with the lessons on a winding road, Candy Crush style. */
 export default function RouteScreen() {
-  const { width } = useWindowDimensions();
+  const width = Math.min(useWindowDimensions().width, 440); // matches the phone-width column on web
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const world = worlds.find((w) => w.id === progress.worldId) ?? worlds[0];

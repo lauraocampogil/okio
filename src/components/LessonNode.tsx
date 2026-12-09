@@ -1,33 +1,54 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, fonts, size } from '@/theme';
+import { colors, fonts, size } from '@/theme';
 import type { LessonState } from '@/data/worlds';
 import { CheckIcon, LockIcon } from './icons';
 
-const D = 72; // orb diameter
-const BOX = D + 28;
+const D = 76; // ball diameter
+const BOX = D + 30;
+const C = BOX / 2;
+const R = D / 2;
 
-/** Mix a hex colour with white (0 = colour, 1 = white). */
-function tint(hex: string, amount: number) {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (255 - c) * amount));
-  return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+/** Okio's own colours, plus a pale set for lessons that are still locked. */
+const SCALES = {
+  okio: { pink: '#F46FA8', purple: '#7B63E8', lime: '#B5E64A', line: '#9A5A62', base: '#C24E86' },
+  boss: { pink: '#8E72F2', purple: '#5E45D6', lime: '#F46FA8', line: '#5A3F8F', base: '#4B32B5' },
+  locked: { pink: '#E8E0F5', purple: '#D6CCF0', lime: '#E4EED6', line: '#B6A9CF', base: '#CFC4E6' },
+};
+
+/** One scale: a rounded top and a soft point at the bottom, like the plates on Okio's back. */
+function scale(x: number, y: number, w: number, h: number) {
+  return `M${x - w / 2} ${y} Q${x - w / 2} ${y + h * 0.62} ${x} ${y + h} Q${x + w / 2} ${y + h * 0.62} ${x + w / 2} ${y} A${w / 2} ${h * 0.42} 0 0 0 ${x - w / 2} ${y} Z`;
 }
 
+/** Rows of overlapping scales covering the ball, lower rows drawn over upper ones like roof tiles. */
+const LAYOUT = (() => {
+  const w = 22, h = 22, out: { d: string; k: number }[] = [];
+  let i = 0;
+  for (let row = 0, y = C - R - 10; y < C + R; row++, y += 11) {
+    for (let x = C - R - (row % 2 ? 0 : w / 2); x < C + R + w; x += w - 3) {
+      out.push({ d: scale(x, y, w, h), k: (i * 7 + row * 3) % 10 });
+      i++;
+    }
+  }
+  return out;
+})();
+
 /**
- * A lesson on the map, drawn as a small soft orb, like a tiny planet: light from the top left,
- * a deeper tone at the bottom and a soft shadow on the ground. done = pink with a tick,
- * current = bigger yellow orb with a glow that floats, locked = pale lilac with a lock, boss = purple with a star.
+ * A lesson on the map, drawn as Okio curled into a ball: soft overlapping scales in Okio's pink,
+ * purple and lime, with a cream face in the middle holding the number. done = a tick on the face,
+ * current = bigger, glowing and floating, locked = pale scales with a lock, boss = purple ball with a star.
  */
 export function LessonNode({ state, number, boss, onPress }: { state: LessonState; number: number; boss?: boolean; onPress: () => void }) {
   const [pressed, setPressed] = useState(false);
   const float = useRef(new Animated.Value(0)).current;
   const current = state === 'current';
-  const scale = (current || boss ? 1.18 : 1) * (pressed ? 0.94 : 1);
-  const tone = boss ? candy.purple : state === 'done' ? candy.pink : current ? candy.yellow : candy.locked;
-  const id = `orb-${number}-${state}`;
+  const locked = state === 'locked';
+  const grow = (current || boss ? 1.16 : 1) * (pressed ? 0.94 : 1);
+  const pal = boss ? SCALES.boss : locked ? SCALES.locked : SCALES.okio;
+  const id = `ball-${number}`;
 
   useEffect(() => {
     if (!current) return;
@@ -43,7 +64,7 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
 
   const label = boss ? 'Jefe final' : `Lección ${number}`;
   const stateLabel = state === 'done' ? 'hecha' : current ? 'siguiente' : 'bloqueada';
-  const c = BOX / 2;
+  const pick = (k: number) => (k < 6 ? pal.pink : k < 9 ? pal.purple : pal.lime);
 
   return (
     <Pressable
@@ -57,32 +78,43 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
       }}
       style={styles.hit}
     >
-      {/* ground shadow stays put while the orb floats */}
       <Svg width={BOX} height={BOX} style={StyleSheet.absoluteFill}>
-        <Ellipse cx={c} cy={c + D / 2 + 4} rx={D * 0.42 * scale} ry={6} fill={colors.ink} opacity={0.16} />
+        <Ellipse cx={C} cy={C + R + 5} rx={R * 0.8 * grow} ry={6} fill={colors.ink} opacity={0.16} />
       </Svg>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: float }, { scale }] }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: float }, { scale: grow }] }]}>
         <Svg width={BOX} height={BOX}>
           <Defs>
-            <RadialGradient id={id} cx="36%" cy="30%" r="75%">
-              <Stop offset="0" stopColor={tint(tone.top, 0.45)} />
-              <Stop offset="0.55" stopColor={tone.top} />
-              <Stop offset="1" stopColor={tone.edge} />
+            <ClipPath id={`${id}-clip`}>
+              <Circle cx={C} cy={C} r={R} />
+            </ClipPath>
+            <RadialGradient id={`${id}-light`} cx="34%" cy="28%" r="80%">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.35} />
+              <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
+              <Stop offset="1" stopColor="#2A1240" stopOpacity={0.28} />
             </RadialGradient>
           </Defs>
-          {current && <Circle cx={c} cy={c} r={D / 2 + 10} fill={tone.top} opacity={0.28} />}
-          {current && <Circle cx={c} cy={c} r={D / 2 + 5} fill={colors.white} opacity={0.55} />}
-          <Circle cx={c} cy={c} r={D / 2} fill={`url(#${id})`} />
+          {current && <Circle cx={C} cy={C} r={R + 11} fill="#FFD23F" opacity={0.35} />}
+          {current && <Circle cx={C} cy={C} r={R + 5} fill={colors.white} opacity={0.7} />}
+          <G clipPath={`url(#${id}-clip)`}>
+            <Circle cx={C} cy={C} r={R} fill={pal.base} />
+            {LAYOUT.map((s, i) => (
+              <Path key={i} d={s.d} fill={pick(s.k)} stroke={pal.line} strokeWidth={1.2} strokeOpacity={0.55} />
+            ))}
+            <Circle cx={C} cy={C} r={R} fill={`url(#${id}-light)`} />
+          </G>
+          <Circle cx={C} cy={C} r={R - 0.6} fill="none" stroke={pal.line} strokeWidth={1.4} strokeOpacity={0.6} />
+          {/* Okio's face peeking out of the ball */}
+          <Ellipse cx={C} cy={C + 3} rx={19} ry={16} fill={locked ? '#F4F0FA' : colors.cream} stroke={pal.line} strokeWidth={1.4} strokeOpacity={0.6} />
         </Svg>
-        <View style={styles.content}>
+        <View style={styles.face}>
           {boss ? (
-            <Text style={[styles.number, { color: tone.on }]}>★</Text>
+            <Text style={[styles.number, { color: SCALES.boss.base }]}>★</Text>
           ) : state === 'done' ? (
-            <CheckIcon color={colors.white} />
-          ) : state === 'locked' ? (
-            <LockIcon color={tone.on} />
+            <CheckIcon size={20} color={SCALES.okio.base} />
+          ) : locked ? (
+            <LockIcon size={17} color={SCALES.locked.line} />
           ) : (
-            <Text style={[styles.number, { color: tone.on }]}>{number}</Text>
+            <Text style={styles.number}>{number}</Text>
           )}
         </View>
       </Animated.View>
@@ -94,6 +126,6 @@ export const NODE_SIZE = { w: BOX, h: BOX };
 
 const styles = StyleSheet.create({
   hit: { width: BOX, height: BOX },
-  content: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: fonts.displayBold, fontSize: size.xl + 2 },
+  face: { position: 'absolute', left: 0, right: 0, top: C + 3 - 16, height: 32, alignItems: 'center', justifyContent: 'center' },
+  number: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
 });
