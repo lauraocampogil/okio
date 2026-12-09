@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SavannaScene, MAP_H, MAP_W, spots } from '@/components/SavannaScene';
 import { LessonNode, NODE_SIZE } from '@/components/LessonNode';
 import { Block3D, Bubble, StatPill } from '@/components/ui';
+import { ScaleBadge } from '@/components/ScaleBadge';
 import { BatteryIcon, CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonState, progress, worlds } from '@/data/worlds';
 import { candy, colors, depth, fonts, radius, size, space } from '@/theme';
@@ -72,9 +73,14 @@ export default function RouteScreen() {
           <StatPill label="Monedas" value={progress.coins} icon={<CoinIcon />} />
           <StatPill label="Días sin esconderte" value={progress.streak} icon={<FlameIcon color={candy.okio.top} />} />
         </View>
-        <Block3D colour={world.colour} edge={depth.md} rounded={radius.lg} faceStyle={styles.banner}>
-          <Text style={styles.bannerKicker}>Mundo 1 · {world.skill}</Text>
-          <Text style={styles.bannerTitle}>{world.name}</Text>
+        <Block3D colour={world.colour} edge={depth.md} rounded={radius.pill} faceStyle={styles.banner} scales>
+          <View style={styles.bannerRow}>
+            <ScaleBadge number={1} colour={world.colour} />
+            <View style={styles.bannerText}>
+              <Text style={styles.bannerKicker}>{world.skill}</Text>
+              <Text style={styles.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>{world.name}</Text>
+            </View>
+          </View>
         </Block3D>
       </View>
     </View>
@@ -90,7 +96,9 @@ const styles = StyleSheet.create({
   bubbleLeft: { position: 'absolute', bottom: 112, right: 0, width: 170 },
   header: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: space.lg, gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
-  banner: { paddingVertical: space.md, paddingHorizontal: space.lg },
+  banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.xl },
+  bannerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  bannerText: { flex: 1 },
   bannerKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.white, opacity: 0.9 },
   bannerTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.white },
 });

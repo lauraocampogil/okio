@@ -7,18 +7,18 @@ export const MAP_H = 1560;
 
 export type Point = { x: number; y: number };
 
-/** Lesson spots, bottom (lesson 1) to top (the termite-mound boss). */
+/** Lesson spots, top (lesson 1, done first) down to the termite-mound boss at the bottom. */
 export const spots: Point[] = [
-  { x: 195, y: 1420 },
-  { x: 115, y: 1295 },
-  { x: 215, y: 1170 },
-  { x: 295, y: 1045 },
-  { x: 200, y: 920 },
-  { x: 100, y: 795 },
-  { x: 165, y: 670 },
-  { x: 280, y: 545 },
-  { x: 215, y: 420 },
-  { x: 195, y: 186 },
+  { x: 195, y: 260 },
+  { x: 285, y: 385 },
+  { x: 175, y: 510 },
+  { x: 90, y: 635 },
+  { x: 185, y: 760 },
+  { x: 290, y: 885 },
+  { x: 210, y: 1010 },
+  { x: 100, y: 1135 },
+  { x: 180, y: 1250 },
+  { x: 195, y: 1335 },
 ];
 
 /** Extra 3D shades for the terrain: each layer has a lit top and a darker side face. */
@@ -49,7 +49,8 @@ function roadPath(points: Point[]) {
   return points.reduce((d, p, i) => {
     if (i === 0) return `M${p.x} ${p.y}`;
     const prev = points[i - 1];
-    return `${d} C${prev.x} ${prev.y - 70} ${p.x} ${p.y + 70} ${p.x} ${p.y}`;
+    const pull = p.y > prev.y ? 70 : -70;
+    return `${d} C${prev.x} ${prev.y + pull} ${p.x} ${p.y - pull} ${p.x} ${p.y}`;
   }, '');
 }
 
@@ -163,11 +164,11 @@ export function SavannaScene({ width }: { width: number }) {
       <Acacia x={330} y={650} s={1.1} />
       <Acacia x={50} y={950} />
       <Acacia x={345} y={1120} s={0.9} />
-      <Acacia x={40} y={1390} s={1.2} />
+      <Acacia x={50} y={1420} s={1.2} />
       <Acacia x={335} y={1510} s={0.8} />
-      <Rock x={330} y={830} s={0.9} />
-      <Rock x={60} y={1200} />
-      <Rock x={300} y={1440} s={0.8} />
+      <Rock x={345} y={770} s={0.9} />
+      <Rock x={330} y={1230} />
+      <Rock x={310} y={1480} s={0.8} />
       <Grass x={300} y={1210} />
       <Grass x={70} y={1120} />
       <Grass x={250} y={1460} />
@@ -180,7 +181,7 @@ export function SavannaScene({ width }: { width: number }) {
       <Path d={road} fill="none" stroke={savanna.roadDots} strokeWidth={4} strokeLinecap="round" strokeDasharray="2 12" />
 
       {/* termite mound boss: lit left half, shaded right half, ground shadow */}
-      <G transform="translate(195 300)">
+      <G transform="translate(195 1450)">
         <Shadow x={8} y={2} rx={48} o={0.22} />
         <Path d="M-38 0 C-34 -40 -18 -78 0 -96 C18 -78 34 -40 38 0 Z" fill={savanna.moundEdge} />
         <Path d="M-38 0 C-34 -40 -18 -78 0 -96 C4 -60 6 -30 4 0 Z" fill={savanna.mound} />

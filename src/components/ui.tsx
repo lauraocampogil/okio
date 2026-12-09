@@ -5,6 +5,9 @@ import { candy, colors, depth, fonts, radius, size, space, type CandyName } from
 
 type Tone = 'display' | 'body';
 
+const SKIRT = 7; // how far the scales hang below a block
+const SCALE = 26; // width of one hanging scale
+
 export function Title({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   return <Text style={[styles.title, style]}>{children}</Text>;
 }
@@ -26,6 +29,7 @@ export function Block3D({
   edge = depth.md,
   rounded = radius.pill,
   shine = true,
+  scales = false,
 }: {
   colour?: CandyName;
   children: ReactNode;
@@ -35,12 +39,15 @@ export function Block3D({
   edge?: number;
   rounded?: number;
   shine?: boolean;
+  /** Hang a row of Okio's scales under the edge instead of a flat bottom. */
+  scales?: boolean;
 }) {
   const [pressed, setPressed] = useState(false);
   const c = candy[colour];
   const drop = pressed ? edge : 0;
   const content = (
     <View style={[{ paddingBottom: edge }, onPress ? null : style]}>
+      {scales && <ScaleSkirt colour={c.edge} inset={Math.min(rounded, 28) * 0.6} />}
       <View style={[StyleSheet.absoluteFill, { top: edge, backgroundColor: c.edge, borderRadius: rounded }]} />
       <View style={[styles.face, { backgroundColor: c.top, borderRadius: rounded, transform: [{ translateY: drop }] }, faceStyle]}>
         {shine && <View style={[styles.shine, { borderRadius: rounded }]} />}
@@ -65,9 +72,20 @@ export function Block3D({
   );
 }
 
+/** Row of overlapping half-scales that peeks out under a block: Okio's signature edge. */
+export function ScaleSkirt({ colour, inset = 16, count = 24 }: { colour: string; inset?: number; count?: number }) {
+  return (
+    <View pointerEvents="none" style={[styles.skirt, { left: inset, right: inset }]}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={[styles.scale, { backgroundColor: colour }]} />
+      ))}
+    </View>
+  );
+}
+
 export function Button3D({ label, colour = 'purple', onPress, style }: { label: string; colour?: CandyName; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
-    <Block3D colour={colour} onPress={onPress} style={style} faceStyle={styles.button}>
+    <Block3D colour={colour} onPress={onPress} style={style} faceStyle={styles.button} scales>
       <Text style={[styles.buttonLabel, { color: candy[colour].on }]}>{label}</Text>
     </Block3D>
   );
@@ -99,6 +117,9 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
   bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
   face: { overflow: 'hidden' },
+  // extra scales wrap onto a hidden second row, so any width shows only whole scales
+  skirt: { position: 'absolute', bottom: -SKIRT, height: SCALE * 0.7, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', overflow: 'hidden' },
+  scale: { width: SCALE, height: SCALE * 0.7, marginHorizontal: -2, borderRadius: radius.pill },
   shine: {
     position: 'absolute',
     top: space.xs,

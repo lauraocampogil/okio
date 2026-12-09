@@ -36,3 +36,12 @@ and bobbing (next), lavender with a lock (locked).
 | El volcán de las presentaciones | Public speaking | Presenting to the whole class |
 | La montaña de la persuasión | Persuading and negotiating | Asking for a raise |
 | La ciudad del networking | Meeting new people | An event where you know nobody |
+
+## Signature: Okio's scales
+
+Everything that would be a plain disc or rectangle in other apps borrows the layered scales on Okio's back:
+
+- **Lesson nodes** are scale domes (`LessonNode`): a half-dome with two growth rings, sitting on a darker copy of itself. Pressing drops the face onto the body.
+- **Buttons and banners** hang a row of half-scales under their edge (`ScaleSkirt`, `Block3D scales`).
+- **World badge** (`ScaleBadge`): cream medallion with nested scale rings and the world number.
+- **Map direction:** lesson 1 is at the top and the route goes down; the boss waits at the bottom of each world.
