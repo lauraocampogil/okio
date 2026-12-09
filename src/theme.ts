@@ -1,5 +1,5 @@
 /**
- * Okio design tokens. Cream base, vivid candy colours, chunky 3D game buttons.
+ * Okio design tokens. Sticker style: cream base, vivid flat colours, thick black outlines, chunky 3D blocks.
  * Every screen uses these tokens only: never a literal colour, radius or font size.
  */
 export const colors = {
@@ -23,7 +23,7 @@ export const candy = {
   yellow: { top: '#FFD23F', edge: '#D9A400', on: '#5A3A00' },
   cream: { top: '#FFFFFF', edge: '#E9DCC6', on: '#1A1033' },
   locked: { top: '#D9CCFF', edge: '#A894E8', on: '#6B5BB0' },
-  okio: { top: '#FF8A2B', edge: '#E0661A', on: '#FFFFFF' },
+  okio: { top: '#FF5FA2', edge: '#7C5CFF', on: '#FFFFFF' },
 } as const;
 
 export type CandyName = keyof typeof candy;
@@ -45,11 +45,14 @@ export const savanna = {
 } as const;
 
 export const fonts = {
-  display: 'Fredoka_600SemiBold',
-  displayBold: 'Fredoka_700Bold',
-  body: 'Nunito_600SemiBold',
-  bodyBold: 'Nunito_800ExtraBold',
+  display: 'BricolageGrotesque_700Bold',
+  displayBold: 'BricolageGrotesque_800ExtraBold',
+  body: 'BricolageGrotesque_500Medium',
+  bodyBold: 'BricolageGrotesque_700Bold',
 } as const;
+
+/** The sticker outline every block, node and drawing gets. */
+export const outline = { width: 3, color: '#111111' } as const;
 
 export const size = {
   xs: 12,

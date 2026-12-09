@@ -1,6 +1,6 @@
 import { Text, View, StyleSheet } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { candy, colors, fonts, size, type CandyName } from '@/theme';
+import { candy, colors, fonts, outline, size, type CandyName } from '@/theme';
 
 const S = 52;
 
@@ -15,7 +15,7 @@ export function ScaleBadge({ number, colour }: { number: number; colour: CandyNa
   return (
     <View accessibilityLabel={`Mundo ${number}`} style={styles.wrap}>
       <Svg width={S} height={S} viewBox="0 0 52 52">
-        <Circle cx={26} cy={26} r={25} fill={colors.cream} />
+        <Circle cx={26} cy={26} r={24} fill={colors.cream} stroke={outline.color} strokeWidth={outline.width} />
         <Path d={arc(21)} stroke={c.edge} strokeWidth={4} strokeLinecap="round" fill="none" />
         <Path d={arc(14)} stroke={c.top} strokeWidth={4} strokeLinecap="round" fill="none" />
       </Svg>

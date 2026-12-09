@@ -19,7 +19,7 @@ threatens or guilts: it curls into a ball instead. Hearts are a **social battery
   (`Block3D`, `depth`). Pressing drops the face onto the edge. No shine stripes or glossy highlights: colour blocks stay flat.
 - **No corners**: pills and large radii only (`radius`).
 - **Black pill nav** with soft, filled icons; Okio's tab is its face.
-- **Type**: Fredoka for titles and numbers, Nunito for text (`fonts`).
+- **Type**: Bricolage Grotesque (display, 700–800), Bricolage Grotesque (body, 500–700)).
 
 ## Worlds
 
@@ -56,3 +56,9 @@ Name the real thing, then undercut it with a short aside. Never mean about the u
 - Labels and kickers: "Hablar con humanos sin sudar", "Misión en la vida real (sí, fuera del móvil)".
 - Missions end with a cheeky rule: "Esconderte en el baño no cuenta."
 - Exceptions: tab names, accessibility labels and errors that block the user stay plain and clear.
+
+## Illustration style (mascot and UI)
+
+Thick black outlines (`outline` token, 3 px) and flat vivid colours: pink, purple, lime and cream. No white sticker border, no gradients, no glossy highlights.
+Okio is a chubby pangolin with pink, purple and lime scales, a cream face and belly, and half-closed, unimpressed eyes. The poses live in `assets/okio/` (wave, ball, mic, head).
+The same outline goes on blocks, lesson nodes, bubbles and every drawing in the world maps.

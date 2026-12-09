@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, depth, fonts, size } from '@/theme';
+import { candy, colors, depth, fonts, outline, size } from '@/theme';
 import type { LessonState } from '@/data/worlds';
 import { CheckIcon, LockIcon } from './icons';
 
@@ -32,7 +32,7 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
   const bob = useRef(new Animated.Value(0)).current;
   const current = state === 'current';
   const scale = current || boss ? 1.22 : 1;
-  const tone = boss ? candy.okio : state === 'done' ? candy.pink : current ? candy.yellow : candy.locked;
+  const tone = boss ? candy.purple : state === 'done' ? candy.pink : current ? candy.yellow : candy.locked;
   const dimmed = boss && state === 'locked';
 
   useEffect(() => {
@@ -73,9 +73,9 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
           {/* current lesson: an extra halo ring, like a scale about to open */}
           {current && <Path d={arc(R + 5, cx, R + 4)} stroke={colors.white} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.85} />}
           {/* darker body underneath */}
-          <Path d={dome(R, cx, R + 4 + D, BASE)} fill={tone.edge} />
+          <Path d={dome(R, cx, R + 4 + D, BASE)} fill={tone.edge} stroke={outline.color} strokeWidth={outline.width} />
           {/* lit face, drops onto the body when pressed */}
-          <Path d={dome(R, cx, R + 4 + drop, BASE)} fill={tone.top} />
+          <Path d={dome(R, cx, R + 4 + drop, BASE)} fill={tone.top} stroke={outline.color} strokeWidth={outline.width} strokeLinejoin="round" />
           {/* layered growth rings */}
           <Path d={arc(R * 0.74, cx, R + 4 + drop + BASE * 0.5)} stroke={tone.edge} strokeWidth={4} fill="none" opacity={0.55} />
           <Path d={arc(R * 0.48, cx, R + 4 + drop + BASE * 0.5)} stroke={tone.edge} strokeWidth={4} fill="none" opacity={0.35} />

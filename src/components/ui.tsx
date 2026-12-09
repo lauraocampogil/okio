@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, depth, fonts, radius, size, space, type CandyName } from '@/theme';
+import { candy, colors, depth, fonts, outline, radius, size, space, type CandyName } from '@/theme';
 
 type Tone = 'display' | 'body';
 
@@ -46,8 +46,8 @@ export function Block3D({
   const content = (
     <View style={[{ paddingBottom: edge }, onPress ? null : style]}>
       {scales && <ScaleSkirt colour={c.edge} inset={Math.min(rounded, 28) * 0.6} />}
-      <View style={[StyleSheet.absoluteFill, { top: edge, backgroundColor: c.edge, borderRadius: rounded }]} />
-      <View style={[styles.face, { backgroundColor: c.top, borderRadius: rounded, transform: [{ translateY: drop }] }, faceStyle]}>
+      <View style={[StyleSheet.absoluteFill, styles.line, { top: edge, backgroundColor: c.edge, borderRadius: rounded }]} />
+      <View style={[styles.face, styles.line, { backgroundColor: c.top, borderRadius: rounded, transform: [{ translateY: drop }] }, faceStyle]}>
         {children}
       </View>
     </View>
@@ -74,7 +74,7 @@ export function ScaleSkirt({ colour, inset = 16, count = 24 }: { colour: string;
   return (
     <View pointerEvents="none" style={[styles.skirt, { left: inset, right: inset }]}>
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={[styles.scale, { backgroundColor: colour }]} />
+        <View key={i} style={[styles.scale, styles.line, { backgroundColor: colour }]} />
       ))}
     </View>
   );
@@ -114,6 +114,7 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
   bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
   face: { overflow: 'hidden' },
+  line: { borderWidth: outline.width, borderColor: outline.color },
   // extra scales wrap onto a hidden second row, so any width shows only whole scales
   skirt: { position: 'absolute', bottom: -SKIRT, height: SCALE * 0.7, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', overflow: 'hidden' },
   scale: { width: SCALE, height: SCALE * 0.7, marginHorizontal: -2, borderRadius: radius.pill },
@@ -124,6 +125,8 @@ const styles = StyleSheet.create({
   statValue: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
   bubble: {
     backgroundColor: colors.white,
+    borderWidth: outline.width,
+    borderColor: outline.color,
     borderRadius: radius.lg,
     paddingVertical: space.sm,
     paddingHorizontal: space.md,

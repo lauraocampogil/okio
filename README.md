@@ -18,7 +18,7 @@ Content lives in `src/data/worlds.ts`; progress is mocked until Supabase is wire
 
 ## Stack
 
-Expo SDK 58 · Expo Router · react-native-svg · Fredoka + Nunito (Google Fonts).
+Expo SDK 58 · Expo Router · react-native-svg · Bricolage Grotesque (display, 700–800)).
 
 ## Run
 

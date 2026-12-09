@@ -5,7 +5,7 @@ export default function MissionsScreen() {
     <ComingSoon
       title="El cofre está cerrado"
       line="Cofre del día, ruleta y duelos llegan pronto. Okio está buscando la llave. Lleva un rato."
-      image={require('../../../assets/okio/proud.png')}
+      image={require('../../../assets/okio/wave.png')}
     />
   );
 }
