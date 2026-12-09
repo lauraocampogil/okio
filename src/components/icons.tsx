@@ -69,7 +69,6 @@ export function CoinIcon({ size = 20 }: { size?: number }) {
     <Svg width={size} height={size} viewBox="0 0 20 20">
       <Circle cx={10} cy={10} r={8.5} fill="#FFD23F" />
       <Circle cx={10} cy={10} r={5} fill="#FFE98A" />
-      <Circle cx={7.5} cy={7} r={1.6} fill="#FFFFFF" opacity={0.8} />
     </Svg>
   );
 }

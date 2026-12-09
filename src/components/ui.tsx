@@ -28,7 +28,6 @@ export function Block3D({
   faceStyle,
   edge = depth.md,
   rounded = radius.pill,
-  shine = true,
   scales = false,
 }: {
   colour?: CandyName;
@@ -38,7 +37,6 @@ export function Block3D({
   faceStyle?: StyleProp<ViewStyle>;
   edge?: number;
   rounded?: number;
-  shine?: boolean;
   /** Hang a row of Okio's scales under the edge instead of a flat bottom. */
   scales?: boolean;
 }) {
@@ -50,7 +48,6 @@ export function Block3D({
       {scales && <ScaleSkirt colour={c.edge} inset={Math.min(rounded, 28) * 0.6} />}
       <View style={[StyleSheet.absoluteFill, { top: edge, backgroundColor: c.edge, borderRadius: rounded }]} />
       <View style={[styles.face, { backgroundColor: c.top, borderRadius: rounded, transform: [{ translateY: drop }] }, faceStyle]}>
-        {shine && <View style={[styles.shine, { borderRadius: rounded }]} />}
         {children}
       </View>
     </View>
@@ -94,7 +91,7 @@ export function Button3D({ label, colour = 'purple', onPress, style }: { label: 
 /** A small white 3D pill with an icon and a number (battery, coins, streak). */
 export function StatPill({ icon, value, label }: { icon: ReactNode; value: string | number; label: string }) {
   return (
-    <Block3D colour="cream" edge={depth.sm} shine={false} faceStyle={styles.stat}>
+    <Block3D colour="cream" edge={depth.sm} faceStyle={styles.stat}>
       <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.statRow}>
         {icon}
         <Text style={styles.statValue}>{value}</Text>
@@ -120,15 +117,6 @@ const styles = StyleSheet.create({
   // extra scales wrap onto a hidden second row, so any width shows only whole scales
   skirt: { position: 'absolute', bottom: -SKIRT, height: SCALE * 0.7, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', overflow: 'hidden' },
   scale: { width: SCALE, height: SCALE * 0.7, marginHorizontal: -2, borderRadius: radius.pill },
-  shine: {
-    position: 'absolute',
-    top: space.xs,
-    left: space.xl,
-    width: '45%',
-    height: space.sm,
-    backgroundColor: colors.white,
-    opacity: 0.3,
-  },
   button: { paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center' },
   buttonLabel: { fontFamily: fonts.displayBold, fontSize: size.lg },
   stat: { paddingVertical: space.sm, paddingHorizontal: space.md },

@@ -37,7 +37,7 @@ export default function LessonSheet() {
       <Title style={styles.center}>{lesson.title}</Title>
       <Body style={styles.center}>{lesson.okio}</Body>
 
-      <Block3D colour="cream" rounded={radius.lg} shine={false} faceStyle={styles.mission} style={styles.full}>
+      <Block3D colour="cream" rounded={radius.lg} faceStyle={styles.mission} style={styles.full}>
         <Text style={styles.missionKicker}>Misión real al terminar</Text>
         <Text style={styles.missionText}>{lesson.mission}</Text>
       </Block3D>

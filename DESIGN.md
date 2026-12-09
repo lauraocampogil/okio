@@ -16,7 +16,7 @@ threatens or guilts: it curls into a ball instead. Hearts are a **social battery
 - **Cream base** (`colors.cream`) with **vivid candy colours** (`candy`): purple, pink, lime, blue,
   yellow. Orange belongs to Okio only.
 - **Chunky 3D**: every button, banner, pill and lesson has a darker edge under its face
-  (`Block3D`, `depth`). Pressing drops the face onto the edge. A soft white shine sits on top.
+  (`Block3D`, `depth`). Pressing drops the face onto the edge. No shine stripes or glossy highlights: colour blocks stay flat.
 - **No corners**: pills and large radii only (`radius`).
 - **Black pill nav** with soft, filled icons; Okio's tab is its face.
 - **Type**: Fredoka for titles and numbers, Nunito for text (`fonts`).
@@ -25,7 +25,7 @@ threatens or guilts: it curls into a ball instead. Hearts are a **social battery
 
 Each skill is a world drawn behind the lessons, like a game map. World 1 is the savanna (where
 pangolins live): stacked 3D terraces (lit top, darker side), acacias, rocks, clouds, a winding road
-and a termite mound as the boss. Lessons are glossy candy discs: pink with a tick (done), big yellow
+and a termite mound as the boss. Lessons are scale domes: pink with a tick (done), big yellow
 and bobbing (next), lavender with a lock (locked).
 
 | World | Skill | Boss |

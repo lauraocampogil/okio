@@ -79,8 +79,6 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
           {/* layered growth rings */}
           <Path d={arc(R * 0.74, cx, R + 4 + drop + BASE * 0.5)} stroke={tone.edge} strokeWidth={4} fill="none" opacity={0.55} />
           <Path d={arc(R * 0.48, cx, R + 4 + drop + BASE * 0.5)} stroke={tone.edge} strokeWidth={4} fill="none" opacity={0.35} />
-          {/* shine on the top-left of the dome */}
-          <Path d={`M${cx - R * 0.72} ${R * 0.62 + drop} A${R * 0.8} ${R * 0.8} 0 0 1 ${cx - R * 0.2} ${R * 0.2 + 4 + drop}`} stroke={colors.white} strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.5} />
         </Svg>
         <View style={[styles.content, { transform: [{ translateY: drop }] }]}>
           {boss ? (

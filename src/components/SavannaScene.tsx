@@ -90,7 +90,6 @@ function Rock({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <Shadow x={2} y={4} rx={20} />
       <Path d="M-18 4 C-20 -8 -10 -18 0 -18 C12 -18 20 -8 18 4 Z" fill={terrain.rockSide} />
       <Path d="M-16 -2 C-17 -12 -9 -18 0 -18 C11 -18 17 -11 16 -2 C8 -6 -6 -6 -16 -2 Z" fill={terrain.rockTop} />
-      <Ellipse cx={-5} cy={-12} rx={5} ry={2.5} fill="#FFFFFF" opacity={0.6} />
     </G>
   );
 }
@@ -145,7 +144,6 @@ export function SavannaScene({ width }: { width: number }) {
       <Bubble x={350} y={420} r={12} o={0.15} />
       <Circle cx={320} cy={150} r={52} fill="#FFE45C" opacity={0.25} />
       <Circle cx={320} cy={150} r={32} fill="url(#sun)" />
-      <Ellipse cx={310} cy={138} rx={10} ry={6} fill="#FFFFFF" opacity={0.6} />
       <Cloud x={80} y={200} />
       <Cloud x={300} y={300} s={0.8} />
       <Cloud x={60} y={480} s={0.7} />
@@ -186,7 +184,6 @@ export function SavannaScene({ width }: { width: number }) {
         <Path d="M-38 0 C-34 -40 -18 -78 0 -96 C18 -78 34 -40 38 0 Z" fill={savanna.moundEdge} />
         <Path d="M-38 0 C-34 -40 -18 -78 0 -96 C4 -60 6 -30 4 0 Z" fill={savanna.mound} />
         <Path d="M-14 -30 C-6 -34 6 -34 14 -30 M-8 -58 C-3 -61 3 -61 8 -58" stroke="#8F3E12" strokeWidth={4} strokeLinecap="round" fill="none" />
-        <Ellipse cx={-14} cy={-60} rx={4} ry={10} fill="#FFFFFF" opacity={0.3} />
         <Circle cx={-10} cy={-14} r={3} fill="#8F3E12" />
         <Circle cx={14} cy={-44} r={2.5} fill="#8F3E12" />
       </G>
