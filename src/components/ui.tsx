@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, fonts, radius, shadow, size, space, type CandyName } from '@/theme';
+import { aura, candy, colors, fonts, glow, radius, shadow, size, space, type CandyName } from '@/theme';
 
 type Tone = 'display' | 'body';
-
+type Aura = keyof typeof aura;
 
 export function Title({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   return <Text style={[styles.title, style]}>{children}</Text>;
@@ -15,39 +16,40 @@ export function Body({ children, style, tone = 'body' }: { children: ReactNode; 
 }
 
 /**
- * A soft surface: flat colour, generous rounding and a diffuse coloured shadow, no outline.
- * Used for buttons, banners and cards. When pressable it eases down a little while pressed.
+ * A soft surface. `glass` (default) is frosted: a faint white veil with a hairline edge.
+ * Give `aura` to fill it with blended light instead. When pressable it eases in a little while pressed.
  */
 export function Surface({
-  colour = 'cream',
   children,
   onPress,
   style,
   faceStyle,
   rounded = radius.pill,
-  lift = 'md',
+  aura: light,
+  colour,
 }: {
-  colour?: CandyName;
   children: ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   faceStyle?: StyleProp<ViewStyle>;
   rounded?: number;
-  lift?: keyof typeof shadow;
+  aura?: Aura;
+  /** Legacy: a world colour, used for its soft glow. */
+  colour?: CandyName;
 }) {
   const [pressed, setPressed] = useState(false);
-  const c = candy[colour];
-  const face = (
-    <View
-      style={[
-        { backgroundColor: c.top, borderRadius: rounded, boxShadow: shadow[lift](c.glow) },
-        pressed && styles.pressed,
-        faceStyle,
-        onPress ? null : style,
-      ]}
-    >
+  const glowColour = colour ? candy[colour].glow : light ? 'rgba(183, 160, 255, 0.45)' : 'rgba(0, 0, 0, 0.25)';
+  const base: StyleProp<ViewStyle> = [
+    { borderRadius: rounded, overflow: 'hidden', boxShadow: shadow.md(glowColour) },
+    light ? null : styles.glass,
+    pressed && styles.pressed,
+  ];
+  const face = light ? (
+    <LinearGradient colors={aura[light]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[base, faceStyle, onPress ? null : style]}>
       {children}
-    </View>
+    </LinearGradient>
+  ) : (
+    <View style={[base, faceStyle, onPress ? null : style]}>{children}</View>
   );
   if (!onPress) return face;
   return (
@@ -57,7 +59,7 @@ export function Surface({
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       onPress={() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {});
         onPress();
       }}
     >
@@ -66,18 +68,19 @@ export function Surface({
   );
 }
 
-export function Button({ label, colour = 'purple', onPress, style }: { label: string; colour?: CandyName; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+/** Main action: a pill of blended light. `quiet` is the frosted secondary version. */
+export function Button({ label, onPress, style, quiet, light = 'dawn' }: { label: string; onPress: () => void; style?: StyleProp<ViewStyle>; quiet?: boolean; light?: Aura }) {
   return (
-    <Surface colour={colour} onPress={onPress} style={style} faceStyle={styles.button} lift="lg">
-      <Text style={[styles.buttonLabel, { color: candy[colour].on }]}>{label}</Text>
+    <Surface onPress={onPress} style={style} faceStyle={styles.button} aura={quiet ? undefined : light}>
+      <Text style={[styles.buttonLabel, { color: quiet ? colors.text : colors.ink }]}>{label}</Text>
     </Surface>
   );
 }
 
-/** A small white pill with an icon and a number (battery, coins, streak). */
+/** A small frosted pill with an icon and a number (battery, coins, streak). */
 export function StatPill({ icon, value, label }: { icon: ReactNode; value: string | number; label: string }) {
   return (
-    <Surface colour="cream" lift="sm" faceStyle={styles.stat}>
+    <Surface faceStyle={styles.stat}>
       <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.statRow}>
         {icon}
         <Text style={styles.statValue}>{value}</Text>
@@ -86,7 +89,7 @@ export function StatPill({ icon, value, label }: { icon: ReactNode; value: strin
   );
 }
 
-/** Okio's speech bubble. */
+/** Okio's speech bubble: frosted, with a faint warm glow. */
 export function Bubble({ text, style }: { text: string; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[styles.bubble, style]}>
@@ -96,18 +99,19 @@ export function Bubble({ text, style }: { text: string; style?: StyleProp<ViewSt
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayBold, fontSize: size.xl + 2, color: colors.ink, letterSpacing: -0.6 },
-  body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
-  bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
-  pressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },
+  title: { fontFamily: fonts.displayBold, fontSize: size.xl + 2, color: colors.text, letterSpacing: -0.6 },
+  body: { fontFamily: fonts.body, fontSize: size.md, color: colors.textSoft, lineHeight: size.md * 1.45 },
+  bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.text },
+  glass: { backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassLine },
+  pressed: { transform: [{ scale: 0.97 }], opacity: 0.9 },
   button: { paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center' },
   buttonLabel: { fontFamily: fonts.bodyBold, fontSize: size.lg, letterSpacing: -0.2 },
   stat: { paddingVertical: space.sm, paddingHorizontal: space.md },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  statValue: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
+  statValue: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.text },
   bubble: {
-    backgroundColor: colors.white,
-    boxShadow: '0px 8px 24px rgba(30, 21, 48, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    boxShadow: `0px 6px 30px ${glow.peach}55`,
     borderRadius: radius.lg,
     paddingVertical: space.sm,
     paddingHorizontal: space.md,

@@ -11,10 +11,10 @@ export default function RootLayout() {
   if (!loaded) return null;
   return (
     // On a wide web window the app stays phone-width in the middle; on a phone this changes nothing.
-    <View style={{ flex: 1, backgroundColor: colors.creamDeep }}>
+    <View style={{ flex: 1, backgroundColor: colors.bgDeep }}>
       <View style={{ flex: 1, width: '100%', maxWidth: 440, alignSelf: 'center', overflow: 'hidden' }}>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lesson/[id]" options={{ presentation: 'modal' }} />
         </Stack>

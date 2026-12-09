@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { candy, colors, radius, space } from '@/theme';
+import { glow, colors, radius, space } from '@/theme';
 import { MissionIcon, ProfileIcon, RouteIcon } from './icons';
 
 const okioHead = require('../../assets/okio/head.png');
@@ -18,13 +18,13 @@ const labels: Record<string, string> = { index: 'Ruta', misiones: 'Misiones', ok
 function Icon({ name, active }: { name: string; active: boolean }) {
   switch (name) {
     case 'index':
-      return <RouteIcon color={active ? '#A98BFF' : colors.tabOff} />;
+      return <RouteIcon color={active ? glow.lilac : colors.tabOff} />;
     case 'misiones':
-      return <MissionIcon color={active ? candy.lime.top : colors.tabOff} />;
+      return <MissionIcon color={active ? glow.mint : colors.tabOff} />;
     case 'okio':
       return <Image source={okioHead} style={{ width: 36, height: 32, opacity: active ? 1 : 0.55 }} resizeMode="contain" />;
     default:
-      return <ProfileIcon color={active ? '#FF8FC4' : colors.tabOff} />;
+      return <ProfileIcon color={active ? glow.pink : colors.tabOff} />;
   }
 }
 
@@ -65,7 +65,10 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    backgroundColor: colors.black,
+    backgroundColor: 'rgba(8, 11, 38, 0.72)',
+    borderWidth: 1,
+    borderColor: colors.glassLine,
+    boxShadow: '0px 10px 40px rgba(0, 0, 0, 0.35)',
     borderRadius: radius.pill,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,

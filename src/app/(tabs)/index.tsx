@@ -8,7 +8,7 @@ import { Bubble, StatPill, Surface } from '@/components/ui';
 import { ScaleBadge } from '@/components/ScaleBadge';
 import { BatteryIcon, CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonState, progress, worlds } from '@/data/worlds';
-import { candy, colors, fonts, radius, size, space } from '@/theme';
+import { colors, fonts, glow, radius, size, space } from '@/theme';
 
 const okioWave = require('../../../assets/okio/wave.png');
 
@@ -69,11 +69,11 @@ export default function RouteScreen() {
       {/* Header: stats and the world banner */}
       <View pointerEvents="box-none" style={[styles.header, { paddingTop: insets.top + space.sm }]}>
         <View style={styles.stats}>
-          <StatPill label="Batería social" value={progress.energy} icon={<BatteryIcon color={candy.pink.top} />} />
+          <StatPill label="Batería social" value={progress.energy} icon={<BatteryIcon color={glow.pink} />} />
           <StatPill label="Monedas" value={progress.coins} icon={<CoinIcon />} />
-          <StatPill label="Días sin esconderte" value={progress.streak} icon={<FlameIcon color={candy.okio.top} />} />
+          <StatPill label="Días sin esconderte" value={progress.streak} icon={<FlameIcon color={glow.coral} />} />
         </View>
-        <Surface colour={world.colour} rounded={radius.pill} faceStyle={styles.banner}>
+        <Surface aura="dusk" rounded={radius.pill} faceStyle={styles.banner}>
           <View style={styles.bannerRow}>
             <ScaleBadge number={1} colour={world.colour} />
             <View style={styles.bannerText}>
@@ -88,7 +88,7 @@ export default function RouteScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.bg },
   node: { position: 'absolute' },
   okio: { position: 'absolute', width: 96, height: 108, alignItems: 'center' },
   okioImg: { width: 100, height: 108 },
@@ -99,6 +99,6 @@ const styles = StyleSheet.create({
   banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.xl },
   bannerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   bannerText: { flex: 1 },
-  bannerKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.white, opacity: 0.9 },
-  bannerTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.white },
+  bannerKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.ink, opacity: 0.7 },
+  bannerTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
 });

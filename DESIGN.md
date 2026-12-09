@@ -49,14 +49,14 @@ Name the real thing, then undercut it with a short aside. Never mean about the u
 - Missions end with a cheeky rule: "Esconderte en el baño no cuenta."
 - Exceptions: tab names, accessibility labels and errors that block the user stay plain and clear.
 
-## Look: soft premium (current direction)
+## Look: Glow (current direction)
 
-Calm and premium, never "gamey": think a modern companion app, not an arcade.
+Relaxing, dreamy and premium: a calm night where colour behaves like soft light. Okio stays sarcastic: the calm is in the look, never in the voice.
 
-- **No outlines, no hard 3D edges, no shine stripes.** Depth comes from diffuse shadows tinted with the surface colour (`shadow.sm/md/lg(candy[x].glow)`).
-- **Buttons** (`Button`, `Surface`): flat pill, sans label, soft coloured shadow, they ease to 97 % when pressed.
-- **Lessons** (`LessonNode`): small soft orbs lit from the top left, like tiny planets. The next one is bigger, glows and floats slowly.
-- **Type**: sans serif only. Sora for titles and numbers, Figtree for everything else (`fonts`). No serif fonts.
-- **World map**: steps seen from below (cliff face, contact shadow, top surface), round sand platforms under the lessons, no outlines.
-- **Map direction:** lesson 1 at the top, the boss at the bottom of each world.
-- **Mascot**: soft illustrated Okio, a chubby pangolin with pink, purple and lime scales, a cream belly, a thin warm-brown line and half-closed, unimpressed eyes. Poses in `assets/okio/` (wave, ball, mic, head).
+- **Base**: night indigo (`colors.bg`), soft aurora blobs of coral, lilac and sky light, tiny stars and fireflies.
+- **Colour as light** (`glow`, `aura`): coral, peach, pink, lilac, sky and mint, always blended in gradients, never flat blocks.
+- **Surfaces**: frosted glass (faint white veil, hairline edge). Main buttons are pills of blended light (`aura.dawn`) with dark text.
+- **Lessons**: small orbs of light with an aura. Done = warm, next = brightest and breathes slowly (`breath`), locked = faint glass, boss = mint and sky.
+- **Motion**: slow, breathing rhythm (about 5 s a cycle). Nothing snaps or bounces.
+- **Type**: sans serif only. Sora for titles and numbers, Figtree for text.
+- **Map direction**: lesson 1 at the top, the boss at the bottom of each world.
