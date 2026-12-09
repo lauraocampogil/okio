@@ -96,7 +96,7 @@ export function Bubble({ text, style }: { text: string; style?: StyleProp<ViewSt
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayBold, fontSize: size.xxl - 4, color: colors.ink, letterSpacing: -0.5 },
+  title: { fontFamily: fonts.displayBold, fontSize: size.xl + 2, color: colors.ink, letterSpacing: -0.6 },
   body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
   bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
   pressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },

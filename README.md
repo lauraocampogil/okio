@@ -18,7 +18,7 @@ Content lives in `src/data/worlds.ts`; progress is mocked until Supabase is wire
 
 ## Stack
 
-Expo SDK 58 · Expo Router · react-native-svg · Fraunces + Figtree (Google Fonts).
+Expo SDK 58 · Expo Router · react-native-svg · Sora + Figtree (Google Fonts).
 
 ## Run
 

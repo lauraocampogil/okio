@@ -16,10 +16,10 @@ threatens or guilts: it curls into a ball instead. Hearts are a **social battery
 - **Cream base** (`colors.cream`) with **vivid candy colours** (`candy`): purple, pink, lime, blue,
   yellow. Orange belongs to Okio only.
 - **Chunky 3D**: every button, banner, pill and lesson has a darker edge under its face
-  (`Block3D`, `depth`). Pressing drops the face onto the edge. No shine stripes or glossy highlights: colour blocks stay flat.
+  (superseded: see "Look: soft premium" below).
 - **No corners**: pills and large radii only (`radius`).
 - **Black pill nav** with soft, filled icons; Okio's tab is its face.
-- **Type**: Bricolage Grotesque (display, 700–800), Bricolage Grotesque (body, 500–700)).
+- **Type**: see "Look: soft premium" below.
 
 ## Worlds
 
@@ -56,6 +56,6 @@ Calm and premium, never "gamey": think a modern companion app, not an arcade.
 - **No outlines, no hard 3D edges, no shine stripes.** Depth comes from diffuse shadows tinted with the surface colour (`shadow.sm/md/lg(candy[x].glow)`).
 - **Buttons** (`Button`, `Surface`): flat pill, sans label, soft coloured shadow, they ease to 97 % when pressed.
 - **Lessons** (`LessonNode`): small soft orbs lit from the top left, like tiny planets. The next one is bigger, glows and floats slowly.
-- **Type**: Fraunces (soft serif) for titles and numbers, Figtree for everything else (`fonts`).
+- **Type**: sans serif only. Sora for titles and numbers, Figtree for everything else (`fonts`). No serif fonts.
 - **World map**: steps seen from below (cliff face, contact shadow, top surface), round sand platforms under the lessons, no outlines.
 - **Map direction:** lesson 1 at the top, the boss at the bottom of each world.

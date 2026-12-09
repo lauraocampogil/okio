@@ -45,8 +45,8 @@ export const savanna = {
 } as const;
 
 export const fonts = {
-  display: 'Fraunces_500Medium',
-  displayBold: 'Fraunces_600SemiBold',
+  display: 'Sora_500Medium',
+  displayBold: 'Sora_600SemiBold',
   body: 'Figtree_500Medium',
   bodyBold: 'Figtree_700Bold',
 } as const;
