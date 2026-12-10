@@ -23,7 +23,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Okio te escucha cuando practicas una frase en voz alta."
+        }
+      ]
     ],
     "scheme": "okio",
     "experiments": {

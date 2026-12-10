@@ -4,10 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
 import { findLesson, lessonState, lessonsBefore, playable } from '@/data/worlds';
+import { CloseIcon } from '@/components/icons';
 import { useProgress } from '@/state/store';
 import { colors, fonts, radius, size, space } from '@/theme';
 
-/** Lesson sheet: Okio introduces it, shows the real mission, and offers to start (or to skip ahead with a test). */
+/** Lesson sheet: Okio introduces it and shows the real mission. Lessons unlock in order; there is no skipping. */
 export default function LessonSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
@@ -23,18 +24,18 @@ export default function LessonSheet() {
   const { lesson, index, world } = found;
   const state = lessonState(lesson.id, p.lessonsDone);
   const ready = playable(lesson.id);
-  const skipCount = lessonsBefore(lesson.id).filter((l) => !p.lessonsDone.includes(l.id)).length;
-  const canJump = state === 'locked' && ready;
+  const left = lessonsBefore(lesson.id).filter((l) => !p.lessonsDone.includes(l.id)).length;
+  const locked = state === 'locked';
 
   let okioLine = lesson.okio;
-  if (!ready) okioLine = 'Esta lección todavía no está lista.';
-  else if (canJump) okioLine = `¿Ya sabes esto? Haz el examen y te salto ${skipCount === 1 ? 'una lección' : `${skipCount} lecciones`}.`;
+  if (locked) okioLine = `Bloqueada. Desbloquea ${left === 1 ? 'la lección anterior' : `las ${left} lecciones anteriores`} para abrir este capítulo. Aquí no se salta nada, ni yo.`;
+  else if (!ready) okioLine = 'Esta lección todavía no está lista.';
   else if (p.battery === 0 && state !== 'done') okioLine = 'Tienes la batería social a cero. Descansa un poco.';
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom + space.xl }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => router.back()} style={styles.close}>
-        <Text style={styles.closeText}>✕</Text>
+        <CloseIcon size={26} color={colors.tabOff} />
       </Pressable>
 
       <OkioSays text={okioLine} tail="bottom" style={styles.says} />
@@ -51,13 +52,8 @@ export default function LessonSheet() {
       </Surface>
 
       <View style={styles.spacer} />
-      {!ready ? (
-        <Button label="Vale, esperaré" colour="locked" onPress={() => router.back()} style={styles.full} />
-      ) : canJump ? (
-        <>
-          <Button label="Saltar hasta aquí" colour="purple" onPress={() => router.replace({ pathname: '/play/[id]', params: { id: `jump:${lesson.id}` } })} style={styles.full} />
-          <Text style={styles.note}>Un examen corto con preguntas de las lecciones anteriores. Si aciertas casi todo, las completas todas.</Text>
-        </>
+      {locked || !ready ? (
+        <Button label="Vale" colour="locked" onPress={() => router.back()} style={styles.full} />
       ) : p.battery === 0 && state !== 'done' ? (
         <Button label="Recargar la batería" colour="pink" onPress={() => router.replace('/okio')} style={styles.full} />
       ) : (

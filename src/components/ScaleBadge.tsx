@@ -7,7 +7,7 @@ const S = 46;
 export function ScaleBadge({ number, colour }: { number: number; colour: CandyName }) {
   return (
     <View accessibilityLabel={`Mundo ${number}`} style={styles.badge}>
-      <Text style={[styles.num, { color: candy[colour].edge }]}>{number}</Text>
+      <Text style={[styles.num, { color: colour === 'okio' ? candy.pink.top : candy[colour].edge }]}>{number}</Text>
     </View>
   );
 }

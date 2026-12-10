@@ -1,19 +1,22 @@
 import { useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
 import { LessonPlayer } from '@/components/LessonPlayer';
+import { Paywall } from '@/components/Paywall';
+import { BackIcon } from '@/components/icons';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { worlds } from '@/data/worlds';
 import { comfortOptions, hardOptions, minuteOptions, reading, styles as cards, taste, whyOptions, type StyleId } from '@/data/onboarding';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
-type Answers = { name: string; focus: string; why: string; comfort: number; hard: string[]; minutes: number; reading: StyleId[]; okioName: string };
+type Answers = { name: string; focus: string; why: string; comfort: number; hard: string[]; minutes: number; reading: StyleId[]; };
 
-const STEPS = ['hola', 'nombre', 'foco', 'para', 'comodidad', 'cuesta', 'minutos', 'r0', 'r1', 'r2', 'r3', 'carta', 'okio', 'pacto', 'prueba', 'plus'] as const;
+const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'cuesta', 'minutos', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'simu', 'prueba', 'plus'] as const;
 
 /**
  * First launch: get to know the person (what to improve, why, how it feels, what's hard, time),
@@ -24,7 +27,7 @@ export default function Onboarding() {
   const insets = useSafeAreaInsets();
   const { completeOnboarding } = useProgress();
   const [i, setI] = useState(0);
-  const [a, setA] = useState<Answers>({ name: '', focus: '', why: '', comfort: -1, hard: [], minutes: 0, reading: [], okioName: 'Okio' });
+  const [a, setA] = useState<Answers>({ name: '', focus: '', why: '', comfort: -1, hard: [], minutes: 0, reading: [] });
   const step = STEPS[i];
   const next = () => setI((n) => Math.min(STEPS.length - 1, n + 1));
   const back = () => setI((n) => Math.max(0, n - 1));
@@ -36,9 +39,11 @@ export default function Onboarding() {
   })();
 
   const finish = () => {
-    completeOnboarding({ name: a.name.trim() || 'Tú', okioName: a.okioName.trim() || 'Okio', focus: a.focus, why: a.why, comfort: a.comfort, hard: a.hard, minutes: a.minutes, style });
+    completeOnboarding({ name: a.name.trim() || 'Tú', okioName: 'Okio', focus: a.focus, why: a.why, comfort: a.comfort, hard: a.hard, minutes: a.minutes, style });
     router.replace('/');
   };
+
+  if (step === 'plus') return <Paywall onDone={finish} />;
 
   if (step === 'prueba') {
     return (
@@ -58,38 +63,42 @@ export default function Onboarding() {
 
   switch (step) {
     case 'hola':
-      okio = 'Hola. Soy Okio. Cuando alguien me habla, me enrollo en bola. Vamos a trabajar en eso. Los dos.';
-      cta = 'Hola, Okio';
+      okio = 'Hola. Soy Okio, un pangolín. Dato random: cuando alguien me dice «hola», me hago una bola. Literal.';
+      cta = 'Te entiendo';
+      break;
+    case 'bola':
+      okio = 'Mi récord son tres horas hecho bola porque un pájaro me saludó. Ya me cansé del modo bola. ¿Lo dejamos juntos?';
+      cta = 'Vale, juntos';
       break;
     case 'nombre':
-      okio = '¿Cómo te llamas?';
+      okio = '¿Cómo te llamas? Prometo no hacerme bola. Creo.';
       body = <TextInput value={a.name} onChangeText={(name) => setA({ ...a, name })} placeholder="Tu nombre" placeholderTextColor={colors.muted} style={s.input} autoFocus maxLength={24} />;
       canGo = a.name.trim().length > 0;
       break;
     case 'foco':
-      okio = `Encantado, ${a.name.trim()}. ¿Qué quieres mejorar primero?`;
+      okio = `${a.name.trim()}. Bonito nombre, me da menos miedo de lo normal. ¿Qué quieres mejorar primero?`;
       body = worlds.map((w) => <Choice key={w.id} label={w.skill} sub={w.name} on={a.focus === w.id} onPress={() => setA({ ...a, focus: w.id })} />);
       canGo = !!a.focus;
       break;
     case 'para':
-      okio = '¿Para qué lo quieres?';
+      okio = '¿Y para qué? Sin presión. Bueno, un poco.';
       body = whyOptions.map((o) => <Choice key={o} label={o} on={a.why === o} onPress={() => setA({ ...a, why: o })} />);
       canGo = !!a.why;
       break;
     case 'comodidad':
-      okio = 'Hablar con desconocidos te resulta…';
+      okio = 'Hablar con desconocidos te resulta… (yo marcaría «me desmayo», pero no está)';
       body = comfortOptions.map((o, n) => <Choice key={o} label={o} on={a.comfort === n + 1} onPress={() => setA({ ...a, comfort: n + 1 })} />);
       canGo = a.comfort > 0;
       break;
     case 'cuesta':
-      okio = '¿Qué situaciones te cuestan? Puedes elegir varias.';
+      okio = '¿Qué te cuesta? Elige varias, aquí nadie juzga. Yo ensayo tres veces antes de pedir un café.';
       body = hardOptions.map((o) => (
         <Choice key={o} label={o} on={a.hard.includes(o)} onPress={() => setA({ ...a, hard: a.hard.includes(o) ? a.hard.filter((h) => h !== o) : [...a.hard, o] })} />
       ));
       canGo = a.hard.length > 0;
       break;
     case 'minutos':
-      okio = '¿Cuánto tiempo al día me das?';
+      okio = '¿Cuánto tiempo al día me das? Menos que tu scroll antes de dormir, porfa.';
       body = minuteOptions.map((o) => <Choice key={o.m} label={o.label} sub={o.okio} on={a.minutes === o.m} onPress={() => setA({ ...a, minutes: o.m })} />);
       canGo = a.minutes > 0;
       break;
@@ -99,7 +108,7 @@ export default function Onboarding() {
     case 'r3': {
       const q = Number(step[1]);
       const item = reading[q];
-      okio = q === 0 ? 'Cuatro preguntas sobre cómo eres con la gente. No hay respuestas malas.' : `Pregunta ${q + 1} de 4.`;
+      okio = q === 0 ? 'Cuatro preguntas rápidas sobre cómo eres con la gente. No hay respuestas malas. Solo raras.' : ['Vas bien.', 'Interesante. Muy interesante.', 'La última, lo juro.'][q - 1];
       body = (
         <>
           <Title style={s.q}>{item.q}</Title>
@@ -121,7 +130,7 @@ export default function Onboarding() {
       break;
     }
     case 'carta':
-      okio = 'Esta es tu carta.';
+      okio = 'Tu carta. Tienes más rollo del que crees, que lo sepas.';
       body = (
         <Surface colour={card.colour} rounded={radius.xl} faceStyle={s.card}>
           <Text style={[s.cardKicker, { color: candy[card.colour].on }]}>Tu estilo social</Text>
@@ -139,34 +148,34 @@ export default function Onboarding() {
       );
       cta = 'Me encaja';
       break;
-    case 'okio':
-      okio = '¿Y yo cómo me llamo? Okio me gusta, pero tú decides.';
-      body = <TextInput value={a.okioName} onChangeText={(okioName) => setA({ ...a, okioName })} placeholder="Okio" placeholderTextColor={colors.muted} style={s.input} maxLength={18} />;
-      break;
     case 'pacto':
-      okio = 'Un pacto antes de empezar. Mantén pulsado para firmarlo.';
+      okio = 'Pacto entre tú y yo: tú no te escondes y yo no me hago bola. Trato hecho si lo firmas.';
       body = (
         <Pact
           text={`Yo, ${a.name.trim()}, me comprometo a no esconderme ${a.minutes} minutos al día${focusWorld ? ` para mejorar en «${focusWorld.skill.toLowerCase()}»` : ''}.`}
+          name={a.name.trim()}
           onSigned={next}
         />
       );
       cta = '';
       break;
-    case 'plus':
-      okio = `${a.okioName.trim() || 'Okio'} ya está listo. ¿Sin límites?`;
+    case 'simu':
+      okio = 'Ahora una mini lección de verdad, para que veas cómo va. Tres preguntas cortas y una frase en voz alta. Sin nota. Si fallas, solo me entero yo.';
       body = (
-        <Surface colour="purple" rounded={radius.xl} faceStyle={s.plus}>
-          <Text style={s.plusTitle}>Okio Plus</Text>
-          {['Batería social ilimitada', 'Práctica de voz con respuesta de Okio', 'Misiones y duelos con amigos', 'Todos los mundos desde el primer día', 'Ropa exclusiva para Okio'].map((f) => (
-            <Text key={f} style={s.plusItem}>
-              ✓ {f}
-            </Text>
+        <View style={s.simu}>
+          {[
+            ['1', 'Eliges qué harías en una situación real'],
+            ['2', 'Te digo por qué funciona (con ciencia, no con vibes)'],
+            ['3', 'Lo dices en voz alta, con el micro'],
+          ].map(([n, t]) => (
+            <View key={n} style={s.simuRow}>
+              <Text style={s.simuNum}>{n}</Text>
+              <Text style={s.simuText}>{t}</Text>
+            </View>
           ))}
-          <Text style={s.plusPrice}>7 días gratis, luego 39,99 € al año (3,33 € al mes)</Text>
-        </Surface>
+        </View>
       );
-      cta = '';
+      cta = 'Vamos allá';
       break;
   }
 
@@ -175,10 +184,10 @@ export default function Onboarding() {
       <View style={s.top}>
         {i > 0 ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Atrás" onPress={back} hitSlop={12}>
-            <Text style={s.back}>‹</Text>
+            <BackIcon size={30} color={colors.tabOff} />
           </Pressable>
         ) : (
-          <View style={{ width: 20 }} />
+          <View style={{ width: 30 }} />
         )}
         <View style={s.track}>
           <View style={[s.fill, { width: `${(i / (STEPS.length - 1)) * 100}%` }]} />
@@ -198,15 +207,7 @@ export default function Onboarding() {
         )}
         <View style={{ gap: space.sm }}>{body}</View>
       </ScrollView>
-      {step === 'plus' ? (
-        <View style={{ gap: space.sm, paddingHorizontal: space.lg }}>
-          <Button label="Empezar 7 días gratis" colour="purple" onPress={finish} />
-          <Pressable accessibilityRole="button" onPress={finish} style={s.free}>
-            <Text style={s.freeText}>Seguir con la versión gratis</Text>
-          </Pressable>
-          <Text style={s.legal}>Prototipo: los pagos se activarán cuando la app esté en la App Store.</Text>
-        </View>
-      ) : cta ? (
+      {cta ? (
         <View style={{ paddingHorizontal: space.lg }}>
           <Button label={cta} colour={canGo ? 'purple' : 'locked'} onPress={() => canGo && next()} />
         </View>
@@ -224,42 +225,82 @@ function Choice({ label, sub, on, onPress }: { label: string; sub?: string; on: 
   );
 }
 
-/** Hold to sign: a bar fills while pressed; let go too early and it empties. */
-function Pact({ text, onSigned }: { text: string; onSigned: () => void }) {
+const okioHead = require('../../assets/okio/head.png');
+const RING = 2 * Math.PI * 52;
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** Hold to sign: a ring closes around the button while you hold; let go early and it opens again. */
+function Pact({ text, name, onSigned }: { text: string; name: string; onSigned: () => void }) {
   const fill = useRef(new Animated.Value(0)).current;
+  const press = useRef(new Animated.Value(0)).current;
   const [signed, setSigned] = useState(false);
   const start = () => {
+    if (signed) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    Animated.timing(fill, { toValue: 1, duration: 1400, easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
+    Animated.spring(press, { toValue: 1, useNativeDriver: false, speed: 30 }).start();
+    Animated.timing(fill, { toValue: 1, duration: 1500, easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
       if (finished) {
         setSigned(true);
+        Animated.spring(press, { toValue: 0, useNativeDriver: false, bounciness: 14 }).start();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-        setTimeout(onSigned, 600);
+        setTimeout(onSigned, 1100);
       }
     });
   };
   const stop = () => {
-    if (!signed) Animated.timing(fill, { toValue: 0, duration: 250, useNativeDriver: false }).start();
+    if (signed) return;
+    Animated.spring(press, { toValue: 0, useNativeDriver: false }).start();
+    Animated.timing(fill, { toValue: 0, duration: 300, useNativeDriver: false }).start();
   };
   return (
-    <View style={{ gap: space.lg }}>
-      <Surface colour="cream" rounded={radius.lg} faceStyle={{ padding: space.xl }}>
-        <Body tone="display" style={{ fontSize: size.lg, lineHeight: size.lg * 1.4 }}>
-          {text}
-        </Body>
-      </Surface>
-      <Pressable accessibilityRole="button" accessibilityLabel="Mantén pulsado para firmar el pacto" onPressIn={start} onPressOut={stop} style={s.hold}>
-        <Animated.View style={[s.holdFill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
-        <Text style={s.holdText}>{signed ? 'Firmado.' : 'Mantén pulsado para firmar'}</Text>
+    <View style={{ gap: space.xl, alignItems: 'center' }}>
+      <View style={s.paper}>
+        <Text style={s.paperText}>{text}</Text>
+        <View style={s.signLine}>
+          <Text style={[s.signature, { opacity: signed ? 1 : 0 }]}>{name}</Text>
+        </View>
+        <Text style={s.signLabel}>{signed ? 'Firmado. Ya no hay vuelta atrás.' : 'Tu firma'}</Text>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Mantén pulsado para firmar el pacto" onPressIn={start} onPressOut={stop}>
+        <Animated.View style={[s.holdWrap, { transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) }] }]}>
+          <Svg width={120} height={120} style={StyleSheet.absoluteFill}>
+            <Circle cx={60} cy={60} r={52} stroke={colors.creamDeep} strokeWidth={8} fill="none" />
+            <AnimatedCircle
+              cx={60}
+              cy={60}
+              r={52}
+              stroke={candy.pink.top}
+              strokeWidth={8}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${RING} ${RING}`}
+              strokeDashoffset={fill.interpolate({ inputRange: [0, 1], outputRange: [RING, 0] })}
+              transform="rotate(-90 60 60)"
+            />
+          </Svg>
+          <View style={[s.holdCore, signed && { backgroundColor: candy.pink.top }]}>
+            {signed ? (
+              <Svg width={40} height={40} viewBox="0 0 28 28">
+                <AnimatedTick />
+              </Svg>
+            ) : (
+              <Image source={okioHead} style={{ width: 70, height: 66 }} resizeMode="contain" />
+            )}
+          </View>
+        </Animated.View>
       </Pressable>
+      <Text style={s.holdText}>{signed ? '' : 'Mantén pulsado para firmar'}</Text>
     </View>
   );
+}
+
+function AnimatedTick() {
+  return <Path d="M7 14.5l4.5 4.5L21 9.5" stroke={colors.white} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />;
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingBottom: space.md },
-  back: { fontFamily: fonts.displayBold, fontSize: 34, color: colors.muted, lineHeight: 34, width: 20 },
   track: { flex: 1, height: 12, borderRadius: 6, backgroundColor: colors.creamDeep, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: candy.purple.top, borderRadius: 6 },
   body: { paddingHorizontal: space.lg, paddingBottom: space.xl, gap: space.lg, flexGrow: 1 },
@@ -280,14 +321,16 @@ const s = StyleSheet.create({
   cardRow: { gap: 2 },
   cardLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, opacity: 0.8 },
   cardText: { fontFamily: fonts.bodyBold, fontSize: size.md },
-  hold: { height: 64, borderRadius: radius.pill, backgroundColor: colors.creamDeep, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
-  holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: candy.purple.top },
-  holdText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
-  plus: { padding: space.xl, gap: space.sm },
-  plusTitle: { fontFamily: fonts.displayBold, fontSize: size.xxl, color: colors.white },
-  plusItem: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.white },
-  plusPrice: { fontFamily: fonts.body, fontSize: size.sm, color: colors.white, opacity: 0.9, marginTop: space.sm },
-  free: { alignItems: 'center', padding: space.sm },
-  freeText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.muted },
-  legal: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center' },
+  paper: { alignSelf: 'stretch', backgroundColor: colors.white, borderRadius: radius.lg, padding: space.xl, gap: space.md },
+  paperText: { fontFamily: fonts.display, fontSize: size.lg, lineHeight: size.lg * 1.45, color: colors.ink },
+  signLine: { borderBottomWidth: 2, borderColor: colors.creamDeep, borderStyle: 'dashed', height: 40, justifyContent: 'flex-end', marginTop: space.sm },
+  signature: { fontFamily: fonts.displayBold, fontSize: size.xl, color: candy.purple.top, transform: [{ rotate: '-4deg' }], marginBottom: 2 },
+  signLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
+  holdWrap: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center' },
+  holdCore: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 8px 20px rgba(30, 21, 48, 0.12)', overflow: 'hidden' },
+  holdText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted, minHeight: 20 },
+  simu: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  simuRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  simuNum: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.creamDeep, textAlign: 'center', lineHeight: 30, fontFamily: fonts.displayBold, fontSize: size.sm, color: colors.ink, overflow: 'hidden' },
+  simuText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
 });

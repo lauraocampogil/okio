@@ -73,3 +73,16 @@ Okio's humour is dry and occasional, never a punchline in every line.
 
 Lessons work like Duolingo or Ziggy: answer first, learn from the one-line explanation.
 Types: true or myth, what would you do, complete the sentence, and one line to say out loud. No paragraphs.
+
+## Rules from Laura (Dec 10)
+
+- Buttons are flat: solid colour, no shadow, no gradient, 52 px tall, 17 px label. Cards are flat too.
+- Nothing that looks AI-made: no gradients behind cards, no tinted glows, no decorative bands.
+- Every back / close icon uses the same chunky rounded stroke as the nav icons (`BackIcon`, `CloseIcon`).
+- Nav: compact white pill; the current tab sits on a pale pill in its own colour (no dot).
+- Speech bubbles have a real pointed tail toward Okio's mouth.
+- Okio moves by parts (blink, breathing), not whole-body bouncing. Hands and mouth need layered art.
+- Okio's name can't be changed.
+- Lessons unlock strictly in order. A locked lesson only says to finish the earlier ones. No skipping.
+- Voice: Okio is a scared pangolin who curls into a ball; dry, Gen Z, natural sarcasm, tells his own story.
+- Hierarchy first (Hick's law): one main action per screen, fewer choices visible at once.

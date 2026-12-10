@@ -3,7 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Body, Button, Surface, Title } from './ui';
 import { Okio, OkioSays } from './Okio';
-import { BatteryIcon } from './icons';
+import { BatteryIcon, CloseIcon } from './icons';
+import { MicButton } from './MicButton';
 import type { Step } from '@/data/lessons';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -76,7 +77,7 @@ export function LessonPlayer({
       {/* top: close, progress, battery */}
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel="Salir de la lección" onPress={onExit} hitSlop={12}>
-          <Text style={styles.close}>✕</Text>
+          <CloseIcon size={26} color={colors.tabOff} />
         </Pressable>
         <View style={styles.track} accessibilityLabel={`Paso ${i + 1} de ${steps.length}`}>
           <View style={[styles.fill, { width: `${((i + (picked !== null ? 1 : 0)) / steps.length) * 100}%` }]} />
@@ -155,6 +156,7 @@ export function LessonPlayer({
                 <Okio pose="mic" size={70} />
                 <OkioSays text={step.tip} tail="left" style={{ flex: 1 }} />
               </View>
+              <MicButton key={i} onHeard={next} />
             </View>
           )}
         </ScrollView>
@@ -184,7 +186,6 @@ export function LessonPlayer({
           <View style={styles.bottom}>
             {step.kind === 'say' ? (
               <>
-                <Button label="Ya lo he dicho" colour="purple" onPress={next} />
                 <Pressable accessibilityRole="button" onPress={next} style={styles.skip}>
                   <Text style={styles.skipText}>Ahora no puedo hablar</Text>
                 </Pressable>

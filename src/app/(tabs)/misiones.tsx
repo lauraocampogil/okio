@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Button, StatPill, Surface, Title } from '@/components/ui';
+import { ChestReveal } from '@/components/ChestReveal';
 import { Okio, OkioSays } from '@/components/Okio';
 import { CoinIcon } from '@/components/icons';
 import { worlds } from '@/data/worlds';
@@ -34,11 +35,27 @@ export default function MissionsScreen() {
     return diff >= 0 && diff < 30;
   }).length;
 
+  const [reveal, setReveal] = useState<number | null>(null);
+  // the closed chest wiggles now and then, asking to be opened
+  useEffect(() => {
+    if (chestOpen) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(2600),
+        ...[6, -6, 4, -4, 0].map((v) => Animated.timing(shake, { toValue: v, duration: 70, useNativeDriver: true })),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [chestOpen, shake]);
+
   const tapChest = () => {
     if (chestOpen) return;
-    Animated.sequence(
-      [8, -8, 6, -6, 0].map((v) => Animated.timing(shake, { toValue: v, duration: 70, useNativeDriver: true })),
-    ).start(() => setChestWin(openChest()));
+    const won = openChest();
+    if (won) {
+      setChestWin(won);
+      setReveal(won);
+    }
   };
 
   const spin = () => {
@@ -164,6 +181,7 @@ export default function MissionsScreen() {
           />
         </Surface>
       </ScrollView>
+      {reveal ? <ChestReveal coins={reveal} onClose={() => setReveal(null)} /> : null}
     </View>
   );
 }

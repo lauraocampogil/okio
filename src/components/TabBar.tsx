@@ -16,20 +16,29 @@ type Props = {
 
 const labels: Record<string, string> = { index: 'Ruta', misiones: 'Misiones', okio: 'Okio', perfil: 'Perfil' };
 
+/** Each tab's colour, and the pale version that sits behind it when it's the current tab. */
+const tint: Record<string, { on: string; pale: string }> = {
+  index: { on: candy.purple.top, pale: '#EEEAFF' },
+  misiones: { on: candy.lime.edge, pale: '#EEF9D9' },
+  okio: { on: candy.pink.top, pale: '#FFE9F2' },
+  perfil: { on: candy.pink.top, pale: '#FFE9F2' },
+};
+
 function Icon({ name, active }: { name: string; active: boolean }) {
+  const c = active ? (tint[name]?.on ?? colors.ink) : colors.tabOff;
   switch (name) {
     case 'index':
-      return <RouteIcon size={32} color={active ? '#7C5CFF' : colors.tabOff} />;
+      return <RouteIcon size={28} color={c} />;
     case 'misiones':
-      return <MissionIcon size={32} color={active ? candy.lime.top : colors.tabOff} />;
+      return <MissionIcon size={28} color={c} />;
     case 'okio':
-      return <Image source={okioHead} style={{ width: 42, height: 38, opacity: active ? 1 : 0.55 }} resizeMode="contain" />;
+      return <Image source={okioHead} style={{ width: 36, height: 33, opacity: active ? 1 : 0.5 }} resizeMode="contain" />;
     default:
-      return <ProfileIcon size={32} color={active ? '#FF8FC4' : colors.tabOff} />;
+      return <ProfileIcon size={28} color={c} />;
   }
 }
 
-/** White floating pill nav with soft, chunky icons. The active tab gets a dot. */
+/** Compact white floating pill nav. The current tab sits on a soft pill in its own colour. */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
   return (
@@ -43,7 +52,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               accessibilityLabel={labels[route.name] ?? route.name}
-              style={styles.item}
+              style={[styles.item, active && { backgroundColor: tint[route.name]?.pale ?? colors.creamDeep }]}
               onPress={() => {
                 const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!active && !e.defaultPrevented) {
@@ -53,7 +62,6 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
               }}
             >
               <Icon name={route.name} active={active} />
-              <View style={[styles.dot, { opacity: active ? 1 : 0 }]} />
             </Pressable>
           );
         })}
@@ -66,10 +74,8 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    paddingHorizontal: space.xl,
-    paddingVertical: space.lg,
-    gap: space.xl,
+    padding: space.sm,
+    gap: space.xs,
   },
-  item: { width: 58, alignItems: 'center', gap: space.xs + 2 },
-  dot: { width: 6, height: 6, borderRadius: radius.pill, backgroundColor: colors.ink },
+  item: { width: 62, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

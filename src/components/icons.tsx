@@ -98,3 +98,31 @@ export function LockIcon({ size = 20, color }: IconProps) {
     </Svg>
   );
 }
+
+/** Back: same chunky, rounded stroke as the nav icons. */
+export function BackIcon({ size = 28, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Path d="M17.5 5.5 9 14l8.5 8.5" stroke={color} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}
+
+/** Close: same chunky, rounded stroke as the nav icons. */
+export function CloseIcon({ size = 28, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Path d="M7.5 7.5l13 13M20.5 7.5l-13 13" stroke={color} strokeWidth={4.5} strokeLinecap="round" fill="none" />
+    </Svg>
+  );
+}
+
+/** Microphone, chunky and filled like the nav icons. */
+export function MicIcon({ size = 28, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Path d="M14 2.5c2.9 0 5 2.2 5 5v6c0 2.8-2.1 5-5 5s-5-2.2-5-5v-6c0-2.8 2.1-5 5-5z" fill={color} />
+      <Path d="M6 13c0 4.6 3.6 8 8 8s8-3.4 8-8M14 21v4.5" stroke={color} strokeWidth={3} strokeLinecap="round" fill="none" />
+    </Svg>
+  );
+}

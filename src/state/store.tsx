@@ -77,7 +77,11 @@ export type Progress = {
   lastPat: number;
   adventure: { until: number; storyId: number; coins: number } | null;
   lastStory: { storyId: number; coins: number } | null;
+  settings: Settings;
 };
+
+export type Lang = 'es' | 'en' | 'fr' | 'nl';
+export type Settings = { lang: Lang; reminders: boolean; reminderHour: number; streakAlerts: boolean; sounds: boolean; haptics: boolean };
 
 const KEY = 'okio:progress:v1';
 
@@ -124,6 +128,7 @@ function fresh(): Progress {
     lastPat: 0,
     adventure: null,
     lastStory: null,
+    settings: { lang: 'es', reminders: true, reminderHour: 19, streakAlerts: true, sounds: true, haptics: true },
   };
 }
 
@@ -206,6 +211,7 @@ type Store = {
   sendOnAdventure: (storyCount: number) => boolean;
   collectAdventure: () => void;
   reset: () => void;
+  setSettings: (s: Partial<Settings>) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -327,6 +333,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             : cur,
         ),
       reset: () => setP(fresh()),
+      setSettings: (next) => setP((cur) => ({ ...cur, settings: { ...cur.settings, ...next } })),
     };
   }, [p, ready, now, update]);
 

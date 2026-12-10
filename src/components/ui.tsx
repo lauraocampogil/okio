@@ -15,7 +15,7 @@ export function Body({ children, style, tone = 'body' }: { children: ReactNode; 
 }
 
 /**
- * A soft surface: flat colour, generous rounding and a diffuse coloured shadow, no outline.
+ * A flat surface: solid colour and generous rounding. No shadow, no gradient, no outline.
  * Used for buttons, banners and cards. When pressable it eases down a little while pressed.
  */
 export function Surface({
@@ -40,7 +40,7 @@ export function Surface({
   const face = (
     <View
       style={[
-        { backgroundColor: c.top, borderRadius: rounded, boxShadow: shadow[lift](c.glow) },
+        { backgroundColor: c.top, borderRadius: rounded },
         pressed && styles.pressed,
         faceStyle,
         onPress ? null : style,
@@ -111,9 +111,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     boxShadow: '0px 8px 24px rgba(30, 21, 48, 0.14)',
   },
-  pressed: { transform: [{ scale: 0.97 }], opacity: 0.92 },
-  button: { paddingVertical: space.lg, paddingHorizontal: space.xl, alignItems: 'center' },
-  buttonLabel: { fontFamily: fonts.bodyBold, fontSize: size.lg, letterSpacing: -0.2 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  button: { height: 52, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center' },
+  buttonLabel: { fontFamily: fonts.bodyBold, fontSize: size.md, letterSpacing: 0.1 },
   stat: { paddingVertical: space.sm, paddingHorizontal: space.md },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   statValue: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },

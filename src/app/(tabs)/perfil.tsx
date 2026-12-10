@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,8 +14,7 @@ const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 /** Profile: who you are in Okio, your style card, real stats, this week's streak and your friends. */
 export default function Profile() {
   const insets = useSafeAreaInsets();
-  const { p, reset } = useProgress();
-  const [confirmReset, setConfirmReset] = useState(false);
+  const { p } = useProgress();
   const card = p.profile ? cards[p.profile.style as keyof typeof cards] : null;
   const focus = worlds.find((w) => w.id === p.profile?.focus);
 
@@ -111,22 +109,9 @@ export default function Profile() {
         </Surface>
 
         {/* settings */}
-        <Text style={styles.section}>Ajustes</Text>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding')} style={styles.setting}>
-          <Text style={styles.settingText}>Repetir la lectura de estilo y mis objetivos</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            if (!confirmReset) return setConfirmReset(true);
-            reset();
-            setConfirmReset(false);
-          }}
-          style={styles.setting}
-        >
-          <Text style={[styles.settingText, { color: candy.pink.edge }]}>
-            {confirmReset ? '¿Seguro? Toca otra vez para borrar todo tu progreso' : 'Empezar de cero'}
-          </Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/ajustes')} style={styles.setting}>
+          <Text style={styles.settingText}>Ajustes</Text>
+          <Text style={styles.settingText}>›</Text>
         </Pressable>
       </ScrollView>
     </View>
@@ -159,6 +144,6 @@ const styles = StyleSheet.create({
   statLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   section: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, marginTop: space.md },
   okioRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  setting: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg },
+  setting: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', justifyContent: 'space-between' },
   settingText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
 });

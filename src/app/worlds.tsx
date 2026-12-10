@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
 import { OkioSays } from '@/components/Okio';
 import { worlds, type World } from '@/data/worlds';
+import { CloseIcon } from '@/components/icons';
 import { useProgress } from '@/state/store';
 import { jumpToWorld } from '@/state/jump';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -32,7 +33,7 @@ export default function WorldsSheet() {
       <View style={styles.top}>
         <Text style={styles.title}>Mundos</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.close}>✕</Text>
+          <CloseIcon size={26} color={colors.tabOff} />
         </Pressable>
       </View>
 
@@ -125,7 +126,6 @@ function WorldArt({ world, width, height }: { world: World; width: number; heigh
   }, [bob]);
   return (
     <View style={{ width, height, backgroundColor: world.look.sky, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF', opacity: 0.25, top: height * 0.55 }]} />
       <Animated.Image
         source={islands[world.id]}
         resizeMode="contain"
