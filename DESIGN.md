@@ -86,3 +86,5 @@ Types: true or myth, what would you do, complete the sentence, and one line to s
 - Lessons unlock strictly in order. A locked lesson only says to finish the earlier ones. No skipping.
 - Voice: Okio is a scared pangolin who curls into a ball; dry, Gen Z, natural sarcasm, tells his own story.
 - Hierarchy first (Hick's law): one main action per screen, fewer choices visible at once.
+- Worlds: toon shading and a warm brown outline (#6E4637) on trees, rocks, clouds and landmarks, the same line as Okio's drawing. Tufts, flowers and pebbles give each world life.
+- Lessons teach one technique each: technique card (3 steps + example chat), chat-style scenes to apply it, why it works, say it out loud, recap.

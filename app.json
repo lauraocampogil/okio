@@ -29,7 +29,9 @@
         {
           "microphonePermission": "Okio te escucha cuando practicas una frase en voz alta."
         }
-      ]
+      ],
+      "expo-localization",
+      "@sentry/react-native"
     ],
     "scheme": "okio",
     "experiments": {

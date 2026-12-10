@@ -1,19 +1,16 @@
 import { StyleSheet } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import type { Pose } from './Okio';
-
-/** Where Okio's head, eyes and neck are in each pose, as fractions of the image box. */
-const anchors: Record<Pose, { head: [number, number]; eyes: [number, number, number]; neck: [number, number, number] }> = {
-  wave: { head: [0.43, 0.04], eyes: [0.41, 0.31, 0.38], neck: [0.44, 0.53, 0.42] },
-  mic: { head: [0.37, 0.04], eyes: [0.36, 0.3, 0.38], neck: [0.39, 0.5, 0.42] },
-  head: { head: [0.47, 0.03], eyes: [0.48, 0.56, 0.56], neck: [0.5, 0.95, 0.6] },
-  ball: { head: [0.5, 0.05], eyes: [0.5, 0.45, 0.3], neck: [0.5, 0.8, 0.4] },
-};
+import { place } from './okioRig';
 
 /** An accessory drawn on top of Okio's picture. */
 export function Outfit({ id, pose, size }: { id: string; pose: Pose; size: number }) {
-  const a = anchors[pose];
   const S = size;
+  const { r, k, x: X, y: Y } = place(pose, S);
+  const a = {
+    head: [X(r.hat[0]) / S, Y(r.hat[1]) / S] as [number, number],
+    neck: [X(r.neck[0]) / S, Y(r.neck[1]) / S, (r.neck[2] * k) / S] as [number, number, number],
+  };
   let el: React.ReactNode = null;
   if (id === 'gorro') {
     const [x, y] = a.head;
@@ -34,15 +31,27 @@ export function Outfit({ id, pose, size }: { id: string; pose: Pose; size: numbe
       </G>
     );
   } else if (id === 'gafas') {
-    const [x, y, w] = a.eyes;
-    const r = w * S * 0.2;
-    el = (
-      <G transform={`translate(${x * S} ${y * S})`}>
-        <Rect x={-w * S * 0.48} y={-r * 0.8} width={r * 2.1} height={r * 1.5} rx={r * 0.5} fill="#1E1530" />
-        <Rect x={w * S * 0.48 - r * 2.1} y={-r * 0.8} width={r * 2.1} height={r * 1.5} rx={r * 0.5} fill="#1E1530" />
-        <Path d={`M${-w * S * 0.48 + r * 2.1} ${-r * 0.3} L${w * S * 0.48 - r * 2.1} ${-r * 0.3}`} stroke="#1E1530" strokeWidth={3} />
-      </G>
-    );
+    // one lens over each measured eye, joined by a bridge, tilted with the head
+    if (r.eyes.length === 2) {
+      const [[lx, ly, lw, lh], [rx, ry, rw, rh]] = r.eyes;
+      const lens = (cx: number, cy: number, w: number) => {
+        const W = Math.max(w, 58) * k * 1.45;
+        const H = W * 0.72;
+        return { x: X(cx) - W / 2, y: Y(cy) - H / 2, W, H };
+      };
+      const L = lens(lx + lw / 2, ly + lh / 2, lw);
+      const R = lens(rx + rw / 2, ry + rh / 2, rw);
+      const c = [(L.x + R.x + R.W) / 2, (L.y + R.y + R.H) / 2];
+      el = (
+        <G transform={`rotate(${r.tilt} ${c[0]} ${c[1]})`}>
+          <Rect x={L.x} y={L.y} width={L.W} height={L.H} rx={L.H * 0.42} fill="#1E1530" fillOpacity={0.92} />
+          <Rect x={R.x} y={R.y} width={R.W} height={R.H} rx={R.H * 0.42} fill="#1E1530" fillOpacity={0.92} />
+          <Path d={`M${L.x + L.W} ${L.y + L.H * 0.35} Q${(L.x + L.W + R.x) / 2} ${L.y + L.H * 0.15} ${R.x} ${R.y + R.H * 0.35}`} stroke="#1E1530" strokeWidth={Math.max(2, 5 * k)} fill="none" />
+          <Path d={`M${L.x + L.W * 0.22} ${L.y + L.H * 0.3} l${L.W * 0.18} ${-L.H * 0.12}`} stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={Math.max(1.5, 4 * k)} strokeLinecap="round" />
+          <Path d={`M${R.x + R.W * 0.22} ${R.y + R.H * 0.3} l${R.W * 0.18} ${-R.H * 0.12}`} stroke="#FFFFFF" strokeOpacity={0.6} strokeWidth={Math.max(1.5, 4 * k)} strokeLinecap="round" />
+        </G>
+      );
+    }
   } else if (id === 'bufanda') {
     const [x, y, w] = a.neck;
     el = (

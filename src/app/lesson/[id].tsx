@@ -28,9 +28,26 @@ export default function LessonSheet() {
   const locked = state === 'locked';
 
   let okioLine = lesson.okio;
-  if (locked) okioLine = `Bloqueada. Desbloquea ${left === 1 ? 'la lección anterior' : `las ${left} lecciones anteriores`} para abrir este capítulo. Aquí no se salta nada, ni yo.`;
-  else if (!ready) okioLine = 'Esta lección todavía no está lista.';
+  if (!ready) okioLine = 'Esta lección todavía no está lista.';
   else if (p.battery === 0 && state !== 'done') okioLine = 'Tienes la batería social a cero. Descansa un poco.';
+
+  // locked: only the lock message, nothing about the lesson itself
+  if (locked)
+    return (
+      <View style={[styles.screen, { paddingBottom: insets.bottom + space.xl }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => router.back()} style={styles.close}>
+          <CloseIcon size={26} color={colors.tabOff} />
+        </Pressable>
+        <View style={styles.spacer} />
+        <Okio pose="ball" size={150} mood="shy" />
+        <Title style={styles.center}>Bloqueada</Title>
+        <Text style={styles.lockText}>
+          Desbloquea {left === 1 ? 'la lección anterior' : `las ${left} lecciones anteriores`} para abrir esta.
+        </Text>
+        <View style={styles.spacer} />
+        <Button label="Vale" colour="purple" onPress={() => router.back()} style={styles.full} />
+      </View>
+    );
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom + space.xl }]}>
@@ -39,7 +56,7 @@ export default function LessonSheet() {
       </Pressable>
 
       <OkioSays text={okioLine} tail="bottom" style={styles.says} />
-      <Okio pose={state === 'locked' ? 'ball' : 'mic'} size={140} mood={state === 'locked' ? 'shy' : 'idle'} wearing={p.wearing} />
+      <Okio pose="mic" size={140} wearing={p.wearing} />
 
       <Text style={styles.kicker}>
         {lesson.boss ? 'Jefe final' : `Lección ${index + 1}`} · {world.name}
@@ -52,7 +69,7 @@ export default function LessonSheet() {
       </Surface>
 
       <View style={styles.spacer} />
-      {locked || !ready ? (
+      {!ready ? (
         <Button label="Vale" colour="locked" onPress={() => router.back()} style={styles.full} />
       ) : p.battery === 0 && state !== 'done' ? (
         <Button label="Recargar la batería" colour="pink" onPress={() => router.replace('/okio')} style={styles.full} />
@@ -73,6 +90,7 @@ const styles = StyleSheet.create({
   close: { alignSelf: 'flex-start', padding: space.sm },
   closeText: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.muted },
   says: { maxWidth: 300 },
+  lockText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.muted, textAlign: 'center', maxWidth: 280 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted, textAlign: 'center' },
   center: { textAlign: 'center' },
   mission: { padding: space.lg, gap: space.xs },

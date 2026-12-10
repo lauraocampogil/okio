@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LessonPlayer } from '@/components/LessonPlayer';
+import { track } from '@/services/analytics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
 import { CoinIcon, FlameIcon } from '@/components/icons';
@@ -23,6 +24,7 @@ function jumpTest(id: string): Step[] {
 /** Plays a lesson (or the skip-ahead test) and shows what you earned. */
 export default function Play() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  useEffect(() => track('lesson_start', { lesson: String(id) }), [id]);
   const insets = useSafeAreaInsets();
   const { p, finishLesson, skipTo } = useProgress();
   const isJump = id.startsWith('jump:');
@@ -104,7 +106,10 @@ export default function Play() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <LessonPlayer steps={steps} usesBattery={!isJump} onFinish={finish} onExit={() => router.back()} />
+      <LessonPlayer steps={steps} usesBattery={!isJump} onFinish={finish} onExit={() => {
+          track('lesson_quit', { lesson: String(id) });
+          router.back();
+        }} />
     </View>
   );
 }

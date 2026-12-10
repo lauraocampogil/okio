@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
 import { LessonPlayer } from '@/components/LessonPlayer';
 import { Paywall } from '@/components/Paywall';
+import { track } from '@/services/analytics';
 import { BackIcon } from '@/components/icons';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { worlds } from '@/data/worlds';
@@ -29,6 +30,7 @@ export default function Onboarding() {
   const [i, setI] = useState(0);
   const [a, setA] = useState<Answers>({ name: '', focus: '', why: '', comfort: -1, hard: [], minutes: 0, reading: [] });
   const step = STEPS[i];
+  useEffect(() => track('onboarding_step', { step, n: i }), [step, i]);
   const next = () => setI((n) => Math.min(STEPS.length - 1, n + 1));
   const back = () => setI((n) => Math.max(0, n - 1));
 

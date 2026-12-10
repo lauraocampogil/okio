@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { pullProgress, queueSync } from '@/services/sync';
+import { track } from '@/services/analytics';
 
 /**
  * Okio's real progress, saved on the device. Later this syncs to Supabase (anonymous account first),
@@ -78,10 +80,12 @@ export type Progress = {
   adventure: { until: number; storyId: number; coins: number } | null;
   lastStory: { storyId: number; coins: number } | null;
   settings: Settings;
+  /** When this copy was last saved (ms), to know which copy is newer: the phone's or the server's. */
+  savedAt: number;
 };
 
 export type Lang = 'es' | 'en' | 'fr' | 'nl';
-export type Settings = { lang: Lang; reminders: boolean; reminderHour: number; streakAlerts: boolean; sounds: boolean; haptics: boolean };
+export type Settings = { lang: Lang; reminders: boolean; reminderHour: number; streakAlerts: boolean; sounds: boolean; haptics: boolean; analytics: boolean };
 
 const KEY = 'okio:progress:v1';
 
@@ -128,7 +132,8 @@ function fresh(): Progress {
     lastPat: 0,
     adventure: null,
     lastStory: null,
-    settings: { lang: 'es', reminders: true, reminderHour: 19, streakAlerts: true, sounds: true, haptics: true },
+    settings: { lang: 'es', reminders: true, reminderHour: 19, streakAlerts: true, sounds: true, haptics: true, analytics: true },
+    savedAt: 0,
   };
 }
 
@@ -227,7 +232,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
         const saved = raw ? (JSON.parse(raw) as Progress) : null;
-        setP(checkStreak(regen(saved?.version === 1 ? { ...fresh(), ...saved } : fresh())));
+        const local = saved?.version === 1 ? { ...fresh(), ...saved, settings: { ...fresh().settings, ...saved.settings } } : fresh();
+        setP(checkStreak(regen(local)));
+        // in the background: if the server has a newer copy (new phone, reinstall), use it
+        pullProgress(local.savedAt)
+          .then((remote) => {
+            if (remote && (remote as Partial<Progress>).version === 1) {
+              setP((cur) => checkStreak(regen({ ...fresh(), ...(remote as Partial<Progress>), checkins: cur.checkins, settings: cur.settings })));
+            }
+          })
+          .catch(() => {});
       })
       .catch(() => {})
       .finally(() => {
@@ -238,7 +252,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   // save every change (after the first load, so we never overwrite saved progress with a blank one)
   useEffect(() => {
-    if (loaded.current) AsyncStorage.setItem(KEY, JSON.stringify(p)).catch(() => {});
+    if (!loaded.current) return;
+    const copy = { ...p, savedAt: Date.now() };
+    AsyncStorage.setItem(KEY, JSON.stringify(copy)).catch(() => {});
+    queueSync(copy);
   }, [p]);
 
   // a slow clock for the battery
@@ -274,26 +291,33 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         const coins = first ? REWARD.lesson + (mistakes === 0 ? REWARD.perfect : 0) : 2;
         const streakUp = p.lastActiveDay !== today();
         update((cur) => cheer(markActive(earn({ ...cur, lessonsDone: first ? [...cur.lessonsDone, id] : cur.lessonsDone }, coins)), 10, first ? 10 : 2));
+        track('lesson_done', { lesson: id, mistakes, first });
         return { coins, streakUp };
       },
-      finishMission: (id) =>
+      finishMission: (id) => {
+        track('mission_done', { lesson: id });
         update((cur) =>
           cur.missionsDone.includes(id)
             ? cur
             : cheer(markActive(earn({ ...cur, missionsDone: [...cur.missionsDone, id], battery: BATTERY_MAX, batteryAt: Date.now() }, REWARD.mission)), 20, 25),
-        ),
+        );
+      },
       openChest: () => {
         if (p.chestDay === today()) return null;
         const n = 10 + Math.floor(Math.random() * 7) * 5; // 10–40
         update((cur) => earn({ ...cur, chestDay: today() }, n));
+        track('chest_open', { coins: n });
         return n;
       },
       setDare: (id) => update((cur) => ({ ...cur, dare: { day: today(), id, done: false } })),
-      finishDare: () =>
-        update((cur) => (cur.dare && !cur.dare.done ? markActive(earn({ ...cur, dare: { ...cur.dare, done: true } }, REWARD.dare)) : cur)),
+      finishDare: () => {
+        track('dare_done');
+        update((cur) => (cur.dare && !cur.dare.done ? markActive(earn({ ...cur, dare: { ...cur.dare, done: true } }, REWARD.dare)) : cur));
+      },
       buy: (id, price) => {
         if (p.owned.includes(id) || p.coins < price) return false;
         update((cur) => ({ ...cur, coins: cur.coins - price, owned: [...cur.owned, id], wearing: id }));
+        track('outfit_buy', { item: id, price });
         return true;
       },
       buyFreeze: () => {
@@ -302,7 +326,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         return true;
       },
       wear: (id) => update((cur) => ({ ...cur, wearing: id })),
-      completeOnboarding: (profile) => update((cur) => ({ ...cur, onboarded: true, profile })),
+      completeOnboarding: (profile) => {
+        track('onboarding_done', { style: profile.style, focus: profile.focus, minutes: profile.minutes });
+        update((cur) => ({ ...cur, onboarded: true, profile }));
+      },
       skipTo: (ids) => update((cur) => ({ ...cur, lessonsDone: Array.from(new Set([...cur.lessonsDone, ...ids])) })),
       claimSeason: (day, coins) => update((cur) => (cur.seasonClaimed.includes(day) ? cur : earn({ ...cur, seasonClaimed: [...cur.seasonClaimed, day] }, coins))),
       checkIn: (mood, note) =>
@@ -312,6 +339,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       feed: () => {
         if (p.coins < SNACK_COST) return false;
         update((cur) => cheer({ ...cur, coins: cur.coins - SNACK_COST }, 15, 0));
+        track('okio_care', { action: 'feed' });
         return true;
       },
       pat: () => {

@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button } from './ui';
 import { Okio, OkioSays } from './Okio';
 import { BatteryIcon, CloseIcon, MicIcon, MissionIcon } from './icons';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
+import { track } from '@/services/analytics';
+import { buy, purchasesAvailable, restore, storePrices, type PlanId } from '@/services/purchases';
 
-type PlanId = 'week' | 'month' | 'life';
 const plans: { id: PlanId; name: string; price: string; per: string; note?: string; badge?: string }[] = [
   { id: 'week', name: 'Semanal', price: '4,99 €', per: '/ semana', note: '3 días gratis', badge: 'El más elegido' },
   { id: 'month', name: 'Mensual', price: '12,99 €', per: '/ mes', note: 'Ahorras un 40 %' },
@@ -29,6 +31,27 @@ const perks = [
 export function Paywall({ onDone }: { onDone: () => void }) {
   const insets = useSafeAreaInsets();
   const [plan, setPlan] = useState<PlanId>('week');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [prices, setPrices] = useState<Partial<Record<PlanId, string>>>({});
+  const live = purchasesAvailable();
+  useEffect(() => {
+    track('paywall_view');
+    storePrices().then(setPrices).catch(() => {});
+  }, []);
+
+  const subscribe = async () => {
+    if (!live) return onDone();
+    setBusy(true);
+    const r = await buy(plan);
+    setBusy(false);
+    if (r === 'ok') onDone();
+    else if (r === 'error') setNote('No se ha podido completar. No se te ha cobrado nada.');
+  };
+  const skip = () => {
+    track('paywall_skip', { plan });
+    onDone();
+  };
   const trial = plan === 'week';
   const cta = plan === 'week' ? 'Probar 3 días gratis' : plan === 'month' ? 'Suscribirme por 12,99 €' : 'Desbloquear para siempre';
   const honest =
@@ -40,7 +63,7 @@ export function Paywall({ onDone }: { onDone: () => void }) {
 
   return (
     <View style={[s.screen, { paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + space.md }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar y seguir gratis" onPress={onDone} hitSlop={12} style={s.close}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar y seguir gratis" onPress={skip} hitSlop={12} style={s.close}>
         <CloseIcon size={26} color={colors.muted} />
       </Pressable>
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
@@ -74,6 +97,7 @@ export function Paywall({ onDone }: { onDone: () => void }) {
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
                   setPlan(p.id);
+                  track('paywall_plan', { plan: p.id });
                 }}
                 style={[s.plan, on && s.planOn]}
               >
@@ -83,7 +107,7 @@ export function Paywall({ onDone }: { onDone: () => void }) {
                   {p.note ? <Text style={[s.planNote, p.id === 'week' && { color: candy.purple.top }]}>{p.note}</Text> : null}
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={s.planPrice}>{p.price}</Text>
+                  <Text style={s.planPrice}>{prices[p.id] ?? p.price}</Text>
                   <Text style={s.planPer}>{p.per}</Text>
                 </View>
                 {p.badge ? (
@@ -120,11 +144,25 @@ export function Paywall({ onDone }: { onDone: () => void }) {
 
       <View style={s.bottom}>
         <Text style={s.honest}>{honest}</Text>
-        <Button label={cta} colour="purple" onPress={onDone} />
-        <Pressable accessibilityRole="button" onPress={onDone} style={s.free}>
+        {note ? <Text style={s.honest}>{note}</Text> : null}
+        <Button label={busy ? 'Un momento…' : cta} colour="purple" onPress={subscribe} />
+        <Pressable accessibilityRole="button" onPress={skip} style={s.free}>
           <Text style={s.freeText}>Seguir con la versión gratis</Text>
         </Pressable>
-        <Text style={s.legal}>Restaurar compras · Términos · Privacidad{'\n'}Prototipo: los pagos se activan cuando la app esté en la App Store.</Text>
+        <View style={s.legalRow}>
+          <Pressable accessibilityRole="button" onPress={() => restore().then((ok) => (ok ? onDone() : setNote('No hemos encontrado compras anteriores.')))}>
+            <Text style={s.legal}>Restaurar compras</Text>
+          </Pressable>
+          <Text style={s.legal}>·</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/legal/terminos')}>
+            <Text style={s.legal}>Términos</Text>
+          </Pressable>
+          <Text style={s.legal}>·</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/legal/privacidad')}>
+            <Text style={s.legal}>Privacidad</Text>
+          </Pressable>
+        </View>
+        {!live ? <Text style={s.legal}>Prototipo: los pagos se activan cuando la app esté en la App Store.</Text> : null}
       </View>
     </View>
   );
@@ -174,5 +212,6 @@ const s = StyleSheet.create({
   honest: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, textAlign: 'center', marginBottom: space.xs },
   free: { alignItems: 'center', padding: space.sm },
   freeText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.muted },
+  legalRow: { flexDirection: 'row', justifyContent: 'center', gap: space.xs },
   legal: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center', lineHeight: size.xs * 1.5 },
 });

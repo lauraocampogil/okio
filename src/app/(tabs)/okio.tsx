@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
-import { Button, StatPill, Surface, Title } from '@/components/ui';
+import { Button, StatPill, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
-import { Outfit } from '@/components/Outfit';
-import { BatteryIcon, CoinIcon } from '@/components/icons';
+import { AntsIcon, BackpackIcon, BatteryIcon, CoinIcon, CoinStackIcon, GiftIcon, HangerIcon, HideoutIcon, MoodFace } from '@/components/icons';
+import { Wardrobe } from '@/components/Wardrobe';
 import { coinPacks, outfits } from '@/data/shop';
 import { moodLine, moods, stories } from '@/data/care';
 import { ADVENTURE_MOOD, BATTERY_MAX, FREEZE_COST, REFILL_COST, SNACK_COST, stageOf, today, useProgress } from '@/state/store';
@@ -17,10 +17,11 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
  */
 export default function OkioHouse() {
   const insets = useSafeAreaInsets();
-  const { p, nextBarIn, refillBattery, buy, buyFreeze, wear, checkIn, feed, pat, sendOnAdventure, collectAdventure } = useProgress();
+  const { p, nextBarIn, refillBattery, buyFreeze, checkIn, feed, pat, sendOnAdventure, collectAdventure } = useProgress();
   const [line, setLine] = useState<string | null>(null);
   const [pickMood, setPickMood] = useState<number | null>(null);
   const [note, setNote] = useState('');
+  const [wardrobe, setWardrobe] = useState(false);
   const checkedIn = p.checkins.some((c) => c.day === today());
   const stage = stageOf(p.xp);
   const away = p.adventure && p.adventure.until > Date.now();
@@ -47,7 +48,10 @@ export default function OkioHouse() {
             style={styles.says}
           />
           {away ? (
-            <Text style={styles.away}>🎒 De aventura</Text>
+            <View style={styles.awayBox}>
+              <BackpackIcon size={64} />
+              <Text style={styles.away}>De aventura</Text>
+            </View>
           ) : (
             <Okio
               pose={p.okioMood < 25 ? 'ball' : 'wave'}
@@ -61,46 +65,71 @@ export default function OkioHouse() {
         </View>
 
         <View style={styles.body}>
-          {/* Okio's mood and growth */}
-          <Surface colour="cream" rounded={radius.lg} faceStyle={styles.block}>
+          {/* 1. what you can do for him */}
+          <View style={styles.dock}>
+            <Pressable accessibilityRole="button" onPress={() => setLine(feed() ? 'Hormigas. Gracias. De verdad.' : 'No te llegan las monedas.')} style={styles.dockItem}>
+              <AntsIcon size={46} />
+              <Text style={styles.dockTitle}>Hormigas</Text>
+              <View style={styles.dockCost}>
+                <CoinIcon size={12} />
+                <Text style={styles.dockSub}>{SNACK_COST}</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                if (back) {
+                  const st = p.adventure ? stories[p.adventure.storyId] : '';
+                  collectAdventure();
+                  setLine(`${st} (+${p.adventure?.coins} monedas)`);
+                } else if (away) setLine(`Sigo de aventura. ${minsLeft} min más.`);
+                else if (sendOnAdventure(stories.length)) setLine('Me voy de aventura. Vuelvo en una hora. Si no vuelvo, era broma.');
+                else setLine(`Necesito ${ADVENTURE_MOOD} de ánimo para salir. Cuídame primero.`);
+              }}
+              style={[styles.dockItem, back && styles.dockReady]}
+            >
+              {back ? <GiftIcon size={46} /> : <BackpackIcon size={46} />}
+              <Text style={styles.dockTitle}>{back ? 'Ha vuelto' : 'Aventura'}</Text>
+              <Text style={styles.dockSub}>{away ? `${minsLeft} min` : back ? 'Ver qué trae' : '1 hora'}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setWardrobe(true)} style={styles.dockItem}>
+              <HangerIcon size={46} />
+              <Text style={styles.dockTitle}>Armario</Text>
+              <Text style={styles.dockSub}>{wearing ? 'Vestido' : `${outfits.length} cosas`}</Text>
+            </Pressable>
+          </View>
+
+          {/* 2. how he is */}
+          <View style={styles.card}>
             <View style={styles.rowBetween}>
-              <Text style={styles.h}>Ánimo de {name}</Text>
+              <Text style={styles.h}>Ánimo</Text>
               <Text style={styles.small}>{p.okioMood}/100</Text>
             </View>
             <View style={styles.meter}>
               <View style={[styles.meterFill, { width: `${p.okioMood}%`, backgroundColor: p.okioMood >= 50 ? candy.lime.top : p.okioMood >= 25 ? candy.yellow.top : candy.pink.top }]} />
             </View>
             <View style={styles.rowBetween}>
-              <Text style={styles.h}>
-                {stage.name} · {p.xp} XP
-              </Text>
-              <Text style={styles.small}>{stage.next ? `${stage.next.name} a los ${stage.next.xp} XP` : 'Nivel máximo'}</Text>
+              <Text style={styles.h}>{stage.name}</Text>
+              <Text style={styles.small}>{stage.next ? `${p.xp}/${stage.next.xp} XP` : 'Nivel máximo'}</Text>
             </View>
             <View style={styles.meter}>
               <View style={[styles.meterFill, { width: `${stage.next ? Math.min(100, ((p.xp - stage.xp) / (stage.next.xp - stage.xp)) * 100) : 100}%`, backgroundColor: candy.purple.top }]} />
             </View>
-            <Text style={styles.text}>Crece cuando haces lecciones y misiones. Su ánimo baja poco a poco: cuídalo cada día.</Text>
-          </Surface>
+          </View>
 
-          {/* daily check-in */}
-          <Surface colour="cream" rounded={radius.lg} faceStyle={styles.block}>
-            <Text style={styles.h}>¿Cómo estás hoy?</Text>
+          {/* 3. how you are */}
+          <View style={styles.card}>
+            <Text style={styles.h}>¿Y tú, cómo estás hoy?</Text>
             {checkedIn ? (
               <Text style={styles.text}>
-                Hoy ya me lo has contado: {moods.find((m) => m.n === p.checkins[p.checkins.length - 1].mood)?.label.toLowerCase()}. Mañana te vuelvo a preguntar.
+                Hoy: {moods.find((m) => m.n === p.checkins[p.checkins.length - 1].mood)?.label.toLowerCase()}. Mañana te vuelvo a preguntar.
               </Text>
             ) : (
               <>
                 <View style={styles.moods}>
                   {moods.map((m) => (
-                    <Pressable
-                      key={m.n}
-                      accessibilityRole="button"
-                      accessibilityLabel={m.label}
-                      onPress={() => setPickMood(m.n)}
-                      style={[styles.mood, pickMood === m.n && styles.moodOn]}
-                    >
-                      <Text style={styles.moodFace}>{m.face}</Text>
+                    <Pressable key={m.n} accessibilityRole="button" accessibilityLabel={m.label} onPress={() => setPickMood(m.n)} style={[styles.mood, pickMood === m.n && styles.moodOn]}>
+                      <MoodFace n={m.n} size={38} />
                       <Text style={styles.moodLabel}>{m.label}</Text>
                     </Pressable>
                   ))}
@@ -109,7 +138,7 @@ export default function OkioHouse() {
                   <>
                     <TextInput value={note} onChangeText={setNote} placeholder="¿Algo que quieras contarle? (opcional)" placeholderTextColor={colors.muted} style={styles.input} maxLength={140} />
                     <Button
-                      label="Contárselo (+30 ánimo)"
+                      label="Contárselo"
                       colour="purple"
                       onPress={() => {
                         checkIn(pickMood, note.trim());
@@ -120,131 +149,56 @@ export default function OkioHouse() {
                 )}
               </>
             )}
-          </Surface>
-
-          {/* care actions */}
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setLine(feed() ? 'Hormigas. Gracias.' : 'No te llegan las monedas.')}
-              style={styles.action}
-            >
-              <Text style={styles.actionIcon}>🐜</Text>
-              <Text style={styles.actionTitle}>Darle hormigas</Text>
-              <Text style={styles.small}>{SNACK_COST} monedas · +15 ánimo</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                if (back) {
-                  const st = p.adventure ? stories[p.adventure.storyId] : '';
-                  collectAdventure();
-                  setLine(`${st} (+${p.adventure?.coins} monedas)`);
-                } else if (away) setLine(`Sigo de aventura. ${minsLeft} min más.`);
-                else if (sendOnAdventure(stories.length)) setLine('Me voy de aventura. Vuelvo en una hora.');
-                else setLine(`Necesito ${ADVENTURE_MOOD} de ánimo para salir.`);
-              }}
-              style={[styles.action, back && { backgroundColor: candy.lime.top }]}
-            >
-              <Text style={styles.actionIcon}>{back ? '🎁' : '🎒'}</Text>
-              <Text style={styles.actionTitle}>{back ? 'Ver qué trae' : away ? 'De aventura' : 'Mandar de aventura'}</Text>
-              <Text style={styles.small}>{away ? `Vuelve en ${minsLeft} min` : back ? 'Monedas y una historia' : `1 hora · necesita ${ADVENTURE_MOOD} de ánimo`}</Text>
-            </Pressable>
           </View>
-          {p.lastStory && !back && !away ? <Text style={styles.small}>Última aventura: {stories[p.lastStory.storyId]}</Text> : null}
 
-          {/* battery */}
-          <Surface colour="cream" rounded={radius.lg} faceStyle={styles.block}>
-            <View style={styles.rowBetween}>
+          {/* 4. social battery */}
+          <View style={[styles.card, styles.rowCard]}>
+            <BatteryIcon size={30} color={candy.pink.top} />
+            <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.h}>Batería social</Text>
+              <Text style={styles.small}>{p.battery >= BATTERY_MAX ? 'Llena' : `+1 en ${nextBarIn} min · una misión real la llena`}</Text>
+            </View>
+            {p.battery < BATTERY_MAX ? (
+              <Pressable accessibilityRole="button" onPress={() => say(refillBattery() ? 'Batería llena.' : 'No te llegan las monedas.')} style={styles.pill}>
+                <CoinIcon size={13} />
+                <Text style={styles.pillText}>{REFILL_COST}</Text>
+              </Pressable>
+            ) : (
               <View style={styles.bars}>
                 {Array.from({ length: BATTERY_MAX }, (_, i) => (
                   <View key={i} style={[styles.bar, i < p.battery && { backgroundColor: candy.pink.top }]} />
                 ))}
               </View>
-            </View>
-            <Text style={styles.text}>
-              {p.battery >= BATTERY_MAX
-                ? 'Llena. Cada fallo en una lección gasta una barra.'
-                : `Vuelve una barra cada 30 minutos (la próxima en ${nextBarIn} min). Una misión real la recarga entera.`}
-            </Text>
-            {p.battery < BATTERY_MAX && (
-              <Button
-                label={`Recargar ahora (${REFILL_COST} monedas)`}
-                colour={p.coins >= REFILL_COST ? 'pink' : 'locked'}
-                onPress={() => say(refillBattery() ? 'Batería llena.' : 'No te llegan las monedas.')}
-              />
             )}
-          </Surface>
-
-          {/* wardrobe */}
-          <Text style={styles.section}>Armario de {name}</Text>
-          <View style={styles.grid}>
-            {outfits.map((o) => {
-              const owned = p.owned.includes(o.id);
-              const on = p.wearing === o.id;
-              return (
-                <Pressable
-                  key={o.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${o.name}, ${owned ? (on ? 'puesto' : 'tuyo') : `${o.price} monedas`}`}
-                  onPress={() => {
-                    if (owned) {
-                      wear(on ? null : o.id);
-                      say(on ? 'Sin nada. Solo escamas.' : o.okio);
-                    } else if (buy(o.id, o.price)) say(`¡Comprado! ${o.okio}`);
-                    else say(`Te faltan ${o.price - p.coins} monedas.`);
-                  }}
-                  style={[styles.item, on && styles.itemOn]}
-                >
-                  <View style={styles.preview}>
-                    <Okio pose="head" size={78} wearing={null} />
-                    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-                      <Outfit id={o.id} pose="head" size={78} />
-                    </View>
-                  </View>
-                  <Text style={styles.itemName} numberOfLines={2}>
-                    {o.name}
-                  </Text>
-                  <Text style={styles.itemPrice}>{owned ? (on ? 'Puesto' : 'Tuyo') : `${o.price} monedas`}</Text>
-                </Pressable>
-              );
-            })}
           </View>
 
-          {/* streak freeze */}
-          <Surface colour="cream" rounded={radius.lg} faceStyle={styles.block}>
-            <Text style={styles.h}>Escondite autorizado</Text>
-            <Text style={styles.text}>
-              Protege tu racha un día que no puedas entrar. Se usa solo. Tienes {p.freezes}.
-            </Text>
-            <Button
-              label={`Comprar (${FREEZE_COST} monedas)`}
-              colour={p.coins >= FREEZE_COST ? 'purple' : 'locked'}
-              onPress={() => say(buyFreeze() ? 'Escondite guardado.' : 'No te llegan las monedas.')}
-            />
-          </Surface>
-
-          {/* coin packs */}
-          <Text style={styles.section}>Monedas</Text>
-          <Text style={styles.text}>También las ganas con lecciones, misiones reales, el cofre y la ruleta.</Text>
-          {coinPacks.map((c) => (
-            <Pressable
-              key={c.id}
-              accessibilityRole="button"
-              onPress={() => say('Las compras se activan cuando la app esté en la App Store.')}
-              style={styles.pack}
-            >
-              <CoinIcon size={30} />
-              <View style={{ flex: 1 }}>
+          {/* 5. shop */}
+          <Text style={styles.section}>Tienda</Text>
+          <Pressable accessibilityRole="button" onPress={() => say(buyFreeze() ? 'Escondite guardado. Me encanta esconderme.' : 'No te llegan las monedas.')} style={[styles.card, styles.rowCard]}>
+            <HideoutIcon size={46} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.h}>Escondite autorizado</Text>
+              <Text style={styles.small}>Salva tu racha un día que no entres. Tienes {p.freezes}.</Text>
+            </View>
+            <View style={styles.pill}>
+              <CoinIcon size={13} />
+              <Text style={styles.pillText}>{FREEZE_COST}</Text>
+            </View>
+          </Pressable>
+          {coinPacks.map((c, n) => (
+            <Pressable key={c.id} accessibilityRole="button" onPress={() => say('Las compras se activan cuando la app esté en la App Store.')} style={[styles.card, styles.rowCard]}>
+              <CoinStackIcon size={46} level={(n + 1) as 1 | 2 | 3} />
+              <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.h}>{c.coins.toLocaleString('es-ES')} monedas</Text>
                 <Text style={styles.small}>{c.okio}</Text>
               </View>
               <Text style={styles.price}>{c.price}</Text>
             </Pressable>
           ))}
+          <Text style={[styles.small, { textAlign: 'center' }]}>También las ganas con lecciones, misiones, el cofre y el reto del día.</Text>
         </View>
       </ScrollView>
+      {wardrobe ? <Wardrobe onClose={() => setWardrobe(false)} /> : null}
     </View>
   );
 }
@@ -299,6 +253,17 @@ const styles = StyleSheet.create({
   small: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   bars: { flexDirection: 'row', gap: 4 },
   bar: { width: 14, height: 22, borderRadius: 4, backgroundColor: colors.creamDeep },
+  awayBox: { alignItems: 'center', gap: space.xs, marginTop: space.xl },
+  dock: { flexDirection: 'row', gap: space.md },
+  dockItem: { flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
+  dockReady: { backgroundColor: '#EEF9D9' },
+  dockTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
+  dockSub: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
+  dockCost: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  rowCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.creamDeep, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   section: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, marginTop: space.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   item: { width: '47%', backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, alignItems: 'center', gap: space.xs, borderWidth: 2, borderColor: 'transparent', boxShadow: '0px 6px 16px rgba(30,21,48,0.08)' },

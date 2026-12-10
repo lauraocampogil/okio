@@ -27,7 +27,40 @@ type Props = {
   onFail?: () => void;
 };
 
-const mat = (c: string) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+/**
+ * Illustrated look, to match Okio's drawing: toon shading (three soft bands of light instead of
+ * a smooth gradient) and a warm brown outline around trees, rocks and landmarks, like his line art.
+ */
+const LINE = '#6E4637';
+let bands: THREE.DataTexture | null = null;
+function toonBands() {
+  if (bands) return bands;
+  const d = new Uint8Array([150, 150, 150, 255, 210, 210, 210, 255, 255, 255, 255, 255]);
+  bands = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat);
+  bands.minFilter = THREE.NearestFilter;
+  bands.magFilter = THREE.NearestFilter;
+  bands.needsUpdate = true;
+  return bands;
+}
+const cache = new Map<string, THREE.Material>();
+const mat = (c: string) => {
+  if (!cache.has(c)) cache.set(c, new THREE.MeshToonMaterial({ color: c, gradientMap: toonBands() }));
+  return cache.get(c)!;
+};
+const lineMat = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
+
+/** Outline a mesh with the inverted-hull trick: a slightly bigger copy, inside out, in the line colour. */
+function outline(m: THREE.Mesh, width = 1.8) {
+  const geo = m.geometry;
+  geo.computeBoundingSphere();
+  const r = geo.boundingSphere?.radius || 10;
+  const hull = new THREE.Mesh(geo, lineMat);
+  const f = 1 + width / r;
+  hull.scale.set(f, f, f);
+  hull.position.copy(geo.boundingSphere!.center).multiplyScalar(1 - f);
+  m.add(hull);
+  return m;
+}
 
 /** A rounded rectangle plateau, extruded upwards. */
 function plateau(w: number, d: number, h: number, colour: string, edge: string) {
@@ -47,6 +80,7 @@ function plateau(w: number, d: number, h: number, colour: string, edge: string) 
   const m = new THREE.Mesh(g, [mat(colour), mat(edge)]);
   m.castShadow = true;
   m.receiveShadow = true;
+  outline(m, 2);
   return m;
 }
 
@@ -87,6 +121,7 @@ function prop(kind: Look['prop'], colours: string[], rnd: () => number) {
     m.position.y = y;
     m.scale.set(sx, sy, sz);
     m.castShadow = true;
+    outline(m, 1.6 / Math.max(sx, sy, sz));
     g.add(m);
     return m;
   };
@@ -129,6 +164,35 @@ function prop(kind: Look['prop'], colours: string[], rnd: () => number) {
   return g;
 }
 
+/** Small life on the ground: grass tufts, flowers and pebbles, in the world's colours. */
+function decor(kind: 'tuft' | 'flower' | 'pebble', look: Look, rnd: () => number) {
+  const g = new THREE.Group();
+  if (kind === 'tuft') {
+    for (let i = 0; i < 3; i++) {
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(1.6, 7 + rnd() * 4, 4), mat(look.terrace[1]));
+      blade.position.set((i - 1) * 2.4, 4, rnd() * 2);
+      blade.rotation.z = (i - 1) * 0.35;
+      g.add(blade);
+    }
+  } else if (kind === 'flower') {
+    const petals = ['#FF8FC4', '#FFD23F', '#FFFFFF', '#B9A6FF'][Math.floor(rnd() * 4)];
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 6, 4), mat(look.terrace[1]));
+    stem.position.y = 3;
+    const head = outline(new THREE.Mesh(new THREE.SphereGeometry(2.4, 6, 4), mat(petals)), 0.8);
+    head.position.y = 6.5;
+    g.add(stem, head);
+  } else {
+    const p = outline(new THREE.Mesh(new THREE.DodecahedronGeometry(3 + rnd() * 2.5, 0), mat(look.groundSide)), 0.9);
+    p.scale.y = 0.55;
+    p.position.y = 1;
+    g.add(p);
+  }
+  g.rotation.y = rnd() * Math.PI * 2;
+  const sc = kind === 'pebble' ? 1.4 : 2 + rnd() * 0.6;
+  g.scale.set(sc, sc, sc);
+  return g;
+}
+
 /** The boss landmark at the end of each world. */
 function boss(kind: Look['boss'], look: Look) {
   const g = new THREE.Group();
@@ -136,6 +200,7 @@ function boss(kind: Look['boss'], look: Look) {
     const m = new THREE.Mesh(geo, mat(colour));
     m.position.y = y;
     m.castShadow = true;
+    if (geo.type !== 'CircleGeometry' && !(geo.type === 'CylinderGeometry' && (geo as THREE.CylinderGeometry).parameters.openEnded)) outline(m, 2.4);
     g.add(m);
     return m;
   };
@@ -172,9 +237,9 @@ function boss(kind: Look['boss'], look: Look) {
 
 function cloud(rnd: () => number) {
   const g = new THREE.Group();
-  const m = new THREE.MeshLambertMaterial({ color: '#FFFFFF', flatShading: true });
+  const m = mat('#FFFFFF');
   for (let i = 0; i < 4; i++) {
-    const s = new THREE.Mesh(new THREE.IcosahedronGeometry(10 + rnd() * 8, 0), m);
+    const s = outline(new THREE.Mesh(new THREE.IcosahedronGeometry(10 + rnd() * 8, 1), m), 1.4);
     s.position.set(i * 14 - 20, rnd() * 6, rnd() * 8);
     s.scale.y = 0.6;
     g.add(s);
@@ -236,6 +301,24 @@ function buildScene() {
       placed++;
     }
 
+    // grass tufts and flowers everywhere off the path, pebbles along its edges
+    for (let i = 0; i < 70; i++) {
+      const x = 8 + rnd() * (MAP_W - 16);
+      const y = worldTop(w) + rnd() * WORLD_H;
+      if (!clearOfTrail(x, y, path, 30)) continue;
+      const d = decor(rnd() > 0.55 ? 'flower' : 'tuft', look, rnd);
+      d.position.set(X(x), 0, Z(y));
+      scene.add(d);
+    }
+    const own0 = path.filter((p) => p.y >= worldTop(w) && p.y <= worldTop(w) + WORLD_H);
+    for (let i = 0; i < own0.length; i += 9) {
+      const p = own0[i];
+      const side = rnd() > 0.5 ? 1 : -1;
+      const d = decor('pebble', look, rnd);
+      d.position.set(X(p.x + side * (24 + rnd() * 8)), 0, Z(p.y));
+      scene.add(d);
+    }
+
     // a pond or two
     if (w % 2 === 1) {
       const pond = new THREE.Mesh(new THREE.CircleGeometry(30, 18), new THREE.MeshLambertMaterial({ color: '#7EC8F2' }));
@@ -266,8 +349,8 @@ function buildScene() {
     scene.add(ribbon(own, 32, 0.6, look.path));
   });
 
-  scene.add(new THREE.HemisphereLight('#FFFFFF', '#E7D6C0', 1.6));
-  const sun = new THREE.DirectionalLight('#FFF1DC', 2.1);
+  scene.add(new THREE.HemisphereLight('#FFFFFF', '#E7D6C0', 1.25));
+  const sun = new THREE.DirectionalLight('#FFF1DC', 2.4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   const sc = sun.shadow.camera as THREE.OrthographicCamera;

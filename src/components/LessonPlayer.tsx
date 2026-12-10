@@ -5,7 +5,7 @@ import { Body, Button, Surface, Title } from './ui';
 import { Okio, OkioSays } from './Okio';
 import { BatteryIcon, CloseIcon } from './icons';
 import { MicButton } from './MicButton';
-import type { Step } from '@/data/lessons';
+import { isQuestion as asks, type Step } from '@/data/lessons';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
@@ -35,8 +35,8 @@ export function LessonPlayer({
   const [mistakes, setMistakes] = useState(0);
   const step = steps[i];
   const empty = usesBattery && p.battery === 0 && picked === null;
-  const isQuestion = step.kind === 'tf' || step.kind === 'choice' || step.kind === 'fill';
-  const correct = step.kind === 'tf' ? (step.answer ? 0 : 1) : step.kind === 'choice' || step.kind === 'fill' ? step.correct : -1;
+  const isQuestion = asks(step);
+  const correct = step.kind === 'tf' ? (step.answer ? 0 : 1) : step.kind === 'choice' || step.kind === 'fill' || step.kind === 'scene' ? step.correct : -1;
   const right = picked !== null && picked === correct;
 
   const next = () => {
@@ -116,6 +116,68 @@ export function LessonPlayer({
             </View>
           )}
 
+          {step.kind === 'learn' && (
+            <View style={{ gap: space.lg }}>
+              <Text style={styles.kicker}>La técnica de hoy</Text>
+              <Title style={styles.prompt}>{step.name}</Title>
+              <View style={styles.card}>
+                {step.steps.map((t, n) => (
+                  <View key={n} style={styles.stepRow}>
+                    <Text style={styles.stepNum}>{n + 1}</Text>
+                    <Text style={styles.stepText}>{t}</Text>
+                  </View>
+                ))}
+              </View>
+              <Text style={styles.kicker}>Así suena</Text>
+              <View style={{ gap: space.sm }}>
+                {step.example.map((m, n) =>
+                  m.them !== undefined ? (
+                    <View key={n} style={[styles.msg, styles.msgThem]}>
+                      <Text style={styles.msgText}>{m.them}</Text>
+                    </View>
+                  ) : (
+                    <View key={n} style={[styles.msg, styles.msgYou]}>
+                      <Text style={[styles.msgText, { color: colors.white }]}>{m.you}</Text>
+                    </View>
+                  ),
+                )}
+              </View>
+              {step.source ? <Text style={styles.source}>Basado en: {step.source}</Text> : null}
+            </View>
+          )}
+
+          {step.kind === 'scene' && (
+            <View style={{ gap: space.md }}>
+              <Text style={styles.kicker}>{step.where}</Text>
+              <View style={[styles.msg, styles.msgThem, { marginBottom: space.md }]}>
+                <Text style={styles.msgText}>{step.them}</Text>
+              </View>
+              <Text style={styles.reply}>Tú respondes…</Text>
+              {step.options.map((o, n) => option(o, n))}
+            </View>
+          )}
+
+          {step.kind === 'recap' && (
+            <View style={{ gap: space.lg }}>
+              <Text style={styles.kicker}>Te llevas</Text>
+              <Title style={styles.prompt}>{step.technique}</Title>
+              <View style={styles.card}>
+                {step.points.map((t, n) => (
+                  <View key={n} style={styles.stepRow}>
+                    <View style={styles.tick}>
+                      <Text style={styles.tickText}>✓</Text>
+                    </View>
+                    <Text style={styles.stepText}>{t}</Text>
+                  </View>
+                ))}
+              </View>
+              <View style={styles.feedbackRow}>
+                <Okio pose="wave" size={80} wearing={p.wearing} />
+                <OkioSays text="Ahora toca usarlo fuera. Ahí es donde se aprende de verdad." tail="left" style={{ flex: 1 }} />
+              </View>
+            </View>
+          )}
+
           {step.kind === 'tf' && (
             <View style={{ gap: space.xl }}>
               <Text style={styles.kicker}>¿Verdad o mito?</Text>
@@ -191,7 +253,7 @@ export function LessonPlayer({
                 </Pressable>
               </>
             ) : (
-              <Button label={step.kind === 'okio' ? 'Vamos' : 'Entendido'} colour="purple" onPress={next} />
+              <Button label={step.kind === 'okio' ? 'Vamos' : step.kind === 'learn' ? 'A practicar' : step.kind === 'recap' ? 'Terminar' : 'Entendido'} colour="purple" onPress={next} />
             )}
           </View>
         ))}
@@ -225,6 +287,17 @@ const styles = StyleSheet.create({
   sentence: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.4 },
   blank: { color: candy.purple.top },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: candy.purple.top, color: colors.white, textAlign: 'center', lineHeight: 28, fontFamily: fonts.displayBold, fontSize: size.sm, overflow: 'hidden' },
+  stepText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.4, paddingTop: 3 },
+  tick: { width: 28, height: 28, borderRadius: 14, backgroundColor: candy.lime.top, alignItems: 'center', justifyContent: 'center' },
+  tickText: { fontFamily: fonts.displayBold, fontSize: size.sm, color: candy.lime.on },
+  msg: { maxWidth: '86%', paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.lg },
+  msgThem: { alignSelf: 'flex-start', backgroundColor: colors.white, borderBottomLeftRadius: 6 },
+  msgYou: { alignSelf: 'flex-end', backgroundColor: candy.purple.top, borderBottomRightRadius: 6 },
+  msgText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.35 },
+  reply: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },
   feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   line: { padding: space.xl },
   lineText: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: candy.yellow.on, lineHeight: (size.xl - 2) * 1.3 },

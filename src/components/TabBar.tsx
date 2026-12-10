@@ -28,13 +28,13 @@ function Icon({ name, active }: { name: string; active: boolean }) {
   const c = active ? (tint[name]?.on ?? colors.ink) : colors.tabOff;
   switch (name) {
     case 'index':
-      return <RouteIcon size={28} color={c} />;
+      return <RouteIcon size={30} color={c} />;
     case 'misiones':
-      return <MissionIcon size={28} color={c} />;
+      return <MissionIcon size={30} color={c} />;
     case 'okio':
-      return <Image source={okioHead} style={{ width: 36, height: 33, opacity: active ? 1 : 0.5 }} resizeMode="contain" />;
+      return <Image source={okioHead} style={{ width: 40, height: 37, opacity: active ? 1 : 0.5 }} resizeMode="contain" />;
     default:
-      return <ProfileIcon size={28} color={c} />;
+      return <ProfileIcon size={30} color={c} />;
   }
 }
 
@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    padding: space.sm,
+    padding: space.sm + 2,
     gap: space.xs,
   },
-  item: { width: 62, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  item: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

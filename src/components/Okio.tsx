@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { colors, fonts, radius, size, space } from '@/theme';
 import Svg, { Path } from 'react-native-svg';
 import { Outfit } from './Outfit';
+import { rig } from './okioRig';
 
 const poses = {
   wave: require('../../assets/okio/wave.png'),
@@ -13,21 +14,17 @@ const poses = {
 };
 export type Pose = keyof typeof poses;
 
-/** Image size and eye boxes (source px) for each pose, so the eyelids can blink on top of the drawing. */
-const rig: Record<Pose, { w: number; h: number; eyes: [number, number, number, number][] }> = {
-  wave: { w: 600, h: 584, eyes: [[114, 160, 48, 25], [257, 165, 67, 36]] },
-  mic: { w: 547, h: 600, eyes: [[44, 166, 52, 29], [196, 169, 65, 38]] },
-  ball: { w: 600, h: 590, eyes: [] },
-  head: { w: 600, h: 576, eyes: [[53, 259, 78, 54], [280, 265, 106, 58]] },
-};
 const SKIN = '#F8E1C8';
+/** The waving arm is a separate layer that rotates from the elbow (source px). */
+const ARM_PIVOT = [112, 345] as const;
+const waveBody = require('../../assets/okio/wave-body.png');
+const waveArm = require('../../assets/okio/wave-arm.png');
 const LASH = '#6E4637';
 
 /**
- * Okio moves by parts, like a real animal, not as one bouncing sticker: he breathes (barely),
- * blinks at uneven intervals (sometimes twice), and only hops when he is happy (`mood="party"`).
+ * Okio moves by parts, like a real animal, not as one bouncing sticker: only his hand waves,
+ * his eyes blink at uneven intervals (sometimes twice), and he only hops when he is happy (`mood="party"`).
  * Tap him and he curls into a ball, rolls, and pops back out.
- * Waving hand and talking mouth need the mascot drawn in separate layers (next step, Rive or layered PNGs).
  */
 export function Okio({
   pose = 'wave',
@@ -44,23 +41,29 @@ export function Okio({
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
 }) {
-  const breathe = useRef(new Animated.Value(0)).current;
+  const wave = useRef(new Animated.Value(0)).current;
   const blink = useRef(new Animated.Value(0)).current;
   const hop = useRef(new Animated.Value(0)).current;
   const roll = useRef(new Animated.Value(0)).current;
   const [curled, setCurled] = useState(mood === 'shy');
 
-  // slow breathing: chest rises a little, nothing else moves
+  // the hand waves a few times, rests, and waves again (only the arm moves)
   useEffect(() => {
-    const b = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breathe, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(breathe, { toValue: 0, duration: 2000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    b.start();
-    return () => b.stop();
-  }, [breathe]);
+    if (pose !== 'wave') return;
+    let alive = true;
+    let t: ReturnType<typeof setTimeout>;
+    const swing = (to: number, ms: number) => Animated.timing(wave, { toValue: to, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
+    const burst = () =>
+      Animated.sequence([swing(1, 180), swing(-1, 260), swing(1, 260), swing(-1, 260), swing(0, 200)]).start(() => {
+        if (alive) t = setTimeout(burst, 3500 + Math.random() * 3000);
+      });
+    t = setTimeout(burst, 500);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+      wave.stopAnimation();
+    };
+  }, [pose, wave]);
 
   // blinking at random intervals, now and then a double blink
   useEffect(() => {
@@ -107,8 +110,6 @@ export function Okio({
     });
   };
 
-  const scaleY = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.018] });
-  const scaleX = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 0.994] });
   const lift = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -18] });
   const spin = roll.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const current: Pose = curled ? 'ball' : pose;
@@ -123,11 +124,28 @@ export function Okio({
         style={{
           width: s,
           height: s,
-          transform: [{ translateY: lift }, { rotate: curled ? spin : '0deg' }, { scaleX }, { scaleY }],
+          transform: [{ translateY: lift }, { rotate: curled ? spin : '0deg' }],
           transformOrigin: curled ? 'center' : 'bottom',
         }}
       >
-        <Image source={poses[current]} style={{ width: s, height: s }} resizeMode="contain" />
+        {current === 'wave' ? (
+          <>
+            <Image source={waveBody} style={{ width: s, height: s }} resizeMode="contain" />
+            <Animated.Image
+              source={waveArm}
+              resizeMode="contain"
+              style={{
+                position: 'absolute',
+                width: s,
+                height: s,
+                transformOrigin: `${ox + ARM_PIVOT[0] * k}px ${oy + ARM_PIVOT[1] * k}px`,
+                transform: [{ rotate: wave.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '9deg'] }) }],
+              }}
+            />
+          </>
+        ) : (
+          <Image source={poses[current]} style={{ width: s, height: s }} resizeMode="contain" />
+        )}
         {r.eyes.map(([x, y, w, h], n) => {
           const pad = 4;
           return (

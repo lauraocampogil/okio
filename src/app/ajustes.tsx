@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { BackIcon } from '@/components/icons';
 import { useProgress, type Lang } from '@/state/store';
+import { deleteAccount } from '@/services/supabase';
+import { restore } from '@/services/purchases';
+import { track } from '@/services/analytics';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 const langs: { id: Lang; name: string; ready: boolean }[] = [
@@ -21,6 +24,8 @@ export default function Settings() {
   const { p, setSettings, reset } = useProgress();
   const st = p.settings;
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
   const version = Constants.expoConfig?.version ?? '0.1.0';
 
   return (
@@ -77,10 +82,15 @@ export default function Settings() {
           <Toggle label="Vibración" on={st.haptics} onChange={(v) => setSettings({ haptics: v })} />
         </Group>
 
+        <Group title="Privacidad">
+          <Toggle label="Estadísticas anónimas" sub="Nos ayudan a saber qué funciona. Nunca lo que escribes." on={st.analytics} onChange={(v) => setSettings({ analytics: v })} />
+          <Row label="Restaurar compras" chevron onPress={() => restore().then((ok) => setMsg(ok ? 'Okio Plus restaurado.' : 'No hay compras que restaurar.'))} />
+        </Group>
+
         <Group title="Ayuda y legal">
           <Row label="Centro de ayuda" value="Pronto" />
-          <Row label="Política de privacidad" value="Pronto" />
-          <Row label="Términos de uso" value="Pronto" />
+          <Row label="Política de privacidad" chevron onPress={() => router.push('/legal/privacidad')} />
+          <Row label="Términos de uso" chevron onPress={() => router.push('/legal/terminos')} />
         </Group>
 
         <Group title="Tu progreso">
@@ -95,9 +105,22 @@ export default function Settings() {
               router.replace('/onboarding');
             }}
           />
+          <Row
+            label={confirmDelete ? '¿Seguro? Se borran tu cuenta y tus datos para siempre' : 'Borrar mi cuenta y mis datos'}
+            danger
+            onPress={async () => {
+              if (!confirmDelete) return setConfirmDelete(true);
+              const ok = await deleteAccount();
+              if (!ok) return setMsg('No se ha podido borrar ahora. Inténtalo con conexión.');
+              track('account_deleted');
+              reset();
+              router.replace('/onboarding');
+            }}
+          />
         </Group>
 
-        <Text style={s.version}>Okio {version} · prototipo</Text>
+        {msg ? <Text style={s.msg}>{msg}</Text> : null}
+        <Text style={s.version}>Okio {version}</Text>
       </ScrollView>
     </View>
   );
@@ -165,5 +188,6 @@ const s = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5, borderColor: colors.creamDeep, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: candy.purple.top },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: candy.purple.top },
+  msg: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, textAlign: 'center' },
   version: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center' },
 });
