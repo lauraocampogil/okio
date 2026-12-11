@@ -25,6 +25,7 @@ export type Event =
   | 'dare_done'
   | 'chest_open'
   | 'outfit_buy'
+  | 'decor_buy'
   | 'okio_care'
   | 'account_deleted';
 

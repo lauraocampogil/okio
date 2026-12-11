@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
+import { router } from 'expo-router';
+import { DecorSheet, Room } from '@/components/Decor';
 import { Button, StatPill, Title } from '@/components/ui';
-import { Okio, OkioSays } from '@/components/Okio';
+import { Okio, OkioIcon, OkioSays } from '@/components/Okio';
 import { AntsIcon, BackpackIcon, BatteryIcon, CoinIcon, CoinStackIcon, GiftIcon, HangerIcon, HideoutIcon, MoodFace } from '@/components/icons';
 import { Wardrobe } from '@/components/Wardrobe';
 import { coinPacks, outfits } from '@/data/shop';
@@ -18,10 +20,12 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
 export default function OkioHouse() {
   const insets = useSafeAreaInsets();
   const { p, nextBarIn, refillBattery, buyFreeze, checkIn, feed, pat, sendOnAdventure, collectAdventure } = useProgress();
+  const hearts = Math.ceil(p.okioMood / 20);
   const [line, setLine] = useState<string | null>(null);
   const [pickMood, setPickMood] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [wardrobe, setWardrobe] = useState(false);
+  const [decorating, setDecorating] = useState(false);
   const checkedIn = p.checkins.some((c) => c.day === today());
   const stage = stageOf(p.xp);
   const away = p.adventure && p.adventure.until > Date.now();
@@ -37,9 +41,18 @@ export default function OkioHouse() {
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         {/* the room */}
         <View style={[styles.room, { paddingTop: insets.top + space.md }]}>
-          <Room />
+          <Room decor={p.decor} />
           <View style={styles.roomTop}>
-            <Title>La casa de {name}</Title>
+            <View style={{ gap: 4 }}>
+              <Title>{name}</Title>
+              <View style={styles.hearts} accessibilityLabel={`Ánimo: ${hearts} de 5`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Svg key={i} width={20} height={20} viewBox="0 0 24 24">
+                    <Path d="M12 21 C5 16 2 12 2 8.5 C2 5.5 4.4 3.5 7 3.5 C9 3.5 10.8 4.7 12 6.5 C13.2 4.7 15 3.5 17 3.5 C19.6 3.5 22 5.5 22 8.5 C22 12 19 16 12 21Z" fill={i < hearts ? '#FF5FA2' : 'rgba(42,33,64,0.12)'} stroke={i < hearts ? '#2A2140' : 'none'} strokeWidth={1.6} />
+                  </Svg>
+                ))}
+              </View>
+            </View>
             <StatPill label="Monedas" value={p.coins} icon={<CoinIcon />} />
           </View>
           <OkioSays
@@ -59,7 +72,7 @@ export default function OkioHouse() {
               size={150 + stage.index * 16}
               wearing={p.wearing}
               style={styles.okio}
-              onPress={() => setLine(pat() ? 'Vale. Me gusta.' : 'Ya me has acariciado hace un rato.')}
+              onPet={() => setLine(pat() ? 'Vale. Me gusta. No se lo digas a nadie.' : 'Más mimos. No me quejo.')}
             />
           )}
         </View>
@@ -92,12 +105,24 @@ export default function OkioHouse() {
               <Text style={styles.dockTitle}>{back ? 'Ha vuelto' : 'Aventura'}</Text>
               <Text style={styles.dockSub}>{away ? `${minsLeft} min` : back ? 'Ver qué trae' : '1 hora'}</Text>
             </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/juego')} style={styles.dockItem}>
+              <OkioIcon size={46} face="happy" />
+              <Text style={styles.dockTitle}>Jugar</Text>
+              <Text style={styles.dockSub}>Atrapa hormigas</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setDecorating(true)} style={styles.dockItem}>
+              <HideoutIcon size={46} />
+              <Text style={styles.dockTitle}>Decorar</Text>
+              <Text style={styles.dockSub}>Su casa</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setWardrobe(true)} style={styles.dockItem}>
               <HangerIcon size={46} />
               <Text style={styles.dockTitle}>Armario</Text>
               <Text style={styles.dockSub}>{wearing ? 'Vestido' : `${outfits.length} cosas`}</Text>
             </Pressable>
           </View>
+
+          <Text style={[styles.small, { textAlign: 'center' }]}>Acaríciale con el dedo. Tócale y se asusta.</Text>
 
           {/* 2. how he is */}
           <View style={styles.card}>
@@ -199,30 +224,8 @@ export default function OkioHouse() {
         </View>
       </ScrollView>
       {wardrobe ? <Wardrobe onClose={() => setWardrobe(false)} /> : null}
+      {decorating ? <DecorSheet onClose={() => setDecorating(false)} onSay={setLine} /> : null}
     </View>
-  );
-}
-
-/** A cosy room behind Okio: wall, window with the savanna, a rug and a lamp. */
-function Room() {
-  return (
-    <Svg width="100%" height="100%" viewBox="0 0 390 430" preserveAspectRatio="xMidYMax slice" style={StyleSheet.absoluteFill}>
-      <Rect x={0} y={0} width={390} height={430} fill="#FFE9D2" />
-      <Rect x={0} y={330} width={390} height={100} fill="#F2C9A0" />
-      <Rect x={0} y={326} width={390} height={8} fill="#E3B386" />
-      {/* window */}
-      <Rect x={232} y={110} width={120} height={110} rx={18} fill="#9FD3FF" />
-      <Circle cx={318} cy={140} r={14} fill="#FFD23F" />
-      <Path d="M232 190 Q262 168 292 186 T352 182 L352 220 L232 220 Z" fill="#B6E35A" />
-      <Rect x={288} y={110} width={6} height={110} fill="#FFFFFF" />
-      <Rect x={232} y={162} width={120} height={6} fill="#FFFFFF" />
-      {/* lamp */}
-      <Rect x={44} y={210} width={6} height={120} fill="#7A6F8F" />
-      <Path d="M22 210 L72 210 L60 172 L34 172 Z" fill="#FF7A3D" />
-      {/* rug */}
-      <Ellipse cx={195} cy={380} rx={140} ry={28} fill="#2A2140" opacity={0.9} />
-      <Ellipse cx={195} cy={380} rx={104} ry={18} fill="#3A3054" />
-    </Svg>
   );
 }
 
@@ -254,8 +257,9 @@ const styles = StyleSheet.create({
   bars: { flexDirection: 'row', gap: 4 },
   bar: { width: 14, height: 22, borderRadius: 4, backgroundColor: colors.creamDeep },
   awayBox: { alignItems: 'center', gap: space.xs, marginTop: space.xl },
-  dock: { flexDirection: 'row', gap: space.md },
-  dockItem: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
+  dock: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  hearts: { flexDirection: 'row', gap: 2 },
+  dockItem: { width: '31.6%', backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
   dockReady: { backgroundColor: '#EEF9D9' },
   dockTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
   dockSub: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },

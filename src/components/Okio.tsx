@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
 import { colors, fonts, radius, size, space } from '@/theme';
@@ -60,6 +60,41 @@ export function OkioPeek({ size: s = 110, face = 'bored', hidden = false, style 
   );
 }
 
+/** A heart that floats up from Okio and fades (petting). */
+function Heart({ x, s, onDone }: { x: number; s: number; onDone: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(onDone);
+  }, [v, onDone]);
+  const size = s * 0.16;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x - size / 2,
+        top: s * 0.25,
+        opacity: v.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -s * 0.55] }) },
+          { scale: v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.3, 1.15, 0.9] }) },
+          { rotate: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['-12deg', '10deg', '-6deg'] }) },
+        ],
+      }}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d="M12 21 C5 16 2 12 2 8.5 C2 5.5 4.4 3.5 7 3.5 C9 3.5 10.8 4.7 12 6.5 C13.2 4.7 15 3.5 17 3.5 C19.6 3.5 22 5.5 22 8.5 C22 12 19 16 12 21Z" fill="#FF5FA2" stroke="#2A2140" strokeWidth={1.6} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/**
+ * Okio, alive. He always breathes (a slow squash and stretch); every few seconds he does something small
+ * (tilts his head, a tiny hop, a sarcastic look); his face changes with a little pop; when he talks he bobs.
+ * Tap him and he startles and curls into a ball. Stroke him with your finger and he melts: happy face,
+ * a wiggle and hearts (`onPet`).
+ */
 export function Okio({
   pose = 'wave',
   size: s = 110,
@@ -69,120 +104,208 @@ export function Okio({
   wearing,
   style,
   onPress,
+  onPet,
 }: {
   pose?: Pose;
   size?: number;
   mood?: 'idle' | 'party' | 'shy';
   /** Force an expression; otherwise it follows the mood. */
   face?: Face;
-  /** Move the mouth as if talking (defaults to true for the `mic` pose). */
+  /** Bob as if talking (defaults to true for the `mic` pose). */
   talking?: boolean;
   wearing?: string | null;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  /** Called when you stroke him; without it, stroking still makes him happy. */
+  onPet?: () => void;
 }) {
+  const breath = useRef(new Animated.Value(0)).current;
   const squish = useRef(new Animated.Value(0)).current;
   const hop = useRef(new Animated.Value(0)).current;
+  const tilt = useRef(new Animated.Value(0)).current;
+  const pop = useRef(new Animated.Value(1)).current;
   const roll = useRef(new Animated.Value(0)).current;
   const [curled, setCurled] = useState(mood === 'shy' || pose === 'ball');
-  const [blink, setBlink] = useState(0);
-  const [look, setLook] = useState(0);
-  const [talk, setTalk] = useState(0);
   const [startled, setStartled] = useState(false);
+  const [petting, setPetting] = useState(false);
+  const [fidgetFace, setFidgetFace] = useState<Face | null>(null);
+  const [hearts, setHearts] = useState<{ id: number; x: number }[]>([]);
+  const heartId = useRef(0);
   const isTalking = talking ?? pose === 'mic';
 
   useEffect(() => setCurled(mood === 'shy' || pose === 'ball'), [mood, pose]);
 
-  // blink at uneven intervals, sometimes twice; now and then glance to one side
+  // breathing: always, slow and soft
   useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: 1500, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breath, { toValue: 0, duration: 1500, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [breath]);
+
+  const doHop = (height = 1) =>
+    Animated.sequence([
+      Animated.timing(squish, { toValue: 0.6, duration: 90, useNativeDriver: true }), // anticipation
+      Animated.parallel([
+        Animated.timing(squish, { toValue: -0.5, duration: 160, useNativeDriver: true }), // stretch on the way up
+        Animated.timing(hop, { toValue: height, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      ]),
+      Animated.timing(hop, { toValue: 0, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      Animated.timing(squish, { toValue: 1, duration: 70, useNativeDriver: true }), // land
+      Animated.spring(squish, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 16 }),
+    ]);
+  const doTilt = (deg: number) =>
+    Animated.sequence([
+      Animated.timing(tilt, { toValue: deg, duration: 260, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
+      Animated.delay(700),
+      Animated.spring(tilt, { toValue: 0, useNativeDriver: true, speed: 8, bounciness: 10 }),
+    ]);
+
+  // fidgets: every few seconds something small, so he never looks like a sticker
+  useEffect(() => {
+    if (curled) return;
     let alive = true;
     let t: ReturnType<typeof setTimeout>;
-    const tick = () => {
+    const next = () => {
       t = setTimeout(() => {
         if (!alive) return;
-        if (Math.random() < 0.3) {
-          setLook(Math.random() < 0.5 ? -1 : 1);
-          setTimeout(() => alive && setLook(0), 900 + Math.random() * 700);
-        } else {
-          setBlink(1);
-          setTimeout(() => alive && setBlink(0), 120);
-          if (Math.random() < 0.25) setTimeout(() => alive && (setBlink(1), setTimeout(() => alive && setBlink(0), 110)), 260);
+        const r = Math.random();
+        if (mood === 'party') doHop(1).start();
+        else if (r < 0.35) doTilt(Math.random() < 0.5 ? -6 : 6).start();
+        else if (r < 0.6) doHop(0.35).start();
+        else if (r < 0.8 && !face) {
+          setFidgetFace('sarcastic');
+          setTimeout(() => alive && setFidgetFace(null), 1500);
         }
-        tick();
-      }, 2200 + Math.random() * 2800);
+        next();
+      }, mood === 'party' ? 1600 : 3500 + Math.random() * 3500);
     };
-    tick();
+    next();
     return () => {
       alive = false;
       clearTimeout(t);
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curled, mood, face]);
 
-  // talking: the mouth opens and closes in an uneven rhythm
+  // talking: a soft nodding bob
   useEffect(() => {
-    if (!isTalking) return setTalk(0);
-    const id = setInterval(() => setTalk(Math.random() < 0.25 ? 0 : 0.3 + Math.random() * 0.7), 140);
-    return () => clearInterval(id);
-  }, [isTalking]);
-
-  // happy: small soft hops (a squishy toy landing)
-  useEffect(() => {
-    if (mood !== 'party') return;
-    const one = Animated.sequence([
-      Animated.timing(hop, { toValue: 1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(hop, { toValue: 0, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+    if (!isTalking) return;
+    const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(squish, { toValue: 1, duration: 90, useNativeDriver: true }),
-        Animated.spring(squish, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 14 }),
+        Animated.timing(tilt, { toValue: -2.5, duration: 220, useNativeDriver: true }),
+        Animated.timing(tilt, { toValue: 2, duration: 260, useNativeDriver: true }),
       ]),
-    ]);
-    const loop = Animated.loop(Animated.sequence([one, Animated.delay(200), one, Animated.delay(1500)]));
+    );
     loop.start();
-    return () => loop.stop();
-  }, [hop, mood, squish]);
+    return () => {
+      loop.stop();
+      tilt.setValue(0);
+    };
+  }, [isTalking, tilt]);
 
-  const touch = () => {
+  const expression: Face = startled ? 'scared' : petting ? 'happy' : face ?? fidgetFace ?? (mood === 'party' ? 'happy' : 'bored');
+
+  // a little pop each time his face changes
+  const lastFace = useRef(expression);
+  useEffect(() => {
+    if (lastFace.current === expression) return;
+    lastFace.current = expression;
+    pop.setValue(0.9);
+    Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 14 }).start();
+  }, [expression, pop]);
+
+  const startle = () => {
     if (onPress) return onPress();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    // squish, startled face, then curl into a ball and pop back out
     setStartled(true);
     Animated.sequence([
-      Animated.timing(squish, { toValue: 1, duration: 90, useNativeDriver: true }),
+      Animated.timing(squish, { toValue: 1, duration: 80, useNativeDriver: true }),
       Animated.spring(squish, { toValue: 0, useNativeDriver: true, speed: 12, bounciness: 18 }),
     ]).start();
     setTimeout(() => {
       setCurled(true);
       roll.setValue(0);
-      Animated.timing(roll, { toValue: 1, duration: 800, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
+      Animated.timing(roll, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }).start(() => {
         setTimeout(() => {
           setCurled(mood === 'shy' || pose === 'ball');
           setStartled(false);
-        }, 450);
+          doHop(0.5).start();
+        }, 600);
       });
-    }, 350);
+    }, 300);
   };
 
-  const expression: Face = startled ? 'scared' : face ?? (mood === 'party' ? 'happy' : 'bored');
-  const lift = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -s * 0.14] });
-  const scaleX = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
-  const scaleY = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] });
+  const pet = () => {
+    if (petting) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setCurled(false);
+    setPetting(true);
+    onPet?.();
+    const burst = Array.from({ length: 4 }, (_, i) => ({ id: heartId.current++, x: s * (0.3 + 0.13 * i + Math.random() * 0.05) }));
+    setHearts((h) => [...h, ...burst]);
+    Animated.sequence([doTilt(-5), Animated.parallel([doHop(0.6), doTilt(5)])]).start();
+    setTimeout(() => setPetting(false), 1600);
+  };
+
+  // tap = startle; stroke (drag across him) = pet
+  const moved = useRef(0);
+  const responder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        moved.current = 0;
+      },
+      onPanResponderMove: (_, g) => {
+        moved.current = Math.abs(g.dx) + Math.abs(g.dy);
+        if (moved.current > 45) petRef.current();
+      },
+      onPanResponderRelease: () => {
+        if (moved.current < 10) startleRef.current();
+      },
+      onPanResponderTerminationRequest: () => true,
+    }),
+  ).current;
+  const petRef = useRef(pet);
+  const startleRef = useRef(startle);
+  petRef.current = pet;
+  startleRef.current = startle;
+
+  const lift = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -s * 0.16] });
+  const scaleX = Animated.add(
+    squish.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.92, 1, 1.12] }),
+    breath.interpolate({ inputRange: [0, 1], outputRange: [0, -0.012] }),
+  );
+  const scaleY = Animated.add(
+    squish.interpolate({ inputRange: [-1, 0, 1], outputRange: [1.1, 1, 0.86] }),
+    breath.interpolate({ inputRange: [0, 1], outputRange: [0, 0.025] }),
+  );
+  const rotate = tilt.interpolate({ inputRange: [-20, 20], outputRange: ['-20deg', '20deg'] });
   const spin = roll.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-10deg'] });
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Okio" onPress={touch} style={[{ width: s, height: s }, style]}>
-      <Animated.View style={{ width: s, height: s, transform: [{ translateY: lift }, { scaleX }, { scaleY }], transformOrigin: 'bottom' }}>
+    <View accessible accessibilityRole="button" accessibilityLabel="Okio" accessibilityHint="Tócalo o acarícialo" {...responder.panHandlers} style={[{ width: s, height: s }, style]}>
+      <Animated.View style={{ width: s, height: s, transform: [{ translateY: lift }, { rotate }, { scaleX }, { scaleY }, { scale: pop }], transformOrigin: 'bottom' }}>
         {curled ? (
           <Animated.View style={{ width: s, height: s, transform: [{ rotate: spin }] }}>
             <OkioArt size={s} curled />
           </Animated.View>
         ) : (
           <>
-            <OkioArt size={s} face={expression} blink={blink} look={look} talk={talk} />
+            <OkioArt size={s} face={expression} />
             {wearing ? <Outfit id={wearing} pose="wave" size={s} /> : null}
           </>
         )}
       </Animated.View>
-    </Pressable>
+      {hearts.map((h) => (
+        <Heart key={h.id} x={h.x} s={s} onDone={() => setHearts((all) => all.filter((x) => x.id !== h.id))} />
+      ))}
+    </View>
   );
 }
 

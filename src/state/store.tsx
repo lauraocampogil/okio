@@ -27,6 +27,9 @@ export const REWARD = { lesson: 10, perfect: 5, mission: 20, dare: 30 } as const
 export const SNACK_COST = 5;
 export const ADVENTURE_MINUTES = 60;
 export const ADVENTURE_MOOD = 70;
+export type DecorSlot = 'wall' | 'window' | 'left' | 'right' | 'rug';
+/** Coins from the ant game: one per two ants, at most this many, once every 30 min. */
+export const PLAY_MAX_COINS = 15;
 /** Okio grows with XP. */
 export const STAGES = [
   { xp: 0, name: 'Bebé', okio: 'Soy pequeñito. Y ya opino de todo.' },
@@ -77,6 +80,11 @@ export type Progress = {
   xp: number;
   checkins: { day: string; mood: number; note: string }[];
   lastPat: number;
+  /** Decor bought for Okio's house, and what is placed in each spot. */
+  decorOwned: string[];
+  decor: Partial<Record<DecorSlot, string>>;
+  /** When he last played the ant game (coins at most once every 30 min). */
+  lastPlay: number;
   adventure: { until: number; storyId: number; coins: number } | null;
   lastStory: { storyId: number; coins: number } | null;
   settings: Settings;
@@ -130,6 +138,9 @@ function fresh(): Progress {
     xp: 0,
     checkins: [],
     lastPat: 0,
+    decorOwned: [],
+    decor: {},
+    lastPlay: 0,
     adventure: null,
     lastStory: null,
     settings: { lang: 'es', reminders: true, reminderHour: 19, streakAlerts: true, sounds: true, haptics: true, analytics: true },
@@ -213,6 +224,10 @@ type Store = {
   checkIn: (mood: number, note: string) => void;
   feed: () => boolean;
   pat: () => boolean;
+  buyDecor: (id: string, price: number, slot: DecorSlot) => boolean;
+  placeDecor: (slot: DecorSlot, id: string | null) => void;
+  /** End of an ant game: cheers Okio up and returns the coins earned (0 if played less than 30 min ago). */
+  play: (ants: number) => number;
   sendOnAdventure: (storyCount: number) => boolean;
   collectAdventure: () => void;
   reset: () => void;
@@ -346,6 +361,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         if (Date.now() - p.lastPat < 10 * 60_000) return false;
         update((cur) => cheer({ ...cur, lastPat: Date.now() }, 5, 1));
         return true;
+      },
+      buyDecor: (id, price, slot) => {
+        if (p.decorOwned.includes(id) || p.coins < price) return false;
+        update((cur) => ({ ...cur, coins: cur.coins - price, decorOwned: [...cur.decorOwned, id], decor: { ...cur.decor, [slot]: id } }));
+        track('decor_buy', { item: id, price });
+        return true;
+      },
+      placeDecor: (slot, id) => update((cur) => ({ ...cur, decor: { ...cur.decor, [slot]: id ?? undefined } })),
+      play: (ants) => {
+        const fresh30 = Date.now() - (p.lastPlay ?? 0) >= 30 * 60_000;
+        const coins = fresh30 ? Math.min(PLAY_MAX_COINS, Math.floor(ants / 2)) : 0;
+        update((cur) => cheer(earn({ ...cur, lastPlay: fresh30 ? Date.now() : cur.lastPlay }, coins), Math.min(15, 5 + ants), 2));
+        track('okio_care', { action: 'play', ants, coins });
+        return coins;
       },
       sendOnAdventure: (storyCount) => {
         if (p.adventure || p.okioMood < ADVENTURE_MOOD) return false;

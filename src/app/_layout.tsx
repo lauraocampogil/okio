@@ -78,6 +78,7 @@ export default function RootLayout() {
             <Stack.Screen name="lesson/[id]" options={{ presentation: 'modal' }} />
             <Stack.Screen name="worlds" options={{ presentation: 'modal' }} />
             <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="juego" options={{ gestureEnabled: false }} />
             <Stack.Screen name="ajustes" />
             <Stack.Screen name="legal/[doc]" />
           </Stack>
