@@ -76,7 +76,7 @@ export default function Play() {
                 style={styles.says}
               />
               <Okio pose="wave" size={170} mood="party" wearing={p.wearing} />
-              <Title style={styles.tc}>Lección completada</Title>
+              <Title style={styles.tc}>Lección hecha. Ni tan mal.</Title>
               <View style={styles.rewards}>
                 <Surface colour="cream" rounded={radius.lg} faceStyle={styles.reward}>
                   <CoinIcon size={26} />
@@ -99,7 +99,7 @@ export default function Play() {
           )}
         </View>
         {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/misiones')} style={styles.full} />}
-        <Button label="Volver al camino" colour="purple" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
+        <Button label="Seguir con el camino" colour="purple" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
       </View>
     );
   }

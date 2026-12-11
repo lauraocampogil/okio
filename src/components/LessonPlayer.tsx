@@ -109,12 +109,12 @@ export function LessonPlayer({
       {empty ? (
         <View style={styles.center}>
           <Okio pose="ball" size={150} mood="shy" />
-          <Title style={styles.tc}>Batería social a cero</Title>
+          <Title style={styles.tc}>Batería social: 0 %. Mood.</Title>
           <Body style={styles.tc}>
             {nextBarIn ? `Vuelve una barra en ${nextBarIn} min. ` : ''}Una misión real la recarga entera.
           </Body>
-          <Button label="Recargar ahora (50 monedas)" colour="pink" onPress={() => refillBattery()} style={styles.full} />
-          <Button label="Vale, lo dejo por hoy" colour="cream" onPress={onExit} style={styles.full} />
+          <Button label="Recargar · 50 monedas" colour="pink" onPress={() => refillBattery()} style={styles.full} />
+          <Button label="Hoy no, me voy a hacer bola" colour="cream" onPress={onExit} style={styles.full} />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>

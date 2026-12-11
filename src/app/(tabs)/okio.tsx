@@ -138,7 +138,7 @@ export default function OkioHouse() {
                   <>
                     <TextInput value={note} onChangeText={setNote} placeholder="¿Algo que quieras contarle? (opcional)" placeholderTextColor={colors.muted} style={styles.input} maxLength={140} />
                     <Button
-                      label="Contárselo"
+                      label="Contarle a Okio"
                       colour="purple"
                       onPress={() => {
                         checkIn(pickMood, note.trim());

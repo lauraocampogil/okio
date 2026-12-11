@@ -122,7 +122,7 @@ export default function MissionsScreen() {
               <Chest open={chestOpen} />
             </Animated.View>
             <Text style={styles.tileTitle}>Cofre del día</Text>
-            <Text style={styles.tileText}>{chestWin ? `+${chestWin} monedas` : chestOpen ? 'Vuelve mañana' : 'Toca para abrir'}</Text>
+            <Text style={styles.tileText}>{chestWin ? `+${chestWin} monedas` : chestOpen ? 'Mañana más. Paciencia.' : 'Toca para abrir'}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Reto del día" onPress={spin} style={styles.tile}>
             <View style={styles.dareIcon}>

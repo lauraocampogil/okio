@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { Sora_500Medium, Sora_600SemiBold } from '@expo-google-fonts/sora';
-import { Figtree_500Medium, Figtree_700Bold } from '@expo-google-fonts/figtree';
+import { Gabarito_700Bold, Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito';
+import { Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { Pressable, Text, View } from 'react-native';
 import { ProgressProvider, useProgress } from '@/state/store';
 import { initMonitoring, report } from '@/services/monitoring';
@@ -63,7 +63,7 @@ function Gate() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Sora_500Medium, Sora_600SemiBold, Figtree_500Medium, Figtree_700Bold });
+  const [loaded] = useFonts({ Gabarito_700Bold, Gabarito_800ExtraBold, Inter_500Medium, Inter_600SemiBold });
   if (!loaded) return null;
   return (
     <ProgressProvider>

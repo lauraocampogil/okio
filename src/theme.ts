@@ -1,9 +1,9 @@
 /**
- * Okio design tokens. Soft premium: warm cream base, vivid but calm colours, no outlines, diffuse coloured shadows.
+ * Okio design tokens (direction A, «Okio suave»): very light warm cream, Okio's candy colours as accents, flat surfaces, Gabarito + Inter.
  * Every screen uses these tokens only: never a literal colour, radius or font size.
  */
 export const colors = {
-  cream: '#FBF6EE',
+  cream: '#F7F5F2',
   creamDeep: '#F1E2C8',
   card: '#FFFFFF',
   ink: '#1E1530',
@@ -16,7 +16,7 @@ export const colors = {
 
 /** Vivid colours: face, a deeper tone for depth on the map, text colour on top, and the shadow glow. */
 export const candy = {
-  purple: { top: '#6B4EFF', edge: '#4B32D1', on: '#FFFFFF', glow: 'rgba(107, 78, 255, 0.35)' },
+  purple: { top: '#7C5CFF', edge: '#5B3FE0', on: '#FFFFFF', glow: 'rgba(107, 78, 255, 0.35)' },
   pink: { top: '#FF5FA2', edge: '#D8427F', on: '#FFFFFF', glow: 'rgba(255, 95, 162, 0.35)' },
   lime: { top: '#B6F23B', edge: '#8DC51F', on: '#1E1530', glow: 'rgba(141, 197, 31, 0.35)' },
   blue: { top: '#3D7BFF', edge: '#2A5CD6', on: '#FFFFFF', glow: 'rgba(61, 123, 255, 0.35)' },
@@ -44,11 +44,12 @@ export const savanna = {
   moundEdge: '#B5521A',
 } as const;
 
+/** Gabarito (round, with character) for titles and numbers; Inter for everything else. */
 export const fonts = {
-  display: 'Sora_500Medium',
-  displayBold: 'Sora_600SemiBold',
-  body: 'Figtree_500Medium',
-  bodyBold: 'Figtree_700Bold',
+  display: 'Gabarito_700Bold',
+  displayBold: 'Gabarito_800ExtraBold',
+  body: 'Inter_500Medium',
+  bodyBold: 'Inter_600SemiBold',
 } as const;
 
 /** Diffuse shadows tinted with the surface's own colour (pass `candy[x].glow`). */
@@ -60,11 +61,11 @@ export const shadow = {
 
 export const size = {
   xs: 12,
-  sm: 14,
-  md: 16,
-  lg: 20,
-  xl: 26,
-  xxl: 34,
+  sm: 13,
+  md: 15,
+  lg: 18,
+  xl: 24,
+  xxl: 30,
 } as const;
 
 export const space = {

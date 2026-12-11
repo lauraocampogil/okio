@@ -96,7 +96,7 @@ export function DareWheel({ onPick, onClose }: { onPick: (id: string) => void; o
                 <Okio pose="wave" size={64} face="sarcastic" />
                 <OkioSays text={`Si lo haces, +${REWARD.dare} monedas. Si no, te miro con decepción.`} tail="left" style={{ flex: 1 }} />
               </View>
-              <Button label="Acepto el reto" colour="purple" onPress={onClose} />
+              <Button label="Va, me atrevo" colour="purple" onPress={onClose} />
             </View>
           </View>
         ) : null}
