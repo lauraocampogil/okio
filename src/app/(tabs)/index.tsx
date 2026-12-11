@@ -12,7 +12,7 @@ import { useProgress } from '@/state/store';
 import { takePendingJump } from '@/state/jump';
 import { WorldMap } from '@/world/WorldMap';
 import { MAP_H, MAP_W, TOP, allSpots, spots, worldAt, worldTop } from '@/world/layout';
-import { candy, colors, fonts, radius, size, space } from '@/theme';
+import { candy, colors, fonts, offset, radius, size, space } from '@/theme';
 
 /** Route: every world stacked on one winding path over a 3D landscape. The title follows the world on screen. */
 export default function RouteScreen() {
@@ -104,8 +104,16 @@ export default function RouteScreen() {
         {worlds.map((w, wi) =>
           wi === 0 ? null : (
             <View key={w.id} style={[styles.sign, { top: (worldTop(wi) - 10) * k }]}>
-              <Text style={styles.signKicker}>Mundo {wi + 1}</Text>
-              <Text style={styles.signTitle}>{w.name}</Text>
+              <View style={styles.signCard}>
+                <View style={styles.signShadow} />
+                <View style={styles.signFace}>
+                  <ScaleBadge number={wi + 1} colour="orange" />
+                  <View style={{ flexShrink: 1 }}>
+                    <Text style={styles.signKicker}>Mundo {wi + 1}</Text>
+                    <Text style={styles.signTitle}>{w.name}</Text>
+                  </View>
+                </View>
+              </View>
             </View>
           ),
         )}
@@ -163,8 +171,11 @@ const styles = StyleSheet.create({
   okio: { position: 'absolute', width: 104, height: 112 },
   says: { position: 'absolute', bottom: 112 },
   sign: { position: 'absolute', left: space.xl, right: space.xl, alignItems: 'center' },
-  signKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.white, opacity: 0.9 },
-  signTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.white, textAlign: 'center', textShadowColor: 'rgba(30,21,48,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 },
+  signCard: { paddingRight: offset.x, paddingBottom: offset.y },
+  signShadow: { position: 'absolute', left: offset.x, top: offset.y, right: 0, bottom: 0, borderRadius: radius.lg, backgroundColor: offset.colour },
+  signFace: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.lg },
+  signKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
+  signTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
   header: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: space.lg, gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
   banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.lg },

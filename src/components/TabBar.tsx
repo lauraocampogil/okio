@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { OkioIcon } from './Okio';
@@ -34,13 +34,15 @@ function Icon({ name, active }: { name: string; active: boolean }) {
 
 /**
  * The floating pill nav, in Okio's style: a cream pill with the solid ink shadow set down-right
- * (like the buttons), icons only; the current tab sits on an orange circle.
+ * (like the buttons), almost full width, icons only; the current tab sits on an orange circle.
  */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const barW = Math.min(width - space.lg * 2, 460);
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
-      <View style={styles.shadowWrap}>
+      <View style={[styles.shadowWrap, { width: barW }]}>
         <View style={styles.shadow} />
         <View style={styles.bar}>
           {state.routes.map((route, i) => {
@@ -75,5 +77,5 @@ const styles = StyleSheet.create({
   shadowWrap: { paddingRight: offset.x, paddingBottom: offset.y },
   shadow: { position: 'absolute', left: offset.x, top: offset.y, right: 0, bottom: 0, borderRadius: radius.pill, backgroundColor: offset.colour },
   bar: { flexDirection: 'row', padding: space.sm, gap: space.xs, borderRadius: radius.pill, backgroundColor: colors.card },
-  item: { width: 62, height: 62, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, height: 62, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });
