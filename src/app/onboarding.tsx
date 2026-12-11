@@ -328,7 +328,7 @@ const s = StyleSheet.create({
   signature: { fontFamily: fonts.displayBold, fontSize: size.xl, color: candy.purple.top, transform: [{ rotate: '-4deg' }], marginBottom: 2 },
   signLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   holdWrap: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center' },
-  holdCore: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 8px 20px rgba(30, 21, 48, 0.12)', overflow: 'hidden' },
+  holdCore: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   holdText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted, minHeight: 20 },
   simu: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   simuRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },

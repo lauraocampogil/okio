@@ -15,8 +15,10 @@ const langs: { id: Lang; name: string; ready: boolean }[] = [
   { id: 'en', name: 'English', ready: false },
   { id: 'fr', name: 'Français', ready: false },
   { id: 'nl', name: 'Nederlands', ready: false },
+  { id: 'de', name: 'Deutsch', ready: false },
+  { id: 'it', name: 'Italiano', ready: false },
+  { id: 'pt', name: 'Português', ready: false },
 ];
-const hours = [9, 13, 19, 22];
 
 /** Settings, grouped like a real app: account, notifications, app, legal and progress. */
 export default function Settings() {
@@ -45,17 +47,20 @@ export default function Settings() {
         </Group>
 
         <Group title="Notificaciones">
-          <Toggle label="Recordatorio diario" sub="Okio te escribe para practicar." on={st.reminders} onChange={(v) => setSettings({ reminders: v })} />
+          <Toggle
+            label="Recordatorio diario"
+            sub="Un mensaje de Okio cada día para que no se te pase practicar. Las rachas se mantienen mucho mejor con un aviso a la misma hora."
+            on={st.reminders}
+            onChange={(v) => setSettings({ reminders: v })}
+          />
           {st.reminders ? (
-            <View style={s.row}>
-              <Text style={[s.label, { flex: 1 }]}>Hora</Text>
-              <View style={s.chips}>
-                {hours.map((h) => (
-                  <Pressable key={h} accessibilityRole="radio" accessibilityState={{ selected: st.reminderHour === h }} onPress={() => setSettings({ reminderHour: h })} style={[s.chip, st.reminderHour === h && s.chipOn]}>
-                    <Text style={[s.chipText, st.reminderHour === h && { color: colors.white }]}>{h}:00</Text>
-                  </Pressable>
-                ))}
-              </View>
+            <View style={[s.row, { flexDirection: 'column', alignItems: 'stretch' }]}>
+              <Text style={s.sub}>Elige un momento en el que sueles tener 5 minutos libres (en el bus, después de comer…).</Text>
+              <TimePicker
+                hour={st.reminderHour}
+                minute={st.reminderMinute ?? 0}
+                onChange={(h, m) => setSettings({ reminderHour: h, reminderMinute: m })}
+              />
             </View>
           ) : null}
           <Toggle label="Avisos de racha" sub="Si tu racha está a punto de romperse." on={st.streakAlerts} onChange={(v) => setSettings({ streakAlerts: v })} />
@@ -181,6 +186,11 @@ const s = StyleSheet.create({
   sub: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   value: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   chev: { fontFamily: fonts.bodyBold, fontSize: size.lg, color: colors.tabOff },
+  picker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md, paddingVertical: space.sm },
+  unit: { alignItems: 'center', gap: space.xs },
+  time: { fontFamily: fonts.displayBold, fontSize: 40, color: colors.ink, minWidth: 64, textAlign: 'center' },
+  step: { width: 44, height: 36, borderRadius: radius.pill, backgroundColor: colors.creamDeep, alignItems: 'center', justifyContent: 'center' },
+  stepText: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
   chips: { flexDirection: 'row', gap: space.xs },
   chip: { paddingHorizontal: space.sm + 2, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.creamDeep },
   chipOn: { backgroundColor: candy.purple.top },
@@ -191,3 +201,32 @@ const s = StyleSheet.create({
   msg: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, textAlign: 'center' },
   version: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center' },
 });
+
+/** Pick any time of day: big hour and minute numbers with − / + (minutes in steps of 5). */
+function TimePicker({ hour, minute, onChange }: { hour: number; minute: number; onChange: (h: number, m: number) => void }) {
+  const bump = (dh: number, dm: number) => {
+    let m = minute + dm;
+    let h = hour + dh;
+    if (m >= 60) (m -= 60), (h += 1);
+    if (m < 0) (m += 60), (h -= 1);
+    onChange((h + 24) % 24, m);
+  };
+  const Unit = ({ value, onMinus, onPlus, label }: { value: number; onMinus: () => void; onPlus: () => void; label: string }) => (
+    <View style={s.unit}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label} más`} onPress={onPlus} style={s.step} hitSlop={6}>
+        <Text style={s.stepText}>+</Text>
+      </Pressable>
+      <Text style={s.time}>{String(value).padStart(2, '0')}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label} menos`} onPress={onMinus} style={s.step} hitSlop={6}>
+        <Text style={s.stepText}>−</Text>
+      </Pressable>
+    </View>
+  );
+  return (
+    <View style={s.picker} accessibilityLabel={`Hora del recordatorio: ${hour}:${String(minute).padStart(2, '0')}`}>
+      <Unit value={hour} label="Hora" onMinus={() => bump(-1, 0)} onPlus={() => bump(1, 0)} />
+      <Text style={s.time}>:</Text>
+      <Unit value={minute} label="Minutos" onMinus={() => bump(0, -5)} onPlus={() => bump(0, 5)} />
+    </View>
+  );
+}

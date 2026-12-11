@@ -84,8 +84,8 @@ export type Progress = {
   savedAt: number;
 };
 
-export type Lang = 'es' | 'en' | 'fr' | 'nl';
-export type Settings = { lang: Lang; reminders: boolean; reminderHour: number; streakAlerts: boolean; sounds: boolean; haptics: boolean; analytics: boolean };
+export type Lang = 'es' | 'en' | 'fr' | 'nl' | 'de' | 'it' | 'pt';
+export type Settings = { lang: Lang; reminders: boolean; reminderHour: number; reminderMinute?: number; streakAlerts: boolean; sounds: boolean; haptics: boolean; analytics: boolean };
 
 const KEY = 'okio:progress:v1';
 

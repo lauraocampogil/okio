@@ -104,7 +104,7 @@ const s = StyleSheet.create({
   wrap: { alignItems: 'center', gap: space.sm },
   hit: { width: 104, height: 104, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', width: 88, height: 88, borderRadius: 44, backgroundColor: candy.pink.top },
-  button: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', boxShadow: '0px 8px 20px rgba(30, 21, 48, 0.12)' },
+  button: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center' },
   bars: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34 },
   bar: { width: 6, borderRadius: 3, backgroundColor: candy.pink.top },
   label: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },

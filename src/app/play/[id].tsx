@@ -98,7 +98,7 @@ export default function Play() {
             </>
           )}
         </View>
-        {!isJump && <Button label="Ver mis misiones" colour="pink" onPress={() => router.replace('/misiones')} style={styles.full} />}
+        {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/misiones')} style={styles.full} />}
         <Button label="Volver al camino" colour="purple" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
       </View>
     );

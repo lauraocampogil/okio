@@ -21,7 +21,7 @@ export type Line = { them: string; you?: undefined } | { you: string; them?: und
 export type Step =
   | { kind: 'okio'; text: string }
   | { kind: 'idea'; title: string; text: string; source?: string }
-  | { kind: 'learn'; name: string; steps: string[]; example: Line[]; source?: string }
+  | { kind: 'learn'; name: string; intro?: string; steps: string[]; example: Line[]; source?: string }
   | { kind: 'scene'; where: string; them: string; options: string[]; correct: number; why: string; reactions?: string[] }
   | { kind: 'compare'; bad: Line[]; good: Line[]; point: string }
   | { kind: 'build'; prompt: string; pieces: string[]; order: number[]; why: string }
@@ -40,6 +40,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Foco fuera',
+      intro: 'Cuando nos ponemos nerviosos, la atención se gira hacia dentro: cómo me ven, qué estoy haciendo mal, si se me nota. Eso hace que todo parezca más grave y que actuemos peor. Sacar la atención hacia fuera corta ese bucle.',
       steps: ['Pilla el pensamiento: «todos me miran».', 'Pregúntate qué ve de verdad un desconocido.', 'Pon la atención en la otra persona: una cosa que veas en ella.'],
       example: [{ you: '(pienso) «Se me nota que estoy nerviosa.»' }, { you: '(me pregunto) ¿Qué ve? Alguien esperando, como él.' }, { you: '(me fijo) Lleva una camiseta de un grupo que me gusta.' }],
       source: 'Clark y Wells, 1995',
@@ -56,22 +57,23 @@ export const lessonSteps: Record<string, Step[]> = {
   ],
 
   'sabana-2': [
-    { kind: 'okio', text: 'Ojos. Los tienes. Vamos a usarlos sin dar miedo.' },
+    { kind: 'okio', text: 'Ojos. Los tienes. Vamos a usarlos sin dar miedo. Ni a ti ni a nadie.' },
     {
       kind: 'learn',
-      name: 'Mirada triángulo',
-      steps: ['Escuchando, mira más. Hablando, un poco menos.', 'Si cuesta, alterna ojo, ojo, boca.', 'Para descansar, aparta a un lado (no al suelo) y vuelve.'],
-      example: [{ them: 'Y entonces se me cayó el café encima.' }, { you: '(miro sus ojos, su boca, sus ojos) ¡No! ¿En la oficina?' }],
+      name: 'La regla 50/70',
+      intro: 'Mirar a los ojos le dice a la otra persona «te escucho» y «estoy tranquila». Pero mirar fijo todo el rato incomoda tanto como no mirar nunca. El truco es repartir la mirada: un poco más cuando escuchas, un poco menos cuando hablas, y pequeños descansos.',
+      steps: ['Cuando hablas, mira a los ojos más o menos la mitad del tiempo. Apartar la vista para pensar es normal.', 'Cuando escuchas, mira un poco más (unas dos terceras partes del tiempo): así ve que te importa lo que cuenta.', 'Sostén la mirada unos 3 segundos, apártala un momento hacia un lado (no al suelo) y vuelve. Si te cuesta mucho, mira al entrecejo: desde fuera no se nota.'],
+      example: [{ them: 'Y entonces se me cayó el café encima.' }, { you: '(le miro, aparto la vista un segundo y vuelvo) ¡No! ¿En la oficina?' }],
     },
-    { kind: 'compare', bad: [{ them: "Y se me cayó el café encima." }, { you: "(mirada fija, sin pestañear) Vaya." }], good: [{ them: "Y se me cayó el café encima." }, { you: "(ojo, ojo, boca) ¡No! ¿En la oficina?" }], point: "Mirar fijo da miedo. Mirar y moverte un poco da confianza. Yo miro al suelo, pero no me copies." },
-    { kind: 'scene', where: 'Pagas en una tienda', them: 'Son 4,50.', options: ['Miro al datáfono y me voy', 'Miro a los ojos dos segundos: «Gracias, buen día»'], correct: 1, why: 'Dos segundos de mirada y un gracias. Ya cuenta.', reactions: ["El datáfono no te va a juzgar. El dependiente tampoco, prometido.", "Dos segundos. Has sobrevivido. Aplausos."] },
-    { kind: 'choice', prompt: '¿Cuándo es normal mirar más a los ojos?', options: ['Cuando escuchas', 'Cuando hablas'], correct: 0, why: 'Escuchando se mira más. Hablando, apartar un poco es natural.' },
-    { kind: 'scene', where: 'Un compañero te cuenta su finde', them: 'Fuimos a la montaña y llovió todo el día.', options: ['Miro fijo sin pestañear', 'Ojo, ojo, boca, y de vez en cuando aparto a un lado'], correct: 1, why: 'Mirar sin parar incomoda. El triángulo parece contacto visual normal.', reactions: ["Modo asesino en serie activado. Pestañea, porfa.", "Perfecto. Pareces alguien que escucha. Porque lo eres."] },
-    { kind: 'tf', statement: 'Apartar la mirada de vez en cuando es de mala educación.', answer: false, why: 'Al revés: hace la conversación más cómoda para los dos.' },
-    { kind: 'fill', before: 'Si mirar a los ojos me cuesta, alterno ojo, ojo y', after: '.', options: ['boca', 'techo', 'móvil'], correct: 0, why: 'El triángulo. Desde fuera no se nota la diferencia.' },
-    { kind: 'build', prompt: "Ordena qué hacer cuando mirar cuesta", pieces: ["Aparto a un lado y vuelvo", "Alterno ojo, ojo, boca", "Escuchando, miro más"], order: [2, 1, 0], why: "Primero mira al escuchar, luego el triángulo, y descansa a un lado." },
-    { kind: 'say', prompt: 'Mírate en la pantalla y dilo:', line: 'Gracias, que tengas buen día.', tip: 'Sostén la mirada mientras lo dices. Suelta al terminar.' },
-    { kind: 'recap', technique: 'Mirada triángulo', points: ['Escuchando, mira más. Hablando, menos.', 'Ojo, ojo, boca cuando cueste.', 'Descansa mirando a un lado, no al suelo.'] },
+    { kind: 'compare', bad: [{ them: 'Y se me cayó el café encima.' }, { you: '(mirada fija tres minutos, sin pestañear) Vaya.' }], good: [{ them: 'Y se me cayó el café encima.' }, { you: '(le miro, aparto un momento, vuelvo) ¡No! ¿En la oficina?' }], point: 'Mirar fijo sin parar se siente como un interrogatorio. Mirar, descansar y volver se siente como una conversación. Yo miro al suelo, pero no me copies.' },
+    { kind: 'scene', where: 'Pagas en una tienda', them: 'Son 4,50.', options: ['Miro al datáfono y me voy', 'Le miro a los ojos un par de segundos: «Gracias, buen día»'], correct: 1, why: 'Dos segundos de mirada y un gracias ya cuentan como práctica. Es la forma más fácil de empezar: el contacto es corto y la otra persona lo espera.', reactions: ['El datáfono no te va a juzgar. El dependiente tampoco, prometido.', 'Dos segundos. Has sobrevivido. Aplausos.'] },
+    { kind: 'choice', prompt: '¿Cuándo es normal mirar más a los ojos?', options: ['Cuando escuchas', 'Cuando hablas'], correct: 0, why: 'Cuando escuchas. Mirar a quien habla le dice que te interesa lo que cuenta. Cuando hablas tú, es normal apartar la vista para pensar, y nadie lo ve como falta de interés.' },
+    { kind: 'scene', where: 'Un compañero te cuenta su finde', them: 'Fuimos a la montaña y llovió todo el día.', options: ['Le miro fijo sin pestañear para demostrar que escucho', 'Le miro mientras habla y de vez en cuando aparto la vista un momento a un lado'], correct: 1, why: 'Escuchando se mira bastante, pero con pausas. Sin pausas, la mirada pasa de interés a presión.', reactions: ['Modo asesino en serie activado. Pestañea, porfa.', 'Perfecto. Pareces alguien que escucha. Porque lo eres.'] },
+    { kind: 'tf', statement: 'Apartar la mirada de vez en cuando es de mala educación.', answer: false, why: 'Al revés: los descansos hacen la conversación más cómoda para los dos. Lo raro es no apartarla nunca.' },
+    { kind: 'fill', before: 'Si mirar a los ojos me cuesta mucho, miro', after: 'y desde fuera no se nota.', options: ['al entrecejo', 'al suelo', 'al móvil'], correct: 0, why: 'El entrecejo está tan cerca de los ojos que la otra persona siente que la miras. Es un buen paso intermedio mientras te acostumbras.' },
+    { kind: 'build', prompt: 'Ordena cómo mirar sin incomodar', pieces: ['Aparto la vista un momento a un lado', 'Sostengo unos 3 segundos', 'Miro a los ojos', 'Vuelvo a mirar'], order: [2, 1, 0, 3], why: 'Mirar, sostener, descansar y volver. Ese ciclo es lo que hace que una mirada sea cómoda.' },
+    { kind: 'say', prompt: 'Mírate en la pantalla y dilo:', line: 'Gracias, que tengas buen día.', tip: 'Mira a la cámara mientras lo dices y aparta la vista al terminar.' },
+    { kind: 'recap', technique: 'La regla 50/70', points: ['Hablando, mira más o menos la mitad del tiempo; escuchando, un poco más.', 'Sostén unos 3 segundos, descansa mirando a un lado (no al suelo) y vuelve.', 'Si te cuesta, mira al entrecejo mientras te acostumbras.'] },
   ],
 
   'sabana-3': [
@@ -79,6 +81,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Observa, comenta, pregunta',
+      intro: 'Lo que más cuesta es la primera frase, porque creemos que tiene que ser ingeniosa. No hace falta: lo más fácil es hablar de algo que estáis viviendo los dos en ese momento y terminar con una pregunta sencilla, para que la otra persona tenga algo fácil que responder.',
       steps: ['Observa algo que estáis viviendo los dos.', 'Coméntalo en voz alta, sin pensarlo mucho.', 'Termina con una pregunta fácil.'],
       example: [{ you: '(observo) La cola no avanza.' }, { you: 'Qué cola, ¿eh? ¿Siempre va así de lenta?' }, { them: 'Siempre. Vengo cada día y es un drama.' }],
     },
@@ -98,6 +101,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Pregunta que abre',
+      intro: 'Hay preguntas que se responden con «sí» o «no» y cortan la conversación, y preguntas que invitan a contar algo. Las segundas empiezan por qué, cómo o por qué. Y la mejor siguiente pregunta casi siempre sale de una palabra de lo que te acaban de responder.',
       steps: ['Empieza con qué, cómo o por qué.', 'Escucha la palabra que más brilla de su respuesta.', 'Haz la siguiente pregunta con esa palabra.'],
       example: [{ you: '¿Qué tal el finde?' }, { them: 'Bien, fui a un concierto.' }, { you: '¿Un concierto? ¿De quién?' }],
       source: 'Huang y otros, 2017',
@@ -118,6 +122,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Eco, resumen, pregunta',
+      intro: 'Escuchar no es estar en silencio esperando tu turno. Es demostrar que has entendido. Repetir una palabra clave, resumir en una frase y hacer una pregunta sobre lo mismo hace que la otra persona se sienta escuchada de verdad.',
       steps: ['Eco: repite su última palabra clave.', 'Resumen: di en una frase lo que has entendido.', 'Pregunta: una de seguimiento, no un cambio de tema.'],
       example: [{ them: 'Estoy agotado, llevo una semana horrible.' }, { you: '¿Horrible? (eco)' }, { them: 'Tres exámenes y encima me mudo.' }, { you: 'Vaya, todo a la vez. ¿Cuándo es la mudanza?' }],
       source: 'Weger y otros, 2014',
@@ -138,6 +143,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'La pelota',
+      intro: 'Si respondes solo «bien», la otra persona tiene que inventarse la siguiente pregunta. Si hablas diez minutos seguidos, la dejas fuera. La conversación funciona como un intercambio: das algo tuyo y devuelves la pregunta.',
       steps: ['Responde a lo que te preguntan.', 'Añade un detalle tuyo, corto y concreto.', 'Devuelve la pelota con una pregunta.'],
       example: [{ them: '¿Qué tal el finde?' }, { you: 'Bien, probé a hacer pan por primera vez. Salió una piedra. ¿Y el tuyo?' }],
       source: 'Collins y Miller, 1994',
@@ -158,6 +164,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Cuatro segundos y un hilo',
+      intro: 'Los silencios dan más miedo de lo que duran. Pasados unos segundos parecen eternos, pero son normales incluso entre amigos. Tener preparado qué hacer cuando llegan quita la presión.',
       steps: ['Respira y aguanta unos cuatro segundos.', 'Tira de un hilo de antes: «Antes dijiste que…».', 'Si no hay hilo, comenta el entorno.'],
       example: [{ them: '…' }, { you: '(cuento hasta cuatro)' }, { you: 'Oye, antes dijiste que te mudabas. ¿Ya tienes piso?' }],
       source: 'Koudenburg y otros, 2011',
@@ -178,6 +185,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Pide en una frase',
+      intro: 'Pedir algo da corte porque imaginamos que molestamos o que nos dirán que no. En realidad, la gente dice que sí mucho más de lo que creemos, y una petición clara y corta se entiende mejor que una llena de disculpas.',
       steps: ['Un solo «perdona» para empezar.', 'Di qué necesitas, claro y corto.', 'Añade un «porque» breve y da las gracias.'],
       example: [{ you: 'Perdona, ¿me recomiendas un libro de diseño? Es que empiezo un curso. ¡Gracias!' }],
       source: 'Flynn y Lake, 2008',
@@ -198,6 +206,7 @@ export const lessonSteps: Record<string, Step[]> = {
     {
       kind: 'learn',
       name: 'Salida en tres tiempos',
+      intro: 'Muchas veces seguimos en una conversación solo porque no sabemos cómo salir. Terminar bien es parte de una buena conversación: la otra persona se queda con un buen recuerdo y nadie se siente plantado.',
       steps: ['Señal: «Bueno…» o un cambio de postura.', 'Cierra con algo de lo que habéis hablado.', 'Despídete con un deseo o un plan.'],
       example: [{ you: 'Bueno, me voy yendo.' }, { you: 'Me ha encantado lo de tu viaje a Lisboa.' }, { you: '¡Que te vaya genial la mudanza!' }],
       source: 'Mastroianni y otros, 2021',

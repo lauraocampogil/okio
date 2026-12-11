@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Button, StatPill, Title } from '@/components/ui';
 import { ChestReveal } from '@/components/ChestReveal';
+import { DareWheel } from '@/components/DareWheel';
 import { Okio } from '@/components/Okio';
 import { CoinIcon } from '@/components/icons';
 import { worlds } from '@/data/worlds';
@@ -58,22 +59,10 @@ export default function MissionsScreen() {
     }
   };
 
+  const [wheel, setWheel] = useState(false);
   const spin = () => {
-    if (dareToday || spinning) return;
-    setSpinning(true);
-    let n = 0;
-    const tick = () => {
-      setShown(dares[Math.floor(Math.random() * dares.length)].id);
-      n++;
-      if (n < 14) setTimeout(tick, 60 + n * 18);
-      else {
-        const final = dares[Math.floor(Math.random() * dares.length)].id;
-        setShown(final);
-        setDare(final);
-        setSpinning(false);
-      }
-    };
-    tick();
+    if (dareToday) return;
+    setWheel(true);
   };
 
   // one main thing at a time (Hick's law): the most useful action today is the hero, the rest is quieter
@@ -202,6 +191,7 @@ export default function MissionsScreen() {
         {doneCount > 0 && <Text style={styles.small}>{doneCount} misiones reales completadas.</Text>}
       </ScrollView>
       {reveal ? <ChestReveal coins={reveal} onClose={() => setReveal(null)} /> : null}
+      {wheel ? <DareWheel onPick={(id) => setDare(id)} onClose={() => setWheel(false)} /> : null}
     </View>
   );
 }

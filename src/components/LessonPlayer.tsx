@@ -136,6 +136,8 @@ export function LessonPlayer({
             <View style={{ gap: space.lg }}>
               <Text style={styles.kicker}>La técnica de hoy</Text>
               <Title style={styles.prompt}>{step.name}</Title>
+              {step.intro ? <Body style={styles.intro}>{step.intro}</Body> : null}
+              <Text style={styles.kicker}>Cómo se hace</Text>
               <View style={styles.card}>
                 {step.steps.map((t, n) => (
                   <View key={n} style={styles.stepRow}>
@@ -332,6 +334,7 @@ const styles = StyleSheet.create({
   sentence: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.4 },
   blank: { color: candy.purple.top },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  intro: { fontSize: size.md, lineHeight: size.md * 1.5, color: colors.inkSoft },
   cardBad: { backgroundColor: '#FFF0F5' },
   cardGood: { backgroundColor: '#F2FADF' },
   tag: { fontFamily: fonts.bodyBold, fontSize: size.sm },

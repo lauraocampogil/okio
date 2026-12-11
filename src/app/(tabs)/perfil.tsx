@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
-import { FlameIcon } from '@/components/icons';
+import { CheckIcon, CoinIcon, FlameIcon, HideoutIcon, MissionIcon } from '@/components/icons';
 import { styles as cards } from '@/data/onboarding';
 import { worlds } from '@/data/worlds';
 import { today, useProgress } from '@/state/store';
@@ -30,12 +30,12 @@ export default function Profile() {
   });
 
   const stats = [
-    { label: 'Días sin esconderte', value: p.streak },
-    { label: 'Mejor racha', value: p.bestStreak },
-    { label: 'Lecciones', value: p.lessonsDone.length },
-    { label: 'Misiones reales', value: p.missionsDone.length },
-    { label: 'Monedas ganadas', value: p.coinsEarned },
-    { label: 'Escondites', value: p.freezes },
+    { label: 'Días sin esconderte', value: p.streak, icon: <FlameIcon size={22} color={candy.pink.top} /> },
+    { label: 'Mejor racha', value: p.bestStreak, icon: <FlameIcon size={22} color={candy.purple.top} /> },
+    { label: 'Lecciones', value: p.lessonsDone.length, icon: <CheckIcon size={22} color={candy.lime.edge} /> },
+    { label: 'Misiones reales', value: p.missionsDone.length, icon: <MissionIcon size={22} color={candy.yellow.edge} /> },
+    { label: 'Monedas ganadas', value: p.coinsEarned, icon: <CoinIcon size={22} /> },
+    { label: 'Escondites', value: p.freezes, icon: <HideoutIcon size={24} /> },
   ];
 
   return (
@@ -87,7 +87,10 @@ export default function Profile() {
         <View style={styles.grid}>
           {stats.map((s) => (
             <View key={s.label} style={styles.stat}>
-              <Text style={styles.statValue}>{s.value}</Text>
+              <View style={styles.statTop}>
+                {s.icon}
+                <Text style={styles.statValue}>{s.value}</Text>
+              </View>
               <Text style={styles.statLabel}>{s.label}</Text>
             </View>
           ))}
@@ -139,7 +142,8 @@ const styles = StyleSheet.create({
   dotToday: { borderWidth: 3, borderColor: candy.purple.top },
   dayLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  stat: { width: '30%', flexGrow: 1, backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, gap: 2, boxShadow: '0px 6px 16px rgba(30,21,48,0.08)' },
+  stat: { width: '30%', flexGrow: 1, backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, gap: 4 },
+  statTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statValue: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
   statLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   section: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, marginTop: space.md },
