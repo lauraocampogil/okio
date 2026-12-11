@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import { LessonNode, NODE_SIZE } from '@/components/LessonNode';
 import { Okio, OkioSays } from '@/components/Okio';
 import { StatPill, Surface } from '@/components/ui';
@@ -11,8 +10,8 @@ import { BatteryIcon, CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonState, worlds } from '@/data/worlds';
 import { useProgress } from '@/state/store';
 import { takePendingJump } from '@/state/jump';
-import { World3D } from '@/world/World3D';
-import { MAP_H, MAP_W, TOP, allSpots, spots, trail, worldAt, worldTop } from '@/world/layout';
+import { WorldMap } from '@/world/WorldMap';
+import { MAP_H, MAP_W, TOP, allSpots, spots, worldAt, worldTop } from '@/world/layout';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 /** Route: every world stacked on one winding path over a 3D landscape. The title follows the world on screen. */
@@ -22,8 +21,6 @@ export default function RouteScreen() {
   const insets = useSafeAreaInsets();
   const { p, nextBarIn } = useProgress();
   const scroll = useRef<ScrollViewInstance>(null);
-  const renderAt = useRef<((y: number) => void) | null>(null);
-  const [no3D, setNo3D] = useState(false);
   const [worldOnScreen, setWorldOnScreen] = useState(0);
   const k = width / MAP_W;
 
@@ -37,7 +34,6 @@ export default function RouteScreen() {
   const onScrollY = useCallback(
     (y: number) => {
       lastY.current = y;
-      renderAt.current?.(y);
       setWorldOnScreen(worldAt(y / k + 260));
     },
     [k],
@@ -59,13 +55,12 @@ export default function RouteScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // coming back to the map: jump to a world picked from the title, and redraw the 3D scene
+  // coming back to the map: jump to a world picked from the title
   useFocusEffect(
     useCallback(() => {
       const t = setTimeout(() => {
         const pending = takePendingJump();
         if (pending != null) scrollToMapY(worldTop(pending) + 120, false);
-        else renderAt.current?.(lastY.current);
       }, 60);
       return () => clearTimeout(t);
     }, [scrollToMapY]),
@@ -77,25 +72,9 @@ export default function RouteScreen() {
   const okioX = roomRight ? here.x * k + 50 : here.x * k - 50 - 104;
   const bubbleW = 190;
   const bubbleLeft = Math.max(space.sm - okioX, Math.min(width - space.sm - bubbleW - okioX, 52 - bubbleW / 2));
-  const fallbackTrail = useMemo(() => {
-    const pts = trail(allSpots, 14);
-    return pts.map((pt, i) => `${i ? 'L' : 'M'}${pt.x} ${pt.y}`).join(' ');
-  }, []);
 
   return (
     <View style={styles.screen}>
-      {!no3D && (
-        <World3D
-          width={width}
-          height={height}
-          k={k}
-          onReady={(fn) => {
-            renderAt.current = fn;
-            fn(0);
-          }}
-          onFail={() => setNo3D(true)}
-        />
-      )}
       <ScrollView
         ref={scroll}
         showsVerticalScrollIndicator={false}
@@ -103,11 +82,7 @@ export default function RouteScreen() {
         onScroll={(e) => onScrollY(e.nativeEvent.contentOffset.y)}
         contentContainerStyle={{ height: MAP_H * k }}
       >
-        {no3D && (
-          <Svg width={width} height={MAP_H * k} viewBox={`0 0 ${MAP_W} ${MAP_H}`} style={StyleSheet.absoluteFill}>
-            <Path d={fallbackTrail} stroke="#FFF1D6" strokeWidth={32} fill="none" strokeLinecap="round" />
-          </Svg>
-        )}
+        <WorldMap width={width} />
 
         {worlds.map((w, wi) =>
           w.lessons.map((lesson, i) => {

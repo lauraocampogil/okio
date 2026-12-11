@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Ellipse } from 'react-native-svg';
+import Svg, { Ellipse, Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { candy, colors, fonts, size } from '@/theme';
 import type { LessonState } from '@/data/worlds';
@@ -10,17 +10,18 @@ const W = 96;
 const RY = 22; // half-height of the stone's top face
 const T = 11; // thickness of the stone
 const BOX_H = RY * 2 + T + 14;
+const SAND = { top: '#EBDCC3', edge: '#D3BC98', on: '#8C6A46' };
 
 /**
- * A lesson on the map: a flat stepping stone on the path, with real thickness and a shadow on the ground.
- * done = pink with a tick, current = bigger yellow stone with a white rim that bobs gently,
- * locked = pale lilac with a lock, boss = purple with a star. Pressing sinks the top into the stone.
+ * A lesson on the map: a flat stepping stone on the path (picture-book style, flat colours).
+ * done = pink with a tick, current = bigger purple stone with a white ring and a flag, bobbing gently,
+ * locked = sand with a brown lock, boss = a star. Pressing sinks the top into the stone.
  */
 export function LessonNode({ state, number, boss, onPress }: { state: LessonState; number: number; boss?: boolean; onPress: () => void }) {
   const [pressed, setPressed] = useState(false);
   const bob = useRef(new Animated.Value(0)).current;
   const current = state === 'current';
-  const tone = boss && state !== 'locked' ? candy.purple : state === 'done' ? candy.pink : current ? candy.yellow : candy.locked;
+  const tone = state === 'locked' ? SAND : state === 'done' ? candy.pink : candy.purple;
   const scale = current || boss ? 1.18 : 1;
 
   useEffect(() => {
@@ -56,17 +57,20 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
       <Animated.View style={{ transform: [{ translateY: bob }, { scale }] }}>
         <Svg width={W} height={BOX_H}>
           {/* contact shadow on the ground */}
-          <Ellipse cx={cx} cy={cy + T + 4} rx={W / 2 - 2} ry={RY} fill={colors.ink} opacity={0.18} />
+          <Ellipse cx={cx} cy={cy + T + 4} rx={W / 2 - 2} ry={RY} fill={colors.ink} opacity={0.12} />
           {/* the stone's side */}
           <Ellipse cx={cx} cy={cy + T} rx={W / 2 - 4} ry={RY} fill={tone.edge} />
           {/* the top face, which sinks when pressed */}
           <Ellipse cx={cx} cy={cy + drop} rx={W / 2 - 4} ry={RY} fill={tone.top} stroke={current ? colors.white : 'none'} strokeWidth={current ? 4 : 0} />
-          {/* a soft worn patch, like a real stone */}
-          <Ellipse cx={cx - 12} cy={cy - 6 + drop} rx={18} ry={5} fill={colors.white} opacity={state === 'locked' ? 0.35 : 0.22} />
         </Svg>
         <View style={[styles.face, { top: cy - 14 + drop }]}>
           {boss ? (
             <Text style={[styles.number, { color: state === 'locked' ? tone.on : colors.white }]}>★</Text>
+          ) : current ? (
+            <Svg width={24} height={24} viewBox="0 0 24 24">
+              <Path d="M6 3v19" stroke={colors.white} strokeWidth={3} strokeLinecap="round" />
+              <Path d="M7 4h11l-3 4.5 3 4.5H7z" fill={colors.white} />
+            </Svg>
           ) : state === 'done' ? (
             <CheckIcon size={22} color={colors.white} />
           ) : state === 'locked' ? (

@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Body, Button, Surface, Title } from '@/components/ui';
-import { Okio, OkioSays } from '@/components/Okio';
+import { Okio, OkioIcon, OkioSays } from '@/components/Okio';
 import { LessonPlayer } from '@/components/LessonPlayer';
 import { Paywall } from '@/components/Paywall';
 import { track } from '@/services/analytics';
@@ -227,7 +227,6 @@ function Choice({ label, sub, on, onPress }: { label: string; sub?: string; on: 
   );
 }
 
-const okioHead = require('../../assets/okio/head.png');
 const RING = 2 * Math.PI * 52;
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -286,7 +285,7 @@ function Pact({ text, name, onSigned }: { text: string; name: string; onSigned: 
                 <AnimatedTick />
               </Svg>
             ) : (
-              <Image source={okioHead} style={{ width: 70, height: 66 }} resizeMode="contain" />
+              <OkioIcon size={72} />
             )}
           </View>
         </Animated.View>

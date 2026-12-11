@@ -6,6 +6,7 @@ import { Button } from '@/components/ui';
 import { OkioSays } from '@/components/Okio';
 import { worlds, type World } from '@/data/worlds';
 import { CloseIcon } from '@/components/icons';
+import { WorldPreview } from '@/world/WorldMap';
 import { useProgress } from '@/state/store';
 import { jumpToWorld } from '@/state/jump';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -102,16 +103,7 @@ export default function WorldsSheet() {
   );
 }
 
-const islands: Record<string, number> = {
-  sabana: require('../../assets/worlds/sabana.png'),
-  selva: require('../../assets/worlds/selva.png'),
-  bambu: require('../../assets/worlds/bambu.png'),
-  volcan: require('../../assets/worlds/volcan.png'),
-  montana: require('../../assets/worlds/montana.png'),
-  ciudad: require('../../assets/worlds/ciudad.png'),
-};
-
-/** Each world as a floating 3D island (rendered with three.js), gently bobbing in its own sky. */
+/** Each world as a small illustrated scene, gently bobbing, on a flat background in its colour. */
 function WorldArt({ world, width, height }: { world: World; width: number; height: number }) {
   const bob = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -124,13 +116,12 @@ function WorldArt({ world, width, height }: { world: World; width: number; heigh
     loop.start();
     return () => loop.stop();
   }, [bob]);
+  const w = worlds.findIndex((x) => x.id === world.id);
   return (
-    <View style={{ width, height, backgroundColor: world.look.sky, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <Animated.Image
-        source={islands[world.id]}
-        resizeMode="contain"
-        style={{ width: width * 0.92, height: height * 0.86, transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [6, -6] }) }] }}
-      />
+    <View style={{ width, height, backgroundColor: world.look.terrace[2], alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <Animated.View style={{ transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [5, -5] }) }] }}>
+        <WorldPreview w={w} size={width * 0.9} />
+      </Animated.View>
     </View>
   );
 }
@@ -140,7 +131,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   title: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
   close: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink, opacity: 0.6 },
-  card: { backgroundColor: colors.white, borderRadius: radius.xl, overflow: 'hidden', boxShadow: '0px 18px 40px rgba(30,21,48,0.22)' },
+  card: { backgroundColor: colors.white, borderRadius: radius.xl, overflow: 'hidden', },
   info: { padding: space.lg, gap: 4 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   name: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },

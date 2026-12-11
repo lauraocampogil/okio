@@ -1,11 +1,11 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+import { OkioIcon } from './Okio';
 import { candy, colors, radius, space } from '@/theme';
 import { MissionIcon, ProfileIcon, RouteIcon } from './icons';
 import { Floating } from './ui';
 
-const okioHead = require('../../assets/okio/head.png');
 
 type Route = { key: string; name: string };
 type Props = {
@@ -32,7 +32,9 @@ function Icon({ name, active }: { name: string; active: boolean }) {
     case 'misiones':
       return <MissionIcon size={30} color={c} />;
     case 'okio':
-      return <Image source={okioHead} style={{ width: 40, height: 37, opacity: active ? 1 : 0.5 }} resizeMode="contain" />;
+      return <View style={{ opacity: active ? 1 : 0.55 }}>
+          <OkioIcon size={42} face={active ? 'happy' : 'bored'} />
+        </View>;
     default:
       return <ProfileIcon size={30} color={c} />;
   }

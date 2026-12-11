@@ -10,8 +10,8 @@ import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 /** Short, natural reactions from Okio after an answer (not a joke every time). */
-const RIGHT = ['Eso es.', 'Bien.', 'Exacto.', 'Correcto.', 'Mira tú.', 'Así se hace.'];
-const WRONG = ['Casi.', 'No del todo.', 'Mmm, no.', 'Pues no.', 'Esta engaña.'];
+const RIGHT = ['Eso es. Sin dramas.', 'Correcto. Hasta yo me desenrollo.', 'Mírate, con habilidades.', 'Bien. Ni una gota de sudor.', 'Exacto. Me has asustado un poco.', 'Sí. Anotado en tu currículum social.'];
+const WRONG = ['Mmm. Red flag.', 'Plot twist: no.', 'Casi. Pero no.', 'Eso me ha hecho bola.', 'No. Y en el fondo lo sabes.', 'Cringe leve. Seguimos.'];
 const pick = (list: string[], seed: number) => list[seed % list.length];
 
 /**
@@ -33,14 +33,16 @@ export function LessonPlayer({
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [built, setBuilt] = useState<number[]>([]);
   const step = steps[i];
   const empty = usesBattery && p.battery === 0 && picked === null;
   const isQuestion = asks(step);
-  const correct = step.kind === 'tf' ? (step.answer ? 0 : 1) : step.kind === 'choice' || step.kind === 'fill' || step.kind === 'scene' ? step.correct : -1;
+  const correct = step.kind === 'tf' ? (step.answer ? 0 : 1) : step.kind === 'choice' || step.kind === 'fill' || step.kind === 'scene' ? step.correct : step.kind === 'build' ? 0 : -1;
   const right = picked !== null && picked === correct;
 
   const next = () => {
     setPicked(null);
+    setBuilt([]);
     if (i + 1 >= steps.length) onFinish(mistakes);
     else setI(i + 1);
   };
@@ -55,6 +57,20 @@ export function LessonPlayer({
       setMistakes((m) => m + 1);
       if (usesBattery) loseBattery();
     }
+  };
+
+  // build: tap the pieces in order; when all are placed, it's right if the order matches
+  const place = (n: number) => {
+    if (step.kind !== 'build' || picked !== null || built.includes(n)) return;
+    const nextBuilt = [...built, n];
+    setBuilt(nextBuilt);
+    if (nextBuilt.length === step.pieces.length) answer(nextBuilt.every((v, k) => v === step.order[k]) ? 0 : 1);
+  };
+
+  const verdict = () => {
+    if (step.kind === 'scene' && step.reactions && picked !== null) return step.reactions[picked];
+    if (step.kind === 'choice' && (right ? step.right : step.wrong)) return right ? step.right : step.wrong;
+    return pick(right ? RIGHT : WRONG, i);
   };
 
   const option = (label: string, n: number, wide = true) => {
@@ -129,20 +145,49 @@ export function LessonPlayer({
                 ))}
               </View>
               <Text style={styles.kicker}>Así suena</Text>
-              <View style={{ gap: space.sm }}>
-                {step.example.map((m, n) =>
-                  m.them !== undefined ? (
-                    <View key={n} style={[styles.msg, styles.msgThem]}>
-                      <Text style={styles.msgText}>{m.them}</Text>
-                    </View>
-                  ) : (
-                    <View key={n} style={[styles.msg, styles.msgYou]}>
-                      <Text style={[styles.msgText, { color: colors.white }]}>{m.you}</Text>
-                    </View>
-                  ),
-                )}
-              </View>
+              <Chat lines={step.example} />
               {step.source ? <Text style={styles.source}>Basado en: {step.source}</Text> : null}
+            </View>
+          )}
+
+          {step.kind === 'compare' && (
+            <View style={{ gap: space.lg }}>
+              <Text style={styles.kicker}>Así no / así sí</Text>
+              <View style={[styles.card, styles.cardBad]}>
+                <Text style={[styles.tag, { color: candy.pink.edge }]}>Así no</Text>
+                <Chat lines={step.bad} />
+              </View>
+              <View style={[styles.card, styles.cardGood]}>
+                <Text style={[styles.tag, { color: candy.lime.on }]}>Así sí</Text>
+                <Chat lines={step.good} />
+              </View>
+              <View style={styles.feedbackRow}>
+                <Okio pose="wave" size={70} wearing={p.wearing} />
+                <OkioSays text={step.point} tail="left" style={{ flex: 1 }} />
+              </View>
+            </View>
+          )}
+
+          {step.kind === 'build' && (
+            <View style={{ gap: space.lg }}>
+              <Text style={styles.kicker}>Constrúyelo tú</Text>
+              <Title style={styles.prompt}>{step.prompt}</Title>
+              <View style={[styles.slots, picked !== null && (right ? styles.optionRight : styles.optionWrong)]}>
+                {built.length === 0 ? <Text style={styles.slotHint}>Toca las piezas en orden</Text> : null}
+                {built.map((n, k) => (
+                  <Pressable key={n} accessibilityRole="button" disabled={picked !== null} onPress={() => setBuilt(built.slice(0, k))} style={styles.piecePlaced}>
+                    <Text style={styles.chipText}>{step.pieces[n]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <View style={styles.pieces}>
+                {step.pieces.map((t, n) => (
+                  <Pressable key={n} accessibilityRole="button" disabled={built.includes(n) || picked !== null} onPress={() => place(n)} style={[styles.chip, built.includes(n) && styles.pieceUsed]}>
+                    <Text style={[styles.chipText, built.includes(n) && { opacity: 0 }]}>{t}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {picked !== null && !right ? <Text style={styles.reply}>Orden correcto: {step.order.map((n) => step.pieces[n]).join(' → ')}</Text> : null}
             </View>
           )}
 
@@ -234,8 +279,8 @@ export function LessonPlayer({
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.verdict, { color: right ? candy.lime.edge : candy.pink.edge }]}>
                     {right
-                      ? step.kind === 'choice' && step.right ? step.right : pick(RIGHT, i)
-                      : step.kind === 'choice' && step.wrong ? step.wrong : pick(WRONG, i)}
+                      ? verdict()
+                      : verdict()}
                   </Text>
                   <Text style={styles.why}>{step.why}</Text>
                   {step.kind === 'tf' && step.source ? <Text style={styles.source}>{step.source}</Text> : null}
@@ -253,7 +298,7 @@ export function LessonPlayer({
                 </Pressable>
               </>
             ) : (
-              <Button label={step.kind === 'okio' ? 'Vamos' : step.kind === 'learn' ? 'A practicar' : step.kind === 'recap' ? 'Terminar' : 'Entendido'} colour="purple" onPress={next} />
+              <Button label={step.kind === 'okio' ? 'Vamos' : step.kind === 'learn' ? 'Visto. A ver ejemplos' : step.kind === 'compare' ? 'A practicar' : step.kind === 'recap' ? 'Terminar' : 'Entendido'} colour="purple" onPress={next} />
             )}
           </View>
         ))}
@@ -287,6 +332,14 @@ const styles = StyleSheet.create({
   sentence: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.4 },
   blank: { color: candy.purple.top },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  cardBad: { backgroundColor: '#FFF0F5' },
+  cardGood: { backgroundColor: '#F2FADF' },
+  tag: { fontFamily: fonts.bodyBold, fontSize: size.sm },
+  slots: { minHeight: 64, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center', backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, borderWidth: 2.5, borderColor: 'transparent' },
+  slotHint: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
+  pieces: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  piecePlaced: { backgroundColor: colors.creamDeep, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  pieceUsed: { backgroundColor: colors.creamDeep },
   card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: candy.purple.top, color: colors.white, textAlign: 'center', lineHeight: 28, fontFamily: fonts.displayBold, fontSize: size.sm, overflow: 'hidden' },
@@ -310,3 +363,22 @@ const styles = StyleSheet.create({
   skip: { alignItems: 'center', padding: space.sm },
   skipText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },
 });
+
+/** A tiny chat: their lines on the left (white), yours on the right (purple). */
+function Chat({ lines }: { lines: ({ them: string; you?: undefined } | { you: string; them?: undefined })[] }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      {lines.map((m, n) =>
+        m.them !== undefined ? (
+          <View key={n} style={[styles.msg, styles.msgThem]}>
+            <Text style={styles.msgText}>{m.them}</Text>
+          </View>
+        ) : (
+          <View key={n} style={[styles.msg, styles.msgYou]}>
+            <Text style={[styles.msgText, { color: colors.white }]}>{m.you}</Text>
+          </View>
+        ),
+      )}
+    </View>
+  );
+}
