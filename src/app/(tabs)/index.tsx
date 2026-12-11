@@ -20,6 +20,19 @@ export default function RouteScreen() {
   const width = Math.min(winW, 440); // matches the phone-width column on web
   const insets = useSafeAreaInsets();
   const { p, nextBarIn } = useProgress();
+  // Okio greets you by name for the time of day, then moves on to today's lesson
+  const [greeting, setGreeting] = useState<string | null>(() => {
+    const h = new Date().getHours();
+    const n = p.profile?.name ? `, ${p.profile.name}` : '';
+    if (h < 6) return `¿Despierta a estas horas${n}? Yo tampoco puedo dormir. ¿Una lección cortita?`;
+    if (h < 13) return `Buenos días${n}. Hoy es un buen día para practicar un poquito.`;
+    if (h < 20) return `Buenas tardes${n}. ¿Qué tal el día? ¿Seguimos donde lo dejamos?`;
+    return `Buenas noches${n}. ¿Hacemos una lección cortita antes de dormir?`;
+  });
+  useEffect(() => {
+    const id = setTimeout(() => setGreeting(null), 6000);
+    return () => clearTimeout(id);
+  }, []);
   const scroll = useRef<ScrollViewInstance>(null);
   const [worldOnScreen, setWorldOnScreen] = useState(0);
   const k = width / MAP_W;
@@ -112,7 +125,7 @@ export default function RouteScreen() {
         <View pointerEvents="box-none" style={[styles.okio, { top: here.y * k - 96, left: okioX }]}>
           <Okio pose="wave" size={104} wearing={p.wearing} />
           <OkioSays
-            text={allDone ? 'Lo has hecho todo. Ahora sal ahí fuera. Yo me quedo.' : currentLesson.okio}
+            text={allDone ? 'Lo has hecho todo. Ahora te toca salir ahí fuera. Yo te espero aquí.' : greeting ?? currentLesson.okio}
             tail={bubbleLeft + bubbleW / 2 < 40 ? 'bottom-right' : bubbleLeft + bubbleW / 2 > 64 ? 'bottom-left' : 'bottom'}
             style={[styles.says, { left: bubbleLeft, width: bubbleW }]}
           />

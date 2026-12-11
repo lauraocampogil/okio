@@ -6,6 +6,7 @@ import { LessonPlayer } from '@/components/LessonPlayer';
 import { track } from '@/services/analytics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
+import { Appear, Confetti, useCountUp } from '@/components/motion';
 import { CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonSteps, type Step } from '@/data/lessons';
 import { findLesson, lessonsBefore, playable } from '@/data/worlds';
@@ -32,6 +33,7 @@ export default function Play() {
   const found = findLesson(lessonId);
   const steps = useMemo(() => (isJump ? jumpTest(lessonId) : lessonSteps[lessonId] ?? []), [isJump, lessonId]);
   const [result, setResult] = useState<null | { coins: number; streakUp: boolean; mistakes: number; passed: boolean }>(null);
+  const coinsShown = useCountUp(result?.coins ?? 0);
 
   if (!found || steps.length === 0) {
     return (
@@ -71,16 +73,18 @@ export default function Play() {
           ) : (
             <>
               <OkioSays
-                text={result.mistakes === 0 ? 'Cero fallos. Muy bien.' : 'Hecho. Los fallos también cuentan: así se aprende.'}
+                text={result.mistakes === 0 ? '¡Cero fallos! Estoy muy orgulloso de ti, de verdad.' : 'Lección terminada. Los fallos también cuentan, porque así es como se aprende.'}
                 tail="bottom"
                 style={styles.says}
               />
               <Okio pose="wave" size={170} mood="party" wearing={p.wearing} />
-              <Title style={styles.tc}>Lección hecha. Ni tan mal.</Title>
-              <View style={styles.rewards}>
+              <Appear delay={250}>
+                <Title style={styles.tc}>¡Lección terminada!</Title>
+              </Appear>
+              <Appear delay={450} style={styles.rewards}>
                 <Surface colour="cream" rounded={radius.lg} faceStyle={styles.reward}>
                   <CoinIcon size={26} />
-                  <Text style={styles.rewardValue}>+{result.coins}</Text>
+                  <Text style={styles.rewardValue}>+{coinsShown}</Text>
                   <Text style={styles.rewardLabel}>monedas</Text>
                 </Surface>
                 <Surface colour="cream" rounded={radius.lg} faceStyle={styles.reward}>
@@ -88,16 +92,19 @@ export default function Play() {
                   <Text style={styles.rewardValue}>{p.streak}</Text>
                   <Text style={styles.rewardLabel}>{result.streakUp ? 'días, ¡sube!' : 'días sin esconderte'}</Text>
                 </Surface>
-              </View>
-              <Surface colour="yellow" rounded={radius.lg} faceStyle={styles.mission} style={styles.full}>
+              </Appear>
+              <Appear delay={650} style={styles.full}>
+              <Surface colour="yellow" rounded={radius.lg} faceStyle={styles.mission}>
                 <Text style={styles.missionKicker}>Tu misión real, ya desbloqueada</Text>
                 <Body tone="display" style={{ color: candy.yellow.on }}>
                   {lesson.mission}
                 </Body>
               </Surface>
+              </Appear>
             </>
           )}
         </View>
+        {!isJump && <Confetti trigger={result ? 'done' : null} count={40} />}
         {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/misiones')} style={styles.full} />}
         <Button label="Seguir con el camino" colour="orange" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
       </View>

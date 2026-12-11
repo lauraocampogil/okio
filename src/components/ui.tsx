@@ -181,7 +181,7 @@ export function Bubble({ text, style }: { text: string; style?: StyleProp<ViewSt
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayBold, fontSize: size.xl + 2, color: colors.ink, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.displayBold, fontSize: size.xxl, color: colors.ink, letterSpacing: -0.8, lineHeight: size.xxl * 1.12 },
   body: { fontFamily: fonts.body, fontSize: size.md, color: colors.inkSoft, lineHeight: size.md * 1.4 },
   bodyDisplay: { fontFamily: fonts.display, fontSize: size.md, color: colors.ink },
   floating: {

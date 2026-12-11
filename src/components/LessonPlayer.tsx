@@ -5,13 +5,14 @@ import { Body, Button, Note, ScaleProgress, Surface, Title } from './ui';
 import { Okio, OkioPeek, OkioSays } from './Okio';
 import { BatteryIcon, CloseIcon } from './icons';
 import { MicButton } from './MicButton';
+import { Appear, Confetti, Pop, Shake, SlideUp } from './motion';
 import { isQuestion as asks, type Step } from '@/data/lessons';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 /** Short, natural reactions from Okio after an answer (not a joke every time). */
-const RIGHT = ['Eso es. Sin dramas.', 'Correcto. Hasta yo me desenrollo.', 'Mírate, con habilidades.', 'Bien. Ni una gota de sudor.', 'Exacto. Me has asustado un poco.', 'Sí. Anotado en tu currículum social.'];
-const WRONG = ['Mmm. Red flag.', 'Plot twist: no.', 'Casi. Pero no.', 'Eso me ha hecho bola.', 'No. Y en el fondo lo sabes.', 'Cringe leve. Seguimos.'];
+const RIGHT = ['¡Eso es! Lo has entendido perfectamente.', '¡Muy bien! Hasta yo me he desenrollado un poco.', 'Correcto. Se nota que vas pillando el truco.', '¡Exacto! Así se hace, sin dramas.', 'Muy bien. Esto ya lo puedes usar mañana mismo.'];
+const WRONG = ['Casi, pero no del todo. Mira por qué:', 'No pasa nada, a mí también me pasaba. Fíjate en esto:', 'Esta es de las que más se fallan. Te explico:', 'Uy, no. Pero equivocarse aquí es mejor que en la vida real:'];
 const pick = (list: string[], seed: number) => list[seed % list.length];
 
 /**
@@ -77,14 +78,19 @@ export function LessonPlayer({
     const isRight = picked !== null && n === correct;
     const isWrong = picked === n && n !== correct;
     return (
-      <Pressable
-        key={n}
-        accessibilityRole="button"
-        onPress={() => answer(n)}
-        style={[wide ? styles.option : styles.chip, isRight && styles.optionRight, isWrong && styles.optionWrong, picked !== null && !isRight && !isWrong && styles.optionDim]}
-      >
-        <Text style={wide ? styles.optionText : styles.chipText}>{label}</Text>
-      </Pressable>
+      <Appear key={`${i}-${n}`} delay={120 + n * 70} style={wide ? null : { flex: 1 }}>
+        <Shake trigger={isWrong ? `${i}-${n}` : null}>
+          <Pop trigger={isRight ? `${i}-${n}` : null}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => answer(n)}
+              style={[wide ? styles.option : styles.chip, isRight && styles.optionRight, isWrong && styles.optionWrong, picked !== null && !isRight && !isWrong && styles.optionDim]}
+            >
+              <Text style={wide ? styles.optionText : styles.chipText}>{label}</Text>
+            </Pressable>
+          </Pop>
+        </Shake>
+      </Appear>
     );
   };
 
@@ -116,6 +122,7 @@ export function LessonPlayer({
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          <Appear key={i}>
           {step.kind === 'okio' && (
             <View style={styles.center}>
               <OkioSays text={step.text} tail="bottom" style={styles.bigSays} />
@@ -264,16 +271,19 @@ export function LessonPlayer({
               <MicButton key={i} onHeard={next} />
             </View>
           )}
+          </Appear>
         </ScrollView>
       )}
+
+      <Confetti trigger={picked !== null && right ? `c${i}` : null} />
 
       {/* bottom: the answer strip after a question, or the button to continue */}
       {!empty &&
         (isQuestion ? (
           picked !== null ? (
-            <View style={[styles.sheet, { backgroundColor: right ? '#E9F9D2' : '#FFE3EE' }]}>
+            <SlideUp style={[styles.sheet, { backgroundColor: right ? '#E9F9D2' : '#FFE3EE' }]}>
               <View style={styles.feedbackRow}>
-                <Okio pose={right ? 'wave' : 'ball'} size={58} mood={right ? 'idle' : 'shy'} />
+                <Okio pose="wave" size={72} face={right ? 'happy' : 'sad'} mood={right ? 'party' : 'idle'} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={[styles.verdict, { color: right ? candy.lime.edge : candy.pink.edge }]}>
                     {right
@@ -285,7 +295,7 @@ export function LessonPlayer({
                 </View>
               </View>
               <Button label="Seguir" colour={right ? 'orange' : 'pink'} onPress={next} />
-            </View>
+            </SlideUp>
           ) : null
         ) : (
           <View style={styles.bottom}>
@@ -318,7 +328,7 @@ const styles = StyleSheet.create({
   bigSays: { maxWidth: 300 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.edge },
   ideaText: { fontSize: size.lg, lineHeight: size.lg * 1.45 },
-  prompt: { fontSize: size.xl - 2, lineHeight: (size.xl - 2) * 1.25 },
+  prompt: { fontSize: size.xl, lineHeight: size.xl * 1.2 },
   tfRow: { flexDirection: 'row', gap: space.md },
   askTop: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end', gap: space.sm, paddingRight: space.lg },
   ask: { backgroundColor: colors.card, borderRadius: radius.lg, borderTopRightRadius: 6, padding: space.lg, gap: space.xs },

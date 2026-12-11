@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
 import { colors, fonts, radius, size, space } from '@/theme';
 import { Outfit } from './Outfit';
+import { Appear, useTyped } from './motion';
 
 /**
  * Okio: a tangerine pangolin with a crest of scales, a cream mask and belly, in six poses (one per expression). On touch he squashes, gets scared and curls into a ball.
@@ -312,6 +313,7 @@ export function Okio({
 /** What Okio says: a speech bubble with a pointed tail that comes from his mouth. */
 export function OkioSays({ text, tail = 'bottom', style }: { text: string; tail?: 'bottom' | 'left' | 'right' | 'bottom-left' | 'bottom-right'; style?: StyleProp<ViewStyle> }) {
   const side = tail === 'left' || tail === 'right';
+  const typed = useTyped(text);
   const pos: ViewStyle =
     tail === 'left'
       ? { left: -13, top: '50%', marginTop: -11 }
@@ -323,8 +325,14 @@ export function OkioSays({ text, tail = 'bottom', style }: { text: string; tail?
             ? { bottom: -13, right: 22 }
             : { bottom: -13, left: '50%', marginLeft: -12 };
   return (
-    <View style={[styles.bubble, style]}>
-      <Text style={styles.bubbleText}>{text}</Text>
+    <Appear from="scale" key={text} style={[styles.bubble, style]}>
+      {/* the full text keeps the bubble's size; the typed part draws on top */}
+      <Text style={[styles.bubbleText, { opacity: 0 }]} accessibilityElementsHidden importantForAccessibility="no">
+        {text}
+      </Text>
+      <Text accessibilityLabel={text} style={[styles.bubbleText, styles.typed]}>
+        {typed}
+      </Text>
       <View pointerEvents="none" style={[{ position: 'absolute' }, pos]}>
         {side ? (
           <Svg width={14} height={22} viewBox="0 0 14 22">
@@ -336,7 +344,7 @@ export function OkioSays({ text, tail = 'bottom', style }: { text: string; tail?
           </Svg>
         )}
       </View>
-    </View>
+    </Appear>
   );
 }
 
@@ -348,5 +356,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
   },
   paw: { position: 'absolute', borderRadius: 999, backgroundColor: '#FF7A3D', borderWidth: 2.5, borderColor: '#E0561D' },
-  bubbleText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, lineHeight: size.sm * 1.35 },
+  bubbleText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.35 },
+  typed: { position: 'absolute', left: space.md, right: space.md, top: space.sm + 2 },
 });
