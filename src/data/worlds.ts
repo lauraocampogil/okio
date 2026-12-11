@@ -41,7 +41,7 @@ export const worlds: World[] = [
     name: 'La sabana del small talk',
     skill: 'Hablar con humanos sin sudar',
     colour: 'pink',
-    look: { ground: '#B6E35A', groundSide: '#86B81E', terrace: ['#C9EC7A', '#A6D84A', '#F5D58A'], path: '#FFF1D6', prop: 'acacia', propColours: ['#2E9E5B', '#7A4A2A'], boss: 'mound', sky: '#7DB9FF' },
+    look: { ground: '#E7D9A8', groundSide: '#D2BE82', terrace: ['#DCD08E', '#CCC37C', '#F3E8C4'], path: '#FFF8EC', prop: 'acacia', propColours: ['#8FA36B', '#7A5236'], boss: 'mound', sky: '#F3E8C4' },
     lessons: [
       L('sabana-1', 'Por qué da miedo (y por qué exageras)', 'Todos creemos que nos miran. Casi nadie mira.', 'Saluda y sonríe a 3 personas hoy. Sonreír, no enseñar los dientes.'),
       L('sabana-2', 'Mirar a los ojos sin parecer un asesino', 'Mirar a los ojos. Sin pasarse.', 'Mira a los ojos al pagar y da las gracias. Sin pestañear raro.'),
@@ -60,7 +60,7 @@ export const worlds: World[] = [
     name: 'La selva de los silencios incómodos',
     skill: 'Que la conversación no muera a los 10 segundos',
     colour: 'lime',
-    look: { ground: '#4FC48A', groundSide: '#2E9468', terrace: ['#6DD6A0', '#3FB37C', '#BFE9C9'], path: '#F3E3C3', prop: 'palm', propColours: ['#1F8A5A', '#8A5A33'], boss: 'tree', sky: '#8FD9C8' },
+    look: { ground: '#DDD8A2', groundSide: '#C3BD82', terrace: ['#CBD08E', '#B8BF78', '#EFE7C2'], path: '#FFF8EC', prop: 'palm', propColours: ['#7E9E68', '#8A5A33'], boss: 'tree', sky: '#EFE7C2' },
     lessons: [
       L('selva-1', 'De «¿qué tal?» a algo interesante', 'El «¿qué tal?» es el aperitivo. No te quedes en el aperitivo.', 'Convierte un «¿qué tal?» en una conversación de 2 minutos.'),
       L('selva-2', 'El arte de los temas puente', 'Saltar de rama en rama es mi especialidad. Bueno, la de los monos. Pero te enseño.', 'Cambia de tema con naturalidad en una charla.'),
@@ -79,7 +79,7 @@ export const worlds: World[] = [
     name: 'El bosque de bambú de las entrevistas',
     skill: 'Venderte sin parecer un anuncio',
     colour: 'blue',
-    look: { ground: '#9FD6B8', groundSide: '#6FB394', terrace: ['#B8E6CB', '#8CCAA8', '#E8F3DA'], path: '#F7F0DC', prop: 'bamboo', propColours: ['#58B07A', '#3E8F5E'], boss: 'gate', sky: '#A9CFF5' },
+    look: { ground: '#D8DAB0', groundSide: '#BFC394', terrace: ['#C6CE9A', '#B1BD85', '#EDEBCD'], path: '#FFF8EC', prop: 'bamboo', propColours: ['#8BA872', '#6E8C5A'], boss: 'gate', sky: '#EDEBCD' },
     lessons: [
       L('bambu-1', 'Tu historia en 60 segundos', 'Si no cabe en un minuto, es una novela. Y nadie ha pedido una novela.', 'Cuenta quién eres en 60 segundos a alguien de confianza.'),
       L('bambu-2', 'Hablar de tus logros sin sonar a creído', 'Presumir con datos es contar. Presumir sin datos es presumir.', 'Escribe tres logros con un número cada uno.'),
@@ -98,7 +98,7 @@ export const worlds: World[] = [
     name: 'El volcán de las presentaciones',
     skill: 'Hablar en público sin desmayarte',
     colour: 'yellow',
-    look: { ground: '#F2A07B', groundSide: '#C9704F', terrace: ['#F7B996', '#E58A68', '#FFD9A8'], path: '#FFE7C7', prop: 'rock', propColours: ['#7A4E6E', '#FF7A3D'], boss: 'crater', sky: '#FFB59A' },
+    look: { ground: '#EDCDA5', groundSide: '#D6B083', terrace: ['#E6BE92', '#D8AB7E', '#F7E3C6'], path: '#FFF8EC', prop: 'rock', propColours: ['#B88A68', '#FF7A3D'], boss: 'crater', sky: '#F7E3C6' },
     lessons: [
       L('volcan-1', 'Por qué el miedo escénico es normal', 'El corazón a mil no es pánico. Es tu cuerpo preparándose. El mío también lo hace.', 'Di en voz alta «esto es energía, no miedo» antes de hablar en público.'),
       L('volcan-2', 'Empezar fuerte en los primeros 10 segundos', '«Hola, me llamo…» y ya han dejado de escuchar. Empieza con algo que importe.', 'Escribe tres posibles primeras frases para una presentación.'),
@@ -117,7 +117,7 @@ export const worlds: World[] = [
     name: 'La montaña de la persuasión',
     skill: 'Convencer sin manipular (mucho)',
     colour: 'orange',
-    look: { ground: '#B9A8F0', groundSide: '#8C78D6', terrace: ['#CFC2F7', '#A893EA', '#F1EEFF'], path: '#FFFFFF', prop: 'pine', propColours: ['#4E6FB8', '#5A3F7A'], boss: 'peak', sky: '#C7B8FF' },
+    look: { ground: '#DED5BA', groundSide: '#C6BB98', terrace: ['#D1C8A6', '#BFB590', '#EFE9D8'], path: '#FFF8EC', prop: 'pine', propColours: ['#6F8A6A', '#5A4A3E'], boss: 'peak', sky: '#EFE9D8' },
     lessons: [
       L('montana-1', 'Entender antes de convencer', 'Nadie cambia de opinión porque le grites. Ni siquiera yo, y soy muy razonable.', 'Pregunta a alguien por qué piensa lo que piensa, sin rebatir.'),
       L('montana-2', 'Encontrar lo que el otro quiere de verdad', 'Lo que piden y lo que quieren no siempre coincide. Yo pido hormigas, quiero cariño.', 'Descubre la necesidad real detrás de una petición.'),
@@ -136,7 +136,7 @@ export const worlds: World[] = [
     name: 'La ciudad del networking',
     skill: 'Hacer contactos sin repartir tarjetas como loco',
     colour: 'okio',
-    look: { ground: '#F7C6D9', groundSide: '#D894B2', terrace: ['#FBD9E6', '#EFA9C6', '#FFF1F6'], path: '#FFFFFF', prop: 'building', propColours: ['#FF7A3D', '#FF8FC4'], boss: 'tower', sky: '#FFC9DE' },
+    look: { ground: '#EFDAC2', groundSide: '#DABFA0', terrace: ['#E8CDB0', '#DABB98', '#F9ECDD'], path: '#FFF8EC', prop: 'building', propColours: ['#FF7A3D', '#2A2140'], boss: 'tower', sky: '#F9ECDD' },
     lessons: [
       L('ciudad-1', 'Qué es el networking (y qué no)', 'No es pedir trabajo a desconocidos. Es hacer amigos con intereses en común.', 'Escribe a alguien con quien hace tiempo que no hablas.'),
       L('ciudad-2', 'Entrar en un evento sin conocer a nadie', 'Busca a la persona sola junto a la comida. Somos los más majos.', 'Ve a un evento y habla con una persona sola.'),

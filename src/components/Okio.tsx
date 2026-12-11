@@ -274,7 +274,7 @@ export function Okio({
   const lift = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -s * 0.14] });
   const scaleX = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
   const scaleY = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] });
-  const spin = roll.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const spin = roll.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-10deg'] });
 
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Okio" onPress={touch} style={[{ width: s, height: s }, style]}>

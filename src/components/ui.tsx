@@ -110,7 +110,7 @@ export function Button({ label, colour = 'orange', onPress, style }: { label: st
  * One of Okio's handwritten notes stuck on the screen: a small sarcastic aside,
  * slightly tilted, in his handwriting, with a scribbled arrow when it points at something.
  */
-export function Note({ text, tilt = -3, arrow, style }: { text: string; tilt?: number; arrow?: 'down-left' | 'down-right' | 'left' | 'right' | 'up'; style?: StyleProp<ViewStyle> }) {
+export function Note({ text, tilt = -3, arrow, style, textColour }: { text: string; tilt?: number; textColour?: string; arrow?: 'down-left' | 'down-right' | 'left' | 'right' | 'up'; style?: StyleProp<ViewStyle> }) {
   const arrowPath =
     arrow === 'down-left' ? 'M30 2 C26 14 18 22 6 26 M6 26 l3 -8 M6 26 l8 1'
       : arrow === 'down-right' ? 'M4 2 C8 14 16 22 28 26 M28 26 l-3 -8 M28 26 l-8 1'
@@ -124,7 +124,7 @@ export function Note({ text, tilt = -3, arrow, style }: { text: string; tilt?: n
           <Path d={arrowPath} stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </Svg>
       ) : null}
-      <Text style={styles.note}>{text}</Text>
+      <Text style={[styles.note, textColour ? { color: textColour } : null]}>{text}</Text>
       {arrow && arrow !== 'up' ? (
         <Svg width={34} height={28} viewBox="0 0 34 28" style={{ alignSelf: arrow.includes('left') ? 'flex-start' : 'flex-end' }}>
           <Path d={arrowPath} stroke={colors.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />

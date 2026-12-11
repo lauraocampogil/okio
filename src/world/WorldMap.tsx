@@ -138,7 +138,7 @@ function Landmark({ x, y, look }: { x: number; y: number; look: Look }) {
       return (
         <G>
           <Ellipse cx={x} cy={y + 2} rx={50} ry={10} fill={SHADOW} />
-          <Path d={`M${x - 46} ${y} l18 -56 h56 l18 56 z`} fill="#7A4E6E" />
+          <Path d={`M${x - 46} ${y} l18 -56 h56 l18 56 z`} fill="#B88A68" />
           <Ellipse cx={x} cy={y - 56} rx={28} ry={7} fill="#FF7A3D" />
           <Path d={`M${x - 6} ${y - 56} q-4 18 4 30`} stroke="#FF7A3D" strokeWidth={6} strokeLinecap="round" fill="none" />
         </G>
@@ -156,7 +156,7 @@ function Landmark({ x, y, look }: { x: number; y: number; look: Look }) {
         <G>
           <Ellipse cx={x} cy={y + 2} rx={34} ry={8} fill={SHADOW} />
           <Rect x={x - 20} y={y - 110} width={40} height={112} rx={10} fill="#FF7A3D" />
-          <Rect x={x - 13} y={y - 136} width={26} height={30} rx={8} fill="#FF8FC4" />
+          <Rect x={x - 13} y={y - 136} width={26} height={30} rx={8} fill="#FFB27D" />
           <Rect x={x - 1.5} y={y - 160} width={3} height={26} fill="#3A2B44" />
           {[0, 1, 2, 3].map((r) => (
             <Rect key={r} x={x - 10} y={y - 96 + r * 22} width={20} height={9} rx={3} fill="#FFFFFF" opacity={0.8} />
@@ -187,7 +187,7 @@ function worldLayer(w: number, path: Point[], nodes: Point[]): { ground: ReactEl
     const x = 10 + rnd() * (MAP_W - 20);
     const y = y0 + rnd() * WORLD_H;
     if (near(x, y, path, 30)) continue;
-    if (rnd() > 0.6) items.push(<Flower key={`f${i}`} x={x} y={y} colour={['#FF8FC4', '#FFFFFF', '#B9A6FF', '#FFD23F'][Math.floor(rnd() * 4)]} />);
+    if (rnd() > 0.6) items.push(<Flower key={`f${i}`} x={x} y={y} colour={['#FF7A3D', '#FFFFFF', '#FFB27D', '#FFD23F'][Math.floor(rnd() * 4)]} />);
     else items.push(grass(x, y, look.groundSide));
   }
   // trees and bushes, sorted by y so nearer ones overlap farther ones
@@ -259,7 +259,7 @@ export function WorldPreview({ w, size }: { w: number; size: number }) {
       <Tree x={52} y={110} s={0.9} look={look} />
       <Bush x={92} y={128} s={0.7} colour={look.terrace[1]} />
       {[0, 1, 2, 3, 4].map((i) => (
-        <Flower key={i} x={30 + rnd() * 140} y={100 + rnd() * 30} colour={['#FF8FC4', '#FFFFFF', '#FFD23F'][i % 3]} />
+        <Flower key={i} x={30 + rnd() * 140} y={100 + rnd() * 30} colour={['#FF7A3D', '#FFFFFF', '#FFD23F'][i % 3]} />
       ))}
     </Svg>
   );

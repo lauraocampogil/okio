@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Surface, Title } from '@/components/ui';
+import { Button, Note, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
 import { CheckIcon, CoinIcon, FlameIcon, HideoutIcon, MissionIcon } from '@/components/icons';
 import { styles as cards } from '@/data/onboarding';
@@ -54,11 +54,12 @@ export default function Profile() {
 
         {/* style card */}
         {card ? (
-          <Surface colour={card.colour} rounded={radius.xl} faceStyle={styles.card}>
-            <Text style={[styles.cardKicker, { color: candy[card.colour].on }]}>Tu estilo social</Text>
-            <Text style={[styles.cardName, { color: candy[card.colour].on }]}>{card.name}</Text>
-            <Text style={[styles.cardLine, { color: candy[card.colour].on }]}>{card.line}</Text>
-            <Text style={[styles.cardLine, { color: candy[card.colour].on }]}>Tu reto: {card.challenge.toLowerCase()}</Text>
+          <Surface colour="ink" rounded={radius.xl} faceStyle={styles.card}>
+            <Text style={[styles.cardKicker, { color: 'rgba(255,255,255,0.6)' }]}>Tu estilo social</Text>
+            <Text style={[styles.cardName, { color: candy.orange.top }]}>{card.name}</Text>
+            <Text style={[styles.cardLine, { color: colors.white }]}>{card.line}</Text>
+            <Text style={[styles.cardLine, { color: colors.white }]}>Tu reto: {card.challenge.toLowerCase()}</Text>
+            <Note text="lo dijo el test, no yo" tilt={-4} style={styles.cardNote} textColour={colors.white} />
           </Surface>
         ) : null}
 
@@ -122,6 +123,7 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
+  cardNote: { alignSelf: 'flex-end', marginTop: space.xs },
   screen: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: space.lg, gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
