@@ -100,23 +100,6 @@ export default function RouteScreen() {
           }),
         )}
 
-        {/* each world's name painted on the ground where it begins */}
-        {worlds.map((w, wi) =>
-          wi === 0 ? null : (
-            <View key={w.id} style={[styles.sign, { top: (worldTop(wi) - 10) * k }]}>
-              <View style={styles.signCard}>
-                <View style={styles.signShadow} />
-                <View style={styles.signFace}>
-                  <ScaleBadge number={wi + 1} colour="orange" />
-                  <View style={{ flexShrink: 1 }}>
-                    <Text style={styles.signKicker}>Mundo {wi + 1}</Text>
-                    <Text style={styles.signTitle}>{w.name}</Text>
-                  </View>
-                </View>
-              </View>
-            </View>
-          ),
-        )}
 
         {/* one of Okio's handwritten notes, on the other side of the current lesson */}
         {!allDone && (
@@ -170,12 +153,6 @@ const styles = StyleSheet.create({
   note: { position: 'absolute', width: 130 },
   okio: { position: 'absolute', width: 104, height: 112 },
   says: { position: 'absolute', bottom: 112 },
-  sign: { position: 'absolute', left: space.xl, right: space.xl, alignItems: 'center' },
-  signCard: { paddingRight: offset.x, paddingBottom: offset.y },
-  signShadow: { position: 'absolute', left: offset.x, top: offset.y, right: 0, bottom: 0, borderRadius: radius.lg, backgroundColor: offset.colour },
-  signFace: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.lg },
-  signKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
-  signTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
   header: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: space.lg, gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
   banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.lg },

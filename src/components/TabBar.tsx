@@ -15,7 +15,7 @@ type Props = {
 const labels: Record<string, string> = { index: 'Camino', misiones: 'Misiones', okio: 'Okio', perfil: 'Tú' };
 
 function Icon({ name, active }: { name: string; active: boolean }) {
-  const c = active ? colors.ink : colors.tabOff;
+  const c = active ? candy.orange.top : colors.tabOff;
   switch (name) {
     case 'index':
       return <RouteIcon size={28} color={c} />;
@@ -24,7 +24,7 @@ function Icon({ name, active }: { name: string; active: boolean }) {
     case 'okio':
       return (
         <View style={{ opacity: active ? 1 : 0.6 }}>
-          <OkioIcon size={42} face={active ? 'happy' : 'bored'} />
+          <OkioIcon size={46} face={active ? 'happy' : 'bored'} />
         </View>
       );
     default:
@@ -34,7 +34,7 @@ function Icon({ name, active }: { name: string; active: boolean }) {
 
 /**
  * The floating pill nav, in Okio's style: a cream pill with the solid ink shadow set down-right
- * (like the buttons), almost full width, icons only; the current tab sits on an orange circle.
+ * (like the buttons), almost full width, icons only; the current tab sits on an ink circle with its icon in orange.
  */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
@@ -53,7 +53,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={labels[route.name] ?? route.name}
-                style={[styles.item, active && route.name !== 'okio' && { backgroundColor: candy.orange.top }]}
+                style={[styles.item, active && { backgroundColor: colors.ink }]}
                 onPress={() => {
                   const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                   if (!active && !e.defaultPrevented) {
