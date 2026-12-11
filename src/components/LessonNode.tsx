@@ -13,9 +13,9 @@ const DEPTH = 7;
 const BOX_H = H + SH.y + DEPTH + 4;
 /** One of Okio's scales: round on top, softly pointed at the bottom. */
 const SCALE = 'M12 10 C24 2 60 2 72 10 C81 16 82 34 79 45 C74 62 58 73 42 78 C26 73 10 62 5 45 C2 34 3 16 12 10Z';
-const LOCKED = { top: '#F3EFEC', edge: '#D9D1CA', line: '#CFC6BE', shine: '#FFFFFF', on: '#9A92A6' };
-const DONE = { top: '#EC6428', edge: '#B8430F', line: '#C94F17', shine: '#FF9A66', on: '#FFF4EC' };
-const NOW = { top: '#FF7A3D', edge: '#D9541A', line: '#E35F22', shine: '#FFB089', on: '#2A2140' };
+const LOCKED = { top: '#FFFFFF', edge: '#DCDAD6', line: '#E6E4E0', shine: '#FFFFFF', on: '#A9A6B0' };
+const DONE = { top: '#33303B', edge: '#17151C', line: '#4A4654', shine: '#55515F', on: '#FFFFFF' };
+const NOW = { top: '#FF7A3D', edge: '#D9541A', line: '#E35F22', shine: '#FFB089', on: '#FFFFFF' };
 /** the groove down the middle of a scale, and the soft light on its upper edge */
 const GROOVE = 'M42 16 C40 32 40 50 42 66';
 const SHINE = 'M18 16 C28 9 56 9 66 16';
@@ -56,7 +56,6 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
       <Animated.View style={{ transform: [{ translateY: bob }, { scale }] }}>
         <Svg width={W + SH.x} height={BOX_H} viewBox={`0 0 ${W + SH.x} ${BOX_H}`}>
           {/* ink shadow under the current one; a thick side (the scale's thickness) under all */}
-          {current ? <Path d={SCALE} fill={colors.ink} transform={`translate(${SH.x} ${SH.y + DEPTH - 2})`} /> : null}
           <Path d={SCALE} fill={tone.edge} transform={`translate(0 ${DEPTH})`} />
           <G transform={`translate(0 ${press * (DEPTH - 2)})`}>
             <Path d={SCALE} fill={tone.top} stroke={tone.edge} strokeWidth={2} />
@@ -69,8 +68,8 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
             <Text style={[styles.number, { color: tone.on }]}>★</Text>
           ) : current ? (
             <Svg width={26} height={26} viewBox="0 0 24 24">
-              <Path d="M6 3v19" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" />
-              <Path d="M7 4h11l-3 4.5 3 4.5H7z" fill={colors.ink} />
+              <Path d="M6 3v19" stroke={tone.on} strokeWidth={3} strokeLinecap="round" />
+              <Path d="M7 4h11l-3 4.5 3 4.5H7z" fill={tone.on} />
             </Svg>
           ) : state === 'done' ? (
             <CheckIcon size={24} color={tone.on} />

@@ -92,8 +92,8 @@ Types: true or myth, what would you do, complete the sentence, and one line to s
 ## Okio orange (Dec 2026)
 
 - **Mascot:** the Gemini Okio: six cut-out poses in `assets/okio/` (bored, happy, scared = curled ball, sarcastic, sad, wow), one per expression.
-- **Colour:** Okio orange is the only action colour (buttons, progress, current lesson). Text on orange is ink. Screens are white; surfaces are belly cream #FFF4EC. Lime = right, pink = wrong, yellow = coins.
-- **Buttons:** orange pill with a solid ink shadow set down-right (3, 4); pressing pushes it onto the shadow. No blur shadows anywhere.
+- **Colour:** neutral around Okio (BitePal-like): white screens, light grey surfaces #F3F2F0, near-black text #23212A. Okio is the colour; orange only for buttons, progress and the current lesson. Done lessons are ink scales, locked are white. Flat, no shadows; the nav is a light frosted pill with the active tab on a white circle.
+- **Buttons:** flat orange pill, white label, no shadow.
 - **Okio's four signatures:**
   1. Scales: lessons on the map are scales, progress fills scale by scale, the world number sits on a scale.
   2. Chat bubbles: cards and answers have one small "message" corner; Okio's questions are his messages, your answers are your replies.

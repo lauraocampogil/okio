@@ -83,7 +83,7 @@ function Heart({ x, s, onDone }: { x: number; s: number; onDone: () => void }) {
       }}
     >
       <Svg width={size} height={size} viewBox="0 0 24 24">
-        <Path d="M12 21 C5 16 2 12 2 8.5 C2 5.5 4.4 3.5 7 3.5 C9 3.5 10.8 4.7 12 6.5 C13.2 4.7 15 3.5 17 3.5 C19.6 3.5 22 5.5 22 8.5 C22 12 19 16 12 21Z" fill="#FF5FA2" stroke="#2A2140" strokeWidth={1.6} />
+        <Path d="M12 21 C5 16 2 12 2 8.5 C2 5.5 4.4 3.5 7 3.5 C9 3.5 10.8 4.7 12 6.5 C13.2 4.7 15 3.5 17 3.5 C19.6 3.5 22 5.5 22 8.5 C22 12 19 16 12 21Z" fill="#FF5A3C" stroke="#FFFFFF" strokeWidth={2} />
       </Svg>
     </Animated.View>
   );

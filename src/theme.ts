@@ -1,34 +1,34 @@
 /**
- * Okio design tokens: white screens, tangerine Okio orange for everything you press, ink text,
- * cream "belly" surfaces, solid ink offset shadows on buttons, Gabarito + Inter + a handwritten face for Okio's notes.
+ * Okio design tokens (neutral, BitePal-like): white screens, very light grey surfaces, near-black text;
+ * Okio is the colour. Orange only for buttons and accents. Flat, no shadows. Gabarito + Inter + Okio's handwriting.
  * Every screen uses these tokens only: never a literal colour, radius or font size.
  */
 export const colors = {
   /** screen background (named cream for history; it is white now) */
   cream: '#FFFFFF',
-  creamDeep: '#F3E6DA',
+  creamDeep: '#E9E8E6',
   /** surfaces: the colour of Okio's belly */
-  card: '#FFF4EC',
-  ink: '#2A2140',
-  inkSoft: '#4E4566',
-  muted: '#7E7690',
+  card: '#F3F2F0',
+  ink: '#23212A',
+  inkSoft: '#55525E',
+  muted: '#8E8B96',
   white: '#FFFFFF',
   black: '#111111',
-  tabOff: '#6E6880',
+  tabOff: '#A9A6B0',
 } as const;
 
 /** Vivid colours: face, a deeper tone for depth on the map, text colour on top, and the shadow glow. */
 export const candy = {
   /** Okio orange: the one colour for actions, progress and "you are here". Text on it is ink. */
-  orange: { top: '#FF7A3D', edge: '#E85A1F', on: '#2A2140', glow: 'rgba(255, 122, 61, 0.35)' },
+  orange: { top: '#FF7A3D', edge: '#E85A1F', on: '#FFFFFF', glow: 'rgba(255, 122, 61, 0.35)' },
   pink: { top: '#FF5FA2', edge: '#D8427F', on: '#2A2140', glow: 'rgba(255, 95, 162, 0.35)' },
   lime: { top: '#B6F23B', edge: '#8DC51F', on: '#2A2140', glow: 'rgba(141, 197, 31, 0.35)' },
   blue: { top: '#3D7BFF', edge: '#2A5CD6', on: '#FFFFFF', glow: 'rgba(61, 123, 255, 0.35)' },
   yellow: { top: '#FFD23F', edge: '#E5AE12', on: '#4A3300', glow: 'rgba(229, 174, 18, 0.4)' },
-  cream: { top: '#FFF4EC', edge: '#F3E0CF', on: '#2A2140', glow: 'rgba(42, 33, 64, 0.10)' },
+  cream: { top: '#F3F2F0', edge: '#E9E8E6', on: '#2A2140', glow: 'rgba(42, 33, 64, 0.10)' },
   locked: { top: '#F1EDEA', edge: '#DDD6D0', on: '#8D8598', glow: 'rgba(42, 33, 64, 0.10)' },
   okio: { top: '#FF7A3D', edge: '#E85A1F', on: '#2A2140', glow: 'rgba(255, 122, 61, 0.35)' },
-  ink: { top: '#2A2140', edge: '#140F22', on: '#FFFFFF', glow: 'rgba(42, 33, 64, 0.3)' },
+  ink: { top: '#23212A', edge: '#141218', on: '#FFFFFF', glow: 'rgba(42, 33, 64, 0.3)' },
 } as const;
 
 export type CandyName = keyof typeof candy;
@@ -60,7 +60,7 @@ export const fonts = {
 } as const;
 
 /** The solid ink shadow under buttons and Okio's stickers: it sits down-right and the button presses onto it. */
-export const offset = { x: 3, y: 4, colour: '#2A2140' } as const;
+export const offset = { x: 0, y: 0, colour: 'transparent' } as const;
 
 /** Diffuse shadows tinted with the surface's own colour (pass `candy[x].glow`). */
 export const shadow = {

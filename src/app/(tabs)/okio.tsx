@@ -48,7 +48,7 @@ export default function OkioHouse() {
               <View style={styles.hearts} accessibilityLabel={`Ánimo: ${hearts} de 5`}>
                 {Array.from({ length: 5 }, (_, i) => (
                   <Svg key={i} width={20} height={20} viewBox="0 0 24 24">
-                    <Path d="M12 21 C5 16 2 12 2 8.5 C2 5.5 4.4 3.5 7 3.5 C9 3.5 10.8 4.7 12 6.5 C13.2 4.7 15 3.5 17 3.5 C19.6 3.5 22 5.5 22 8.5 C22 12 19 16 12 21Z" fill={i < hearts ? '#FF5FA2' : 'rgba(42,33,64,0.12)'} stroke={i < hearts ? '#2A2140' : 'none'} strokeWidth={1.6} />
+                    <Path d="M12 21 C5 16 2 12 2 8.5 C2 5.5 4.4 3.5 7 3.5 C9 3.5 10.8 4.7 12 6.5 C13.2 4.7 15 3.5 17 3.5 C19.6 3.5 22 5.5 22 8.5 C22 12 19 16 12 21Z" fill={i < hearts ? '#FF5A3C' : 'rgba(35,33,42,0.14)'} stroke={i < hearts ? '#FFFFFF' : 'none'} strokeWidth={2} />
                   </Svg>
                 ))}
               </View>
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   meterFill: { height: '100%', borderRadius: 6 },
   moods: { flexDirection: 'row', justifyContent: 'space-between' },
   mood: { alignItems: 'center', padding: space.xs, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent', width: '19%' },
-  moodOn: { borderColor: candy.orange.top, backgroundColor: '#FFF4EC' },
+  moodOn: { borderColor: candy.orange.top, backgroundColor: '#F3F2F0' },
   moodFace: { fontSize: 28 },
   moodLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.inkSoft },
   input: { backgroundColor: colors.cream, borderRadius: radius.md, padding: space.md, fontFamily: fonts.body, fontSize: size.md, color: colors.ink },
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   dock: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   hearts: { flexDirection: 'row', gap: 2 },
   dockItem: { width: '31.6%', backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
-  dockReady: { backgroundColor: '#EEF9D9' },
+  dockReady: { backgroundColor: '#F3F2F0' },
   dockTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
   dockSub: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
   dockCost: { flexDirection: 'row', alignItems: 'center', gap: 3 },

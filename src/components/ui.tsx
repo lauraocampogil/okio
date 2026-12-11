@@ -73,8 +73,7 @@ export function Surface({
 }
 
 /**
- * Okio's button: a flat pill in Okio orange (or another colour) with a solid ink shadow set down-right.
- * Pressing pushes the pill onto its shadow, like a sticker pressed flat.
+ * Okio's button: a flat, clean pill in Okio orange (or another colour). Pressing shrinks it a touch.
  */
 export function Button({ label, colour = 'orange', onPress, style }: { label: string; colour?: CandyName; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   const [pressed, setPressed] = useState(false);
@@ -92,12 +91,11 @@ export function Button({ label, colour = 'orange', onPress, style }: { label: st
         onPress();
       }}
     >
-      <View style={[styles.btnShadow, { opacity: off }]} />
       <View
         style={[
           styles.button,
           { backgroundColor: c.top },
-          pressed && off ? { transform: [{ translateX: offset.x }, { translateY: offset.y }] } : null,
+          pressed ? { opacity: 0.85, transform: [{ scale: 0.98 }] } : null,
         ]}
       >
         <Text style={[styles.buttonLabel, { color: c.on }]}>{label}</Text>
@@ -190,9 +188,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  button: { height: 50, borderRadius: radius.pill, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center' },
+  button: { height: 54, borderRadius: radius.pill, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center' },
   btnShadow: { position: 'absolute', left: offset.x, top: offset.y, right: 0, bottom: 0, borderRadius: radius.pill, backgroundColor: offset.colour },
-  buttonLabel: { fontFamily: fonts.displayBold, fontSize: 16, letterSpacing: 0.1 },
+  buttonLabel: { fontFamily: fonts.displayBold, fontSize: 17, letterSpacing: 0.1 },
   note: { fontFamily: fonts.hand, fontSize: 19, color: colors.ink, lineHeight: 22, textAlign: 'center' },
   scaleRow: { flexDirection: 'row', alignItems: 'center' },
   stat: { paddingVertical: space.sm, paddingHorizontal: space.md },
