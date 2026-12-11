@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
 });
 
 /** Okio's little asides, handwritten next to a question. */
-const NOTES = ['sin presión. bueno, un poco', 'yo fallé esta 3 veces', 'piénsalo. o no, tú mismo', 'pista: no es la rara', 'respira. es solo una app'];
+const NOTES = ['tranquila, piénsalo con calma', 'yo fallé esta tres veces, eh', 'fíjate en lo que dice la otra persona', 'respira, que es solo una app', 'confía en lo que has aprendido'];
 
 /**
  * A question as Okio's chat message: a cream bubble with Okio peeking over its top edge.

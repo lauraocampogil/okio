@@ -15,7 +15,7 @@ type Props = {
 const labels: Record<string, string> = { index: 'Camino', misiones: 'Misiones', okio: 'Okio', perfil: 'Tú' };
 
 function Icon({ name, active }: { name: string; active: boolean }) {
-  const c = active ? colors.ink : colors.tabOff;
+  const c = active ? candy.orange.top : colors.tabOff;
   switch (name) {
     case 'index':
       return <RouteIcon size={28} color={c} />;
@@ -34,7 +34,7 @@ function Icon({ name, active }: { name: string; active: boolean }) {
 
 /**
  * The floating pill nav: a light frosted-glass pill, almost full width, icons only;
- * the current tab sits on a white circle with its icon in ink (BitePal-like).
+ * the current tab sits on a white circle with its icon in Okio orange.
  */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();

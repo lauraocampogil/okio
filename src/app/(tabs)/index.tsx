@@ -104,7 +104,7 @@ export default function RouteScreen() {
         {/* one of Okio's handwritten notes, on the other side of the current lesson */}
         {!allDone && (
           <View pointerEvents="none" style={[styles.note, { top: here.y * k + 44, left: Math.max(space.sm, Math.min(width - 130 - space.sm, here.x * k - 65)) }]}>
-            <Note text={'empieza aquí.\nno mañana. aquí.'} tilt={-4} arrow="up" />
+            <Note text={'empieza por aquí,\nque tú puedes'} tilt={-4} arrow="up" />
           </View>
         )}
 
