@@ -155,7 +155,7 @@ function Landmark({ x, y, look }: { x: number; y: number; look: Look }) {
       return (
         <G>
           <Ellipse cx={x} cy={y + 2} rx={34} ry={8} fill={SHADOW} />
-          <Rect x={x - 20} y={y - 110} width={40} height={112} rx={10} fill="#7C5CFF" />
+          <Rect x={x - 20} y={y - 110} width={40} height={112} rx={10} fill="#FF7A3D" />
           <Rect x={x - 13} y={y - 136} width={26} height={30} rx={8} fill="#FF8FC4" />
           <Rect x={x - 1.5} y={y - 160} width={3} height={26} fill="#3A2B44" />
           {[0, 1, 2, 3].map((r) => (

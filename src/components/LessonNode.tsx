@@ -1,27 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Ellipse, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { candy, colors, fonts, size } from '@/theme';
 import type { LessonState } from '@/data/worlds';
 import { CheckIcon, LockIcon } from './icons';
 
-const W = 96;
-const RY = 22; // half-height of the stone's top face
-const T = 11; // thickness of the stone
-const BOX_H = RY * 2 + T + 14;
-const SAND = { top: '#EBDCC3', edge: '#D3BC98', on: '#8C6A46' };
+const W = 84;
+const H = 80;
+const SH = { x: 3, y: 5 };
+const BOX_H = H + SH.y + 6;
+/** One of Okio's scales: round on top, softly pointed at the bottom. */
+const SCALE = 'M12 10 C24 2 60 2 72 10 C81 16 82 34 79 45 C74 62 58 73 42 78 C26 73 10 62 5 45 C2 34 3 16 12 10Z';
+const LOCKED = { top: '#F1EDEA', edge: '#DDD6D0', on: '#9A92A6' };
+const DONE = { top: '#E85A1F', edge: '#C9470F', on: '#FFF4EC' };
 
 /**
- * A lesson on the map: a flat stepping stone on the path (picture-book style, flat colours).
- * done = pink with a tick, current = bigger purple stone with a white ring and a flag, bobbing gently,
- * locked = sand with a brown lock, boss = a star. Pressing sinks the top into the stone.
+ * A lesson on the map is one of Okio's scales, so the path reads like his back.
+ * done = deep orange with a tick, current = bright orange, bigger, with an ink shadow and a flag, bobbing,
+ * locked = pale grey with a lock (no skipping, ever), boss = a star. Pressing pushes the scale onto its shadow.
  */
 export function LessonNode({ state, number, boss, onPress }: { state: LessonState; number: number; boss?: boolean; onPress: () => void }) {
   const [pressed, setPressed] = useState(false);
   const bob = useRef(new Animated.Value(0)).current;
   const current = state === 'current';
-  const tone = state === 'locked' ? SAND : state === 'done' ? candy.pink : candy.purple;
+  const tone = state === 'locked' ? LOCKED : state === 'done' ? DONE : candy.orange;
   const scale = current || boss ? 1.18 : 1;
 
   useEffect(() => {
@@ -36,9 +39,7 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
     return () => loop.stop();
   }, [current, bob]);
 
-  const drop = pressed ? T - 3 : 0;
-  const cx = W / 2;
-  const cy = RY + 4;
+  const press = pressed ? 1 : 0;
   const label = boss ? 'Jefe final' : `Lección ${number}`;
   const stateLabel = state === 'done' ? 'hecha' : current ? 'siguiente' : 'bloqueada';
 
@@ -55,26 +56,26 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
       style={styles.hit}
     >
       <Animated.View style={{ transform: [{ translateY: bob }, { scale }] }}>
-        <Svg width={W} height={BOX_H}>
-          {/* contact shadow on the ground */}
-          <Ellipse cx={cx} cy={cy + T + 4} rx={W / 2 - 2} ry={RY} fill={colors.ink} opacity={0.12} />
-          {/* the stone's side */}
-          <Ellipse cx={cx} cy={cy + T} rx={W / 2 - 4} ry={RY} fill={tone.edge} />
-          {/* the top face, which sinks when pressed */}
-          <Ellipse cx={cx} cy={cy + drop} rx={W / 2 - 4} ry={RY} fill={tone.top} stroke={current ? colors.white : 'none'} strokeWidth={current ? 4 : 0} />
+        <Svg width={W + SH.x} height={BOX_H} viewBox={`0 0 ${W + SH.x} ${BOX_H}`}>
+          {current ? (
+            <Path d={SCALE} fill={colors.ink} transform={`translate(${SH.x} ${SH.y})`} />
+          ) : (
+            <Path d={SCALE} fill={tone.edge} transform="translate(0 4)" />
+          )}
+          <Path d={SCALE} fill={tone.top} transform={`translate(${press * (current ? SH.x : 0)} ${press * (current ? SH.y : 4)})`} />
         </Svg>
-        <View style={[styles.face, { top: cy - 14 + drop }]}>
+        <View style={[styles.face, { top: 24 + press * 4, left: press * (current ? SH.x : 0) }]}>
           {boss ? (
-            <Text style={[styles.number, { color: state === 'locked' ? tone.on : colors.white }]}>★</Text>
+            <Text style={[styles.number, { color: tone.on }]}>★</Text>
           ) : current ? (
-            <Svg width={24} height={24} viewBox="0 0 24 24">
-              <Path d="M6 3v19" stroke={colors.white} strokeWidth={3} strokeLinecap="round" />
-              <Path d="M7 4h11l-3 4.5 3 4.5H7z" fill={colors.white} />
+            <Svg width={26} height={26} viewBox="0 0 24 24">
+              <Path d="M6 3v19" stroke={colors.ink} strokeWidth={3} strokeLinecap="round" />
+              <Path d="M7 4h11l-3 4.5 3 4.5H7z" fill={colors.ink} />
             </Svg>
           ) : state === 'done' ? (
-            <CheckIcon size={22} color={colors.white} />
+            <CheckIcon size={24} color={tone.on} />
           ) : state === 'locked' ? (
-            <LockIcon size={17} color={tone.on} />
+            <LockIcon size={18} color={tone.on} />
           ) : (
             <Text style={[styles.number, { color: tone.on }]}>{number}</Text>
           )}
@@ -84,10 +85,10 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
   );
 }
 
-export const NODE_SIZE = { w: W, h: BOX_H, groundY: RY + 4 + T / 2 };
+export const NODE_SIZE = { w: W, h: BOX_H, groundY: H / 2 + 6 };
 
 const styles = StyleSheet.create({
-  hit: { width: W, height: BOX_H },
-  face: { position: 'absolute', left: 0, right: 0, height: 28, alignItems: 'center', justifyContent: 'center' },
+  hit: { width: W + SH.x, height: BOX_H },
+  face: { position: 'absolute', width: W, height: 30, alignItems: 'center', justifyContent: 'center' },
   number: { fontFamily: fonts.displayBold, fontSize: size.lg + 2 },
 });

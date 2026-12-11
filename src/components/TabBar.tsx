@@ -16,7 +16,7 @@ type Props = {
 const labels: Record<string, string> = { index: 'Camino', misiones: 'Misiones', okio: 'Okio', perfil: 'Tú' };
 
 function Icon({ name, active }: { name: string; active: boolean }) {
-  const c = active ? candy.purple.top : colors.tabOff;
+  const c = active ? candy.orange.top : colors.tabOff;
   switch (name) {
     case 'index':
       return <RouteIcon size={26} color={c} />;
@@ -56,7 +56,7 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
             }}
           >
             <Icon name={route.name} active={active} />
-            <Text style={[styles.label, active && { color: candy.purple.top }]}>{labels[route.name] ?? route.name}</Text>
+            <Text style={[styles.label, active && { color: candy.orange.top }]}>{labels[route.name] ?? route.name}</Text>
           </Pressable>
         );
       })}

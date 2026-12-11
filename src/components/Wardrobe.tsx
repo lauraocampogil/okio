@@ -27,7 +27,7 @@ export function ItemIcon({ id, size: s = 52 }: { id: string; size?: number }) {
     <Svg width={s} height={s} viewBox="0 0 52 52">
       {id === 'gorro' && (
         <>
-          <Path d="M12 44L26 6l14 38z" fill="#7C5CFF" />
+          <Path d="M12 44L26 6l14 38z" fill="#FF7A3D" />
           <Path d="M17 30h18" stroke="#FFD23F" strokeWidth={4} />
           <Circle cx={26} cy={6} r={5} fill="#FF5FA2" />
         </>
@@ -42,8 +42,8 @@ export function ItemIcon({ id, size: s = 52 }: { id: string; size?: number }) {
       )}
       {id === 'lazo' && (
         <>
-          <Path d="M26 26L8 14v24z" fill="#7C5CFF" />
-          <Path d="M26 26l18-12v24z" fill="#7C5CFF" />
+          <Path d="M26 26L8 14v24z" fill="#FF7A3D" />
+          <Path d="M26 26l18-12v24z" fill="#FF7A3D" />
           <Circle cx={26} cy={26} r={6} fill="#5A3BD9" />
         </>
       )}
@@ -175,7 +175,7 @@ export function Wardrobe({ onClose }: { onClose: () => void }) {
         {item ? (
           <Button
             label={!owned ? `Comprar · ${item.price} monedas` : on ? 'Quitármelo' : 'Ponérmelo'}
-            colour={!owned && p.coins < item.price ? 'locked' : 'purple'}
+            colour={!owned && p.coins < item.price ? 'locked' : 'orange'}
             onPress={act}
             style={{ marginHorizontal: space.lg }}
           />
@@ -189,7 +189,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream, gap: space.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg },
   title: { flex: 1, fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
-  coins: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.white, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
+  coins: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
   coinsText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
   closet: { marginHorizontal: space.xl, height: 290, backgroundColor: WOOD, borderRadius: 26, padding: 10 },
   door: { position: 'absolute', top: 14, bottom: 14, width: 26, backgroundColor: WOOD_DARK, borderRadius: 10 },
@@ -198,15 +198,15 @@ const s = StyleSheet.create({
   says: { maxWidth: 240, marginBottom: space.xs },
   mirrorFloor: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 22, backgroundColor: '#F2D6B3' },
   tabs: { flexDirection: 'row', gap: space.xs, paddingHorizontal: space.lg },
-  tab: { paddingHorizontal: space.md, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.white },
+  tab: { paddingHorizontal: space.md, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.card },
   tabOn: { backgroundColor: colors.ink },
   tabText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   shelves: { paddingHorizontal: space.lg, gap: space.md, paddingBottom: space.md },
   shelfRow: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.sm },
   slot: { flex: 1, maxWidth: '31%', alignItems: 'center', gap: 4, paddingVertical: space.sm, borderRadius: radius.md, borderWidth: 2.5, borderColor: 'transparent' },
-  slotOn: { borderColor: candy.purple.top, backgroundColor: colors.white },
+  slotOn: { borderColor: candy.orange.top, backgroundColor: colors.card },
   shelf: { height: 10, borderRadius: 5, backgroundColor: WOOD, marginTop: 2 },
-  tag: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.purple.top },
+  tag: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.orange.top },
   price: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   priceText: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.ink },
 });

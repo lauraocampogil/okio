@@ -4,6 +4,7 @@ import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Gabarito_700Bold, Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito';
+import { GochiHand_400Regular } from '@expo-google-fonts/gochi-hand';
 import { Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { Pressable, Text, View } from 'react-native';
 import { ProgressProvider, useProgress } from '@/state/store';
@@ -63,7 +64,7 @@ function Gate() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Gabarito_700Bold, Gabarito_800ExtraBold, Inter_500Medium, Inter_600SemiBold });
+  const [loaded] = useFonts({ Gabarito_700Bold, Gabarito_800ExtraBold, Inter_500Medium, Inter_600SemiBold, GochiHand_400Regular });
   if (!loaded) return null;
   return (
     <ProgressProvider>

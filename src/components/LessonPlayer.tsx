@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Body, Button, Surface, Title } from './ui';
-import { Okio, OkioSays } from './Okio';
+import { Body, Button, Note, ScaleProgress, Surface, Title } from './ui';
+import { Okio, OkioPeek, OkioSays } from './Okio';
 import { BatteryIcon, CloseIcon } from './icons';
 import { MicButton } from './MicButton';
 import { isQuestion as asks, type Step } from '@/data/lessons';
@@ -95,9 +95,7 @@ export function LessonPlayer({
         <Pressable accessibilityRole="button" accessibilityLabel="Salir de la lección" onPress={onExit} hitSlop={12}>
           <CloseIcon size={26} color={colors.tabOff} />
         </Pressable>
-        <View style={styles.track} accessibilityLabel={`Paso ${i + 1} de ${steps.length}`}>
-          <View style={[styles.fill, { width: `${((i + (picked !== null ? 1 : 0)) / steps.length) * 100}%` }]} />
-        </View>
+        <ScaleProgress value={i + (picked !== null ? 1 : 0)} total={steps.length} style={{ flex: 1 }} />
         {usesBattery && (
           <View style={styles.battery} accessibilityLabel={`Batería social: ${p.battery}`}>
             <BatteryIcon color={candy.pink.top} />
@@ -227,8 +225,7 @@ export function LessonPlayer({
 
           {step.kind === 'tf' && (
             <View style={{ gap: space.xl }}>
-              <Text style={styles.kicker}>¿Verdad o mito?</Text>
-              <Title style={styles.prompt}>{step.statement}</Title>
+              <Ask kicker="¿Verdad o mito?" text={step.statement} picked={picked} right={right} note={pick(NOTES, i)} />
               <View style={styles.tfRow}>
                 {option('Verdad', 0, false)}
                 {option('Mito', 1, false)}
@@ -238,8 +235,7 @@ export function LessonPlayer({
 
           {step.kind === 'choice' && (
             <View style={{ gap: space.md }}>
-              <Text style={styles.kicker}>¿Qué harías?</Text>
-              <Title style={styles.prompt}>{step.prompt}</Title>
+              <Ask kicker="¿Qué harías?" text={step.prompt} picked={picked} right={right} note={pick(NOTES, i)} />
               {step.options.map((o, n) => option(o, n))}
             </View>
           )}
@@ -288,7 +284,7 @@ export function LessonPlayer({
                   {step.kind === 'tf' && step.source ? <Text style={styles.source}>{step.source}</Text> : null}
                 </View>
               </View>
-              <Button label="Seguir" colour={right ? 'purple' : 'pink'} onPress={next} />
+              <Button label="Seguir" colour={right ? 'orange' : 'pink'} onPress={next} />
             </View>
           ) : null
         ) : (
@@ -300,7 +296,7 @@ export function LessonPlayer({
                 </Pressable>
               </>
             ) : (
-              <Button label={step.kind === 'okio' ? 'Vamos' : step.kind === 'learn' ? 'Visto. A ver ejemplos' : step.kind === 'compare' ? 'A practicar' : step.kind === 'recap' ? 'Terminar' : 'Entendido'} colour="purple" onPress={next} />
+              <Button label={step.kind === 'okio' ? 'Vamos' : step.kind === 'learn' ? 'Visto. A ver ejemplos' : step.kind === 'compare' ? 'A practicar' : step.kind === 'recap' ? 'Terminar' : 'Entendido'} colour="orange" onPress={next} />
             )}
           </View>
         ))}
@@ -313,45 +309,47 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
   close: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.muted },
   track: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.creamDeep, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 7, backgroundColor: candy.purple.top },
+  fill: { height: '100%', borderRadius: 7, backgroundColor: candy.orange.top },
   battery: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   batteryText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
   body: { padding: space.xl, paddingBottom: space.xl * 2, flexGrow: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.xl },
   tc: { textAlign: 'center' },
   bigSays: { maxWidth: 300 },
-  kicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.purple.edge },
+  kicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.edge },
   ideaText: { fontSize: size.lg, lineHeight: size.lg * 1.45 },
   prompt: { fontSize: size.xl - 2, lineHeight: (size.xl - 2) * 1.25 },
   tfRow: { flexDirection: 'row', gap: space.md },
-  option: { padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.creamDeep },
-  chip: { flexGrow: 1, paddingVertical: space.lg, paddingHorizontal: space.lg, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.creamDeep, alignItems: 'center' },
+  askTop: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end', gap: space.sm, paddingRight: space.lg },
+  ask: { backgroundColor: colors.card, borderRadius: radius.lg, borderTopRightRadius: 6, padding: space.lg, gap: space.xs },
+  option: { padding: space.lg, borderRadius: radius.lg, borderBottomRightRadius: 6, backgroundColor: colors.cream, borderWidth: 2, borderColor: colors.creamDeep },
+  chip: { flexGrow: 1, paddingVertical: space.lg, paddingHorizontal: space.lg, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.creamDeep, alignItems: 'center' },
   optionRight: { borderColor: candy.lime.edge, backgroundColor: '#F1FCD9' },
   optionWrong: { borderColor: candy.pink.edge, backgroundColor: '#FFE6F0' },
   optionDim: { opacity: 0.5 },
   optionText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
   chipText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, textAlign: 'center' },
   sentence: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.4 },
-  blank: { color: candy.purple.top },
+  blank: { color: candy.orange.top },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   intro: { fontSize: size.md, lineHeight: size.md * 1.5, color: colors.inkSoft },
   cardBad: { backgroundColor: '#FFF0F5' },
   cardGood: { backgroundColor: '#F2FADF' },
   tag: { fontFamily: fonts.bodyBold, fontSize: size.sm },
-  slots: { minHeight: 64, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center', backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, borderWidth: 2.5, borderColor: 'transparent' },
+  slots: { minHeight: 64, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, borderWidth: 2.5, borderColor: 'transparent' },
   slotHint: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   pieces: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   piecePlaced: { backgroundColor: colors.creamDeep, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
   pieceUsed: { backgroundColor: colors.creamDeep },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: candy.purple.top, color: colors.white, textAlign: 'center', lineHeight: 28, fontFamily: fonts.displayBold, fontSize: size.sm, overflow: 'hidden' },
+  stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: candy.orange.top, color: colors.ink, textAlign: 'center', lineHeight: 28, fontFamily: fonts.displayBold, fontSize: size.sm, overflow: 'hidden' },
   stepText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.4, paddingTop: 3 },
   tick: { width: 28, height: 28, borderRadius: 14, backgroundColor: candy.lime.top, alignItems: 'center', justifyContent: 'center' },
   tickText: { fontFamily: fonts.displayBold, fontSize: size.sm, color: candy.lime.on },
   msg: { maxWidth: '86%', paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.lg },
-  msgThem: { alignSelf: 'flex-start', backgroundColor: colors.white, borderBottomLeftRadius: 6 },
-  msgYou: { alignSelf: 'flex-end', backgroundColor: candy.purple.top, borderBottomRightRadius: 6 },
+  msgThem: { alignSelf: 'flex-start', backgroundColor: colors.card, borderBottomLeftRadius: 6 },
+  msgYou: { alignSelf: 'flex-end', backgroundColor: candy.orange.top, borderBottomRightRadius: 6 },
   msgText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.35 },
   reply: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },
   feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -367,7 +365,30 @@ const styles = StyleSheet.create({
   skipText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },
 });
 
-/** A tiny chat: their lines on the left (white), yours on the right (purple). */
+/** Okio's little asides, handwritten next to a question. */
+const NOTES = ['sin presión. bueno, un poco', 'yo fallé esta 3 veces', 'piénsalo. o no, tú mismo', 'pista: no es la rara', 'respira. es solo una app'];
+
+/**
+ * A question as Okio's chat message: a cream bubble with Okio peeking over its top edge.
+ * He ducks behind it when you get it wrong and pops up happy when you get it right.
+ */
+function Ask({ kicker, text, picked, right, note }: { kicker: string; text: string; picked: number | null; right: boolean; note: string }) {
+  const face = picked === null ? 'bored' : right ? 'happy' : 'scared';
+  return (
+    <View>
+      <View style={styles.askTop}>
+        <Note text={note} tilt={-4} arrow="right" style={{ marginBottom: 6, flexShrink: 1 }} />
+        <OkioPeek size={112} face={face} hidden={picked !== null && !right} />
+      </View>
+      <View style={styles.ask}>
+        <Text style={styles.kicker}>{kicker}</Text>
+        <Title style={styles.prompt}>{text}</Title>
+      </View>
+    </View>
+  );
+}
+
+/** A tiny chat: their lines on the left (cream), yours on the right (orange). */
 function Chat({ lines }: { lines: ({ them: string; you?: undefined } | { you: string; them?: undefined })[] }) {
   return (
     <View style={{ gap: space.sm }}>
@@ -378,7 +399,7 @@ function Chat({ lines }: { lines: ({ them: string; you?: undefined } | { you: st
           </View>
         ) : (
           <View key={n} style={[styles.msg, styles.msgYou]}>
-            <Text style={[styles.msgText, { color: colors.white }]}>{m.you}</Text>
+            <Text style={styles.msgText}>{m.you}</Text>
           </View>
         ),
       )}

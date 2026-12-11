@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LessonNode, NODE_SIZE } from '@/components/LessonNode';
 import { Okio, OkioSays } from '@/components/Okio';
-import { StatPill, Surface } from '@/components/ui';
+import { Note, StatPill, Surface } from '@/components/ui';
 import { ScaleBadge } from '@/components/ScaleBadge';
 import { BatteryIcon, CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonState, worlds } from '@/data/worlds';
@@ -110,6 +110,13 @@ export default function RouteScreen() {
           ),
         )}
 
+        {/* one of Okio's handwritten notes, on the other side of the current lesson */}
+        {!allDone && (
+          <View pointerEvents="none" style={[styles.note, { top: here.y * k + 44, left: Math.max(space.sm, Math.min(width - 130 - space.sm, here.x * k - 65)) }]}>
+            <Note text={'empieza aquí.\nno mañana. aquí.'} tilt={-4} arrow="up" />
+          </View>
+        )}
+
         {/* Okio waits next to the current lesson and talks to you */}
         <View pointerEvents="box-none" style={[styles.okio, { top: here.y * k - 96, left: okioX }]}>
           <Okio pose="wave" size={104} wearing={p.wearing} />
@@ -129,18 +136,18 @@ export default function RouteScreen() {
           <StatPill label="Días sin esconderte" value={p.streak} icon={<FlameIcon color={p.lastActiveDay ? candy.okio.top : colors.muted} />} />
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={`Mundo ${worldOnScreen + 1}: ${world.name}. Cambiar de mundo`} onPress={() => router.push({ pathname: '/worlds', params: { from: String(worldOnScreen) } })}>
-          <Surface colour={world.colour} rounded={radius.pill} faceStyle={styles.banner}>
+          <Surface colour="ink" rounded={radius.pill} faceStyle={styles.banner}>
             <View style={styles.bannerRow}>
-              <ScaleBadge number={worldOnScreen + 1} colour={world.colour} />
+              <ScaleBadge number={worldOnScreen + 1} colour="orange" />
               <View style={styles.bannerText}>
-                <Text style={[styles.bannerKicker, { color: candy[world.colour].on }]} numberOfLines={1}>
+                <Text style={[styles.bannerKicker, { color: candy.ink.on }]} numberOfLines={1}>
                   {world.skill}
                 </Text>
-                <Text style={[styles.bannerTitle, { color: candy[world.colour].on }]} numberOfLines={1} adjustsFontSizeToFit>
+                <Text style={[styles.bannerTitle, { color: candy.ink.on }]} numberOfLines={1} adjustsFontSizeToFit>
                   {world.name}
                 </Text>
               </View>
-              <Text style={[styles.chevron, { color: candy[world.colour].on }]}>⌄</Text>
+              <Text style={[styles.chevron, { color: candy.ink.on }]}>⌄</Text>
             </View>
           </Surface>
         </Pressable>
@@ -152,6 +159,7 @@ export default function RouteScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   node: { position: 'absolute' },
+  note: { position: 'absolute', width: 130 },
   okio: { position: 'absolute', width: 104, height: 112 },
   says: { position: 'absolute', bottom: 112 },
   sign: { position: 'absolute', left: space.xl, right: space.xl, alignItems: 'center' },

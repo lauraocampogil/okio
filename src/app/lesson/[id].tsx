@@ -45,7 +45,7 @@ export default function LessonSheet() {
           Desbloquea {left === 1 ? 'la lección anterior' : `las ${left} lecciones anteriores`} para abrir esta.
         </Text>
         <View style={styles.spacer} />
-        <Button label="Vale" colour="purple" onPress={() => router.back()} style={styles.full} />
+        <Button label="Vale" colour="orange" onPress={() => router.back()} style={styles.full} />
       </View>
     );
 
@@ -76,7 +76,7 @@ export default function LessonSheet() {
       ) : (
         <Button
           label={state === 'done' ? 'Otra vez, por si acaso' : 'Vale, vamos. Qué remedio.'}
-          colour="purple"
+          colour="orange"
           onPress={() => router.replace({ pathname: '/play/[id]', params: { id: lesson.id } })}
           style={styles.full}
         />

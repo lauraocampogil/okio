@@ -91,11 +91,11 @@ export default function MissionsScreen() {
             <Text style={styles.heroOkio}>{hero ? 'Fuera del móvil. Ahí es donde se nota.' : 'Yo te espero aquí. Hecho bola.'}</Text>
           </View>
           {hero ? (
-            <Button label={`Lo he hecho · +${REWARD.mission}`} colour="purple" onPress={() => finishMission(hero.id)} />
+            <Button label={`Lo he hecho · +${REWARD.mission}`} colour="orange" onPress={() => finishMission(hero.id)} />
           ) : dareToday && !dareToday.done ? (
-            <Button label={`Lo he hecho · +${REWARD.dare}`} colour="purple" onPress={finishDare} />
+            <Button label={`Lo he hecho · +${REWARD.dare}`} colour="orange" onPress={finishDare} />
           ) : (
-            <Button label="Ir al camino" colour="purple" onPress={() => router.navigate('/')} />
+            <Button label="Ir al camino" colour="orange" onPress={() => router.navigate('/')} />
           )}
           {hero ? <Text style={styles.heroNote}>También te llena la batería social.</Text> : null}
         </View>
@@ -216,36 +216,36 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: space.lg, gap: space.md },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.xs },
-  hero: { backgroundColor: colors.white, borderRadius: radius.xl, padding: space.xl, gap: space.md },
-  heroKicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.purple.top },
+  hero: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.xl, gap: space.md },
+  heroKicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.top },
   heroText: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.3 },
   heroFoot: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   heroOkio: { flex: 1, fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   heroNote: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center', marginTop: -space.xs },
   link: { alignSelf: 'center', padding: space.xs },
-  linkText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.purple.top },
-  smallCard: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  linkText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.top },
+  smallCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md },
   smallBtn: { backgroundColor: colors.creamDeep, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, alignSelf: 'flex-start' },
   smallBtnText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   tiles: { flexDirection: 'row', gap: space.md },
-  tile: { flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.xs, alignItems: 'flex-start' },
+  tile: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.xs, alignItems: 'flex-start' },
   tileTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
   tileText: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   dareIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: candy.pink.top, alignItems: 'center', justifyContent: 'center' },
   dareMark: { fontFamily: fonts.displayBold, fontSize: 30, color: colors.white },
-  rowCard: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  rowCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md },
   rowHead: { flexDirection: 'row', justifyContent: 'space-between' },
   rowTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
   rowValue: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },
   rowSub: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
-  rowAction: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.purple.top },
-  claim: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.purple.top },
+  rowAction: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.top },
+  claim: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.top },
   mission: { flex: 1, fontFamily: fonts.body, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.4 },
   small: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted, textAlign: 'center' },
   season: { height: 10, borderRadius: 5, backgroundColor: colors.creamDeep, overflow: 'hidden' },
   seasonFill: { height: '100%', backgroundColor: candy.pink.top, borderRadius: 5 },
   rewards: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  reward: { paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.white, gap: 2 },
+  reward: { paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.card, gap: 2 },
   rewardOn: { backgroundColor: candy.lime.top },
   rewardClaimed: { opacity: 0.5 },
   rewardDay: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },

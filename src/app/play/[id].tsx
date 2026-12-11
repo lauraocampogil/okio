@@ -37,7 +37,7 @@ export default function Play() {
     return (
       <View style={[styles.screen, styles.centre, { paddingTop: insets.top }]}>
         <Title>Esta lección todavía está en el horno.</Title>
-        <Button label="Volver" colour="purple" onPress={() => router.back()} />
+        <Button label="Volver" colour="orange" onPress={() => router.back()} />
       </View>
     );
   }
@@ -99,7 +99,7 @@ export default function Play() {
           )}
         </View>
         {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/misiones')} style={styles.full} />}
-        <Button label="Seguir con el camino" colour="purple" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
+        <Button label="Seguir con el camino" colour="orange" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
       </View>
     );
   }

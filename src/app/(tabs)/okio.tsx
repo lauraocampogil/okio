@@ -113,7 +113,7 @@ export default function OkioHouse() {
               <Text style={styles.small}>{stage.next ? `${p.xp}/${stage.next.xp} XP` : 'Nivel máximo'}</Text>
             </View>
             <View style={styles.meter}>
-              <View style={[styles.meterFill, { width: `${stage.next ? Math.min(100, ((p.xp - stage.xp) / (stage.next.xp - stage.xp)) * 100) : 100}%`, backgroundColor: candy.purple.top }]} />
+              <View style={[styles.meterFill, { width: `${stage.next ? Math.min(100, ((p.xp - stage.xp) / (stage.next.xp - stage.xp)) * 100) : 100}%`, backgroundColor: candy.orange.top }]} />
             </View>
           </View>
 
@@ -139,7 +139,7 @@ export default function OkioHouse() {
                     <TextInput value={note} onChangeText={setNote} placeholder="¿Algo que quieras contarle? (opcional)" placeholderTextColor={colors.muted} style={styles.input} maxLength={140} />
                     <Button
                       label="Contarle a Okio"
-                      colour="purple"
+                      colour="orange"
                       onPress={() => {
                         checkIn(pickMood, note.trim());
                         setLine(moods.find((m) => m.n === pickMood)?.okio ?? null);
@@ -218,10 +218,10 @@ function Room() {
       <Rect x={232} y={162} width={120} height={6} fill="#FFFFFF" />
       {/* lamp */}
       <Rect x={44} y={210} width={6} height={120} fill="#7A6F8F" />
-      <Path d="M22 210 L72 210 L60 172 L34 172 Z" fill="#FF8FC4" />
+      <Path d="M22 210 L72 210 L60 172 L34 172 Z" fill="#FF7A3D" />
       {/* rug */}
-      <Ellipse cx={195} cy={380} rx={140} ry={28} fill="#B9A8F0" />
-      <Ellipse cx={195} cy={380} rx={104} ry={18} fill="#D6CCF7" />
+      <Ellipse cx={195} cy={380} rx={140} ry={28} fill="#2A2140" opacity={0.9} />
+      <Ellipse cx={195} cy={380} rx={104} ry={18} fill="#3A3054" />
     </Svg>
   );
 }
@@ -237,12 +237,12 @@ const styles = StyleSheet.create({
   meterFill: { height: '100%', borderRadius: 6 },
   moods: { flexDirection: 'row', justifyContent: 'space-between' },
   mood: { alignItems: 'center', padding: space.xs, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent', width: '19%' },
-  moodOn: { borderColor: candy.purple.top, backgroundColor: '#F3EEFF' },
+  moodOn: { borderColor: candy.orange.top, backgroundColor: '#FFF4EC' },
   moodFace: { fontSize: 28 },
   moodLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.inkSoft },
   input: { backgroundColor: colors.cream, borderRadius: radius.md, padding: space.md, fontFamily: fonts.body, fontSize: size.md, color: colors.ink },
   actions: { flexDirection: 'row', gap: space.md },
-  action: { flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, gap: 2, boxShadow: '0px 6px 16px rgba(30,21,48,0.08)' },
+  action: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, gap: 2 },
   actionIcon: { fontSize: 28 },
   actionTitle: { fontFamily: fonts.displayBold, fontSize: size.sm, color: colors.ink },
   body: { padding: space.lg, gap: space.md },
@@ -255,22 +255,22 @@ const styles = StyleSheet.create({
   bar: { width: 14, height: 22, borderRadius: 4, backgroundColor: colors.creamDeep },
   awayBox: { alignItems: 'center', gap: space.xs, marginTop: space.xl },
   dock: { flexDirection: 'row', gap: space.md },
-  dockItem: { flex: 1, backgroundColor: colors.white, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
+  dockItem: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
   dockReady: { backgroundColor: '#EEF9D9' },
   dockTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
   dockSub: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
   dockCost: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
   rowCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.creamDeep, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
   pillText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   section: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, marginTop: space.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  item: { width: '47%', backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, alignItems: 'center', gap: space.xs, borderWidth: 2, borderColor: 'transparent', boxShadow: '0px 6px 16px rgba(30,21,48,0.08)' },
-  itemOn: { borderColor: candy.purple.top },
+  item: { width: '47%', backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, alignItems: 'center', gap: space.xs, borderWidth: 2, borderColor: 'transparent' },
+  itemOn: { borderColor: candy.orange.top },
   preview: { width: 78, height: 78 },
   itemName: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, textAlign: 'center' },
-  itemPrice: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.purple.edge },
-  pack: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, boxShadow: '0px 6px 16px rgba(30,21,48,0.08)' },
-  price: { fontFamily: fonts.displayBold, fontSize: size.md, color: candy.purple.edge },
+  itemPrice: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.orange.edge },
+  pack: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg },
+  price: { fontFamily: fonts.displayBold, fontSize: size.md, color: candy.orange.edge },
 });

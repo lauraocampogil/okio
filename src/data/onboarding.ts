@@ -25,7 +25,7 @@ export const styles = {
   },
   brujula: {
     name: 'La brújula',
-    colour: 'purple',
+    colour: 'orange',
     line: 'Vas al grano. Sabes lo que quieres y lo explicas claro.',
     strength: 'Convencer con argumentos y llegar a acuerdos.',
     challenge: 'Ir más despacio y cuidar el lado emocional.',

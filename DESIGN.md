@@ -88,3 +88,14 @@ Types: true or myth, what would you do, complete the sentence, and one line to s
 - Hierarchy first (Hick's law): one main action per screen, fewer choices visible at once.
 - Worlds: toon shading and a warm brown outline (#6E4637) on trees, rocks, clouds and landmarks, the same line as Okio's drawing. Tufts, flowers and pebbles give each world life.
 - Lessons teach one technique each: technique card (3 steps + example chat), chat-style scenes to apply it, why it works, say it out loud, recap.
+
+## Okio orange (Dec 2026)
+
+- **Mascot:** flat vector pangolin in `src/components/okioArt.ts` (body) + face drawn in `Okio.tsx`. Colours: body #FF7A3D, scales #EC5F22 / #D94E15, cream #FFE9D6, ink #2A2140. Curled ball = scalloped ball with a spiral.
+- **Colour:** Okio orange is the only action colour (buttons, progress, current lesson). Text on orange is ink. Screens are white; surfaces are belly cream #FFF4EC. Lime = right, pink = wrong, yellow = coins.
+- **Buttons:** orange pill with a solid ink shadow set down-right (3, 4); pressing pushes it onto the shadow. No blur shadows anywhere.
+- **Okio's four signatures:**
+  1. Scales: lessons on the map are scales, progress fills scale by scale, the world number sits on a scale.
+  2. Chat bubbles: cards and answers have one small "message" corner; Okio's questions are his messages, your answers are your replies.
+  3. Okio peeks: `OkioPeek` sits on the top edge of a card; he ducks when you fail and pops up happy when you get it right.
+  4. Handwritten notes: `Note` (Gochi Hand), slightly tilted sarcastic asides with a scribbled arrow.

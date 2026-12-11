@@ -116,7 +116,7 @@ export const worlds: World[] = [
     id: 'montana',
     name: 'La montaña de la persuasión',
     skill: 'Convencer sin manipular (mucho)',
-    colour: 'purple',
+    colour: 'orange',
     look: { ground: '#B9A8F0', groundSide: '#8C78D6', terrace: ['#CFC2F7', '#A893EA', '#F1EEFF'], path: '#FFFFFF', prop: 'pine', propColours: ['#4E6FB8', '#5A3F7A'], boss: 'peak', sky: '#C7B8FF' },
     lessons: [
       L('montana-1', 'Entender antes de convencer', 'Nadie cambia de opinión porque le grites. Ni siquiera yo, y soy muy razonable.', 'Pregunta a alguien por qué piensa lo que piensa, sin rebatir.'),
@@ -136,7 +136,7 @@ export const worlds: World[] = [
     name: 'La ciudad del networking',
     skill: 'Hacer contactos sin repartir tarjetas como loco',
     colour: 'okio',
-    look: { ground: '#F7C6D9', groundSide: '#D894B2', terrace: ['#FBD9E6', '#EFA9C6', '#FFF1F6'], path: '#FFFFFF', prop: 'building', propColours: ['#7C5CFF', '#FF8FC4'], boss: 'tower', sky: '#FFC9DE' },
+    look: { ground: '#F7C6D9', groundSide: '#D894B2', terrace: ['#FBD9E6', '#EFA9C6', '#FFF1F6'], path: '#FFFFFF', prop: 'building', propColours: ['#FF7A3D', '#FF8FC4'], boss: 'tower', sky: '#FFC9DE' },
     lessons: [
       L('ciudad-1', 'Qué es el networking (y qué no)', 'No es pedir trabajo a desconocidos. Es hacer amigos con intereses en común.', 'Escribe a alguien con quien hace tiempo que no hablas.'),
       L('ciudad-2', 'Entrar en un evento sin conocer a nadie', 'Busca a la persona sola junto a la comida. Somos los más majos.', 'Ve a un evento y habla con una persona sola.'),

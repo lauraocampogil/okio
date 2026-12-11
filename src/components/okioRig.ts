@@ -2,17 +2,17 @@ import type { Pose } from './Okio';
 
 /**
  * Where things sit on Okio, in a 1000×1000 box (the body image is square, drawn with resizeMode contain).
- * The eyes match the face drawn in Okio.tsx (FACE), so glasses always land on them.
+ * The eyes match EYES in okioArt.ts (200 box × 5), so glasses always land on them.
  */
 const blob = {
   w: 1000,
   h: 1000,
   eyes: [
-    [345, 445, 90, 50],
-    [565, 445, 90, 50],
+    [505, 395, 110, 110],
+    [695, 395, 90, 90],
   ] as [number, number, number, number][],
-  hat: [500, 110] as [number, number],
-  neck: [500, 720, 520] as [number, number, number],
+  hat: [640, 250] as [number, number],
+  neck: [640, 655, 300] as [number, number, number],
   tilt: 0,
 };
 

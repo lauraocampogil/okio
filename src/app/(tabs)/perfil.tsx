@@ -31,7 +31,7 @@ export default function Profile() {
 
   const stats = [
     { label: 'Días sin esconderte', value: p.streak, icon: <FlameIcon size={22} color={candy.pink.top} /> },
-    { label: 'Mejor racha', value: p.bestStreak, icon: <FlameIcon size={22} color={candy.purple.top} /> },
+    { label: 'Mejor racha', value: p.bestStreak, icon: <FlameIcon size={22} color={candy.orange.top} /> },
     { label: 'Lecciones', value: p.lessonsDone.length, icon: <CheckIcon size={22} color={candy.lime.edge} /> },
     { label: 'Misiones reales', value: p.missionsDone.length, icon: <MissionIcon size={22} color={candy.yellow.edge} /> },
     { label: 'Monedas ganadas', value: p.coinsEarned, icon: <CoinIcon size={22} /> },
@@ -106,7 +106,7 @@ export default function Profile() {
           <Text style={styles.text}>Invita a tus amigos para hacer misiones juntos, retaros en duelos y ver vuestras rachas.</Text>
           <Button
             label="Invitar amigos"
-            colour="purple"
+            colour="orange"
             onPress={() => Share.share({ message: 'Estoy aprendiendo a hablar con humanos con Okio. Únete y hacemos misiones juntos.' }).catch(() => {})}
           />
         </Surface>
@@ -139,15 +139,15 @@ const styles = StyleSheet.create({
   dayCol: { alignItems: 'center', gap: 4 },
   dot: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.creamDeep, alignItems: 'center', justifyContent: 'center' },
   dotOn: { backgroundColor: candy.okio.top },
-  dotToday: { borderWidth: 3, borderColor: candy.purple.top },
+  dotToday: { borderWidth: 3, borderColor: candy.orange.top },
   dayLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  stat: { width: '30%', flexGrow: 1, backgroundColor: colors.white, borderRadius: radius.lg, padding: space.md, gap: 4 },
+  stat: { width: '30%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, gap: 4 },
   statTop: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statValue: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
   statLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   section: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, marginTop: space.md },
   okioRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  setting: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', justifyContent: 'space-between' },
+  setting: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', justifyContent: 'space-between' },
   settingText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
 });

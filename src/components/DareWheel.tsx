@@ -9,7 +9,7 @@ import { REWARD } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 const SEG = dares.length;
-const COLOURS = [candy.purple.top, candy.pink.top, candy.lime.top, candy.yellow.top, '#8FC7FF'];
+const COLOURS = [candy.orange.top, candy.pink.top, candy.lime.top, candy.yellow.top, '#8FC7FF'];
 const TEXT_ON = [colors.white, colors.white, colors.ink, colors.ink, colors.ink];
 const R = 140;
 
@@ -96,7 +96,7 @@ export function DareWheel({ onPick, onClose }: { onPick: (id: string) => void; o
                 <Okio pose="wave" size={64} face="sarcastic" />
                 <OkioSays text={`Si lo haces, +${REWARD.dare} monedas. Si no, te miro con decepción.`} tail="left" style={{ flex: 1 }} />
               </View>
-              <Button label="Va, me atrevo" colour="purple" onPress={onClose} />
+              <Button label="Va, me atrevo" colour="orange" onPress={onClose} />
             </View>
           </View>
         ) : null}
@@ -114,7 +114,7 @@ const s = StyleSheet.create({
   hubText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.white },
   later: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.white, opacity: 0.8 },
   popWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(30, 21, 48, 0.4)', justifyContent: 'center', padding: space.lg },
-  pop: { backgroundColor: colors.white, borderRadius: radius.xl, padding: space.xl, gap: space.md },
+  pop: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.xl, gap: space.md },
   popKicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.pink.edge },
   popText: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, lineHeight: size.lg * 1.35 },
   popOkio: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

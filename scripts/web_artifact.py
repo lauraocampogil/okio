@@ -35,7 +35,7 @@ if "claude:search" not in s:
 open(p, "w", encoding="utf-8").write(s)
 
 # drop font weights the app never loads
-used = {"Gabarito_700Bold", "Gabarito_800ExtraBold", "Inter_500Medium", "Inter_600SemiBold"}
+used = {"Gabarito_700Bold", "Gabarito_800ExtraBold", "Inter_500Medium", "Inter_600SemiBold", "GochiHand_400Regular"}
 for root, _, files in os.walk(f"{out}/assets"):
     for f in files:
         if f.endswith(".ttf") and f.split(".")[0] not in used:

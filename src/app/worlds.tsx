@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg },
   title: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
   close: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink, opacity: 0.6 },
-  card: { backgroundColor: colors.white, borderRadius: radius.xl, overflow: 'hidden', },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, overflow: 'hidden', },
   info: { padding: space.lg, gap: 4 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   name: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },

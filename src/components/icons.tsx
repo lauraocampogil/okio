@@ -156,7 +156,7 @@ export function BackpackIcon({ size = 40 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
       <Path d="M14 9a6 6 0 0 1 12 0" stroke="#5A3BD9" strokeWidth={3} fill="none" strokeLinecap="round" />
-      <Rect x={7} y={9} width={26} height={27} rx={9} fill="#7C5CFF" />
+      <Rect x={7} y={9} width={26} height={27} rx={9} fill="#FF7A3D" />
       <Rect x={11} y={21} width={18} height={11} rx={4} fill="#5A3BD9" />
       <Rect x={18} y={19} width={4} height={6} rx={2} fill="#FFD23F" />
       <Rect x={10} y={13} width={20} height={4} rx={2} fill="#9E85FF" />

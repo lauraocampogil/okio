@@ -211,7 +211,7 @@ export default function Onboarding() {
       </ScrollView>
       {cta ? (
         <View style={{ paddingHorizontal: space.lg }}>
-          <Button label={cta} colour={canGo ? 'purple' : 'locked'} onPress={() => canGo && next()} />
+          <Button label={cta} colour={canGo ? 'orange' : 'locked'} onPress={() => canGo && next()} />
         </View>
       ) : null}
     </View>
@@ -221,7 +221,7 @@ export default function Onboarding() {
 function Choice({ label, sub, on, onPress }: { label: string; sub?: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[s.choice, on && s.choiceOn]}>
-      <Text style={[s.choiceText, on && { color: candy.purple.edge }]}>{label}</Text>
+      <Text style={[s.choiceText, on && { color: candy.orange.edge }]}>{label}</Text>
       {sub ? <Text style={s.choiceSub}>{sub}</Text> : null}
     </Pressable>
   );
@@ -303,16 +303,16 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingBottom: space.md },
   track: { flex: 1, height: 12, borderRadius: 6, backgroundColor: colors.creamDeep, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: candy.purple.top, borderRadius: 6 },
+  fill: { height: '100%', backgroundColor: candy.orange.top, borderRadius: 6 },
   body: { paddingHorizontal: space.lg, paddingBottom: space.xl, gap: space.lg, flexGrow: 1 },
   okioRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   says: { flex: 1, minWidth: 180 },
   hello: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
   saysBig: { maxWidth: 300 },
-  input: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, fontFamily: fonts.bodyBold, fontSize: size.lg, color: colors.ink, borderWidth: 2, borderColor: colors.creamDeep },
+  input: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, fontFamily: fonts.bodyBold, fontSize: size.lg, color: colors.ink, borderWidth: 2, borderColor: colors.creamDeep },
   q: { fontSize: size.xl - 2, marginBottom: space.xs },
-  choice: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, borderWidth: 2, borderColor: colors.creamDeep, gap: 2 },
-  choiceOn: { borderColor: candy.purple.top, backgroundColor: '#F3EEFF' },
+  choice: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, borderWidth: 2, borderColor: colors.creamDeep, gap: 2 },
+  choiceOn: { borderColor: candy.orange.top, backgroundColor: '#F3EEFF' },
   choiceText: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
   choiceSub: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   card: { padding: space.xl, gap: space.md },
@@ -322,15 +322,15 @@ const s = StyleSheet.create({
   cardRow: { gap: 2 },
   cardLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, opacity: 0.8 },
   cardText: { fontFamily: fonts.bodyBold, fontSize: size.md },
-  paper: { alignSelf: 'stretch', backgroundColor: colors.white, borderRadius: radius.lg, padding: space.xl, gap: space.md },
+  paper: { alignSelf: 'stretch', backgroundColor: colors.card, borderRadius: radius.lg, padding: space.xl, gap: space.md },
   paperText: { fontFamily: fonts.display, fontSize: size.lg, lineHeight: size.lg * 1.45, color: colors.ink },
   signLine: { borderBottomWidth: 2, borderColor: colors.creamDeep, borderStyle: 'dashed', height: 40, justifyContent: 'flex-end', marginTop: space.sm },
-  signature: { fontFamily: fonts.displayBold, fontSize: size.xl, color: candy.purple.top, transform: [{ rotate: '-4deg' }], marginBottom: 2 },
+  signature: { fontFamily: fonts.displayBold, fontSize: size.xl, color: candy.orange.top, transform: [{ rotate: '-4deg' }], marginBottom: 2 },
   signLabel: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   holdWrap: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center' },
-  holdCore: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  holdCore: { width: 92, height: 92, borderRadius: 46, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   holdText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted, minHeight: 20 },
-  simu: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  simu: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   simuRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   simuNum: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.creamDeep, textAlign: 'center', lineHeight: 30, fontFamily: fonts.displayBold, fontSize: size.sm, color: colors.ink, overflow: 'hidden' },
   simuText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },

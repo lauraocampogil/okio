@@ -104,7 +104,7 @@ export function Paywall({ onDone }: { onDone: () => void }) {
                 <View style={[s.radio, on && s.radioOn]}>{on ? <View style={s.radioDot} /> : null}</View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.planName}>{p.name}</Text>
-                  {p.note ? <Text style={[s.planNote, p.id === 'week' && { color: candy.purple.top }]}>{p.note}</Text> : null}
+                  {p.note ? <Text style={[s.planNote, p.id === 'week' && { color: candy.orange.top }]}>{p.note}</Text> : null}
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={s.planPrice}>{prices[p.id] ?? p.price}</Text>
@@ -129,7 +129,7 @@ export function Paywall({ onDone }: { onDone: () => void }) {
             ].map(([d, t], n) => (
               <View key={d} style={s.tlRow}>
                 <View style={s.tlRail}>
-                  <View style={[s.tlDot, n === 0 && { backgroundColor: candy.purple.top }]} />
+                  <View style={[s.tlDot, n === 0 && { backgroundColor: candy.orange.top }]} />
                   {n < 2 ? <View style={s.tlLine} /> : null}
                 </View>
                 <View style={{ flex: 1, paddingBottom: n < 2 ? space.md : 0 }}>
@@ -145,7 +145,7 @@ export function Paywall({ onDone }: { onDone: () => void }) {
       <View style={s.bottom}>
         <Text style={s.honest}>{honest}</Text>
         {note ? <Text style={s.honest}>{note}</Text> : null}
-        <Button label={busy ? 'Un momento…' : cta} colour="purple" onPress={subscribe} />
+        <Button label={busy ? 'Un momento…' : cta} colour="orange" onPress={subscribe} />
         <Pressable accessibilityRole="button" onPress={skip} style={s.free}>
           <Text style={s.freeText}>Seguir con la versión gratis</Text>
         </Pressable>
@@ -177,31 +177,31 @@ const s = StyleSheet.create({
   sub: { fontFamily: fonts.body, fontSize: size.md, color: colors.muted },
   perks: { gap: space.md },
   perk: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  perkIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  perkIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   perkTitle: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
   perkSub: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.lg,
     paddingVertical: space.md + 2,
     paddingHorizontal: space.lg,
     borderWidth: 2.5,
     borderColor: 'transparent',
   },
-  planOn: { borderColor: candy.purple.top },
+  planOn: { borderColor: candy.orange.top },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5, borderColor: colors.creamDeep, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: candy.purple.top },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: candy.purple.top },
+  radioOn: { borderColor: candy.orange.top },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: candy.orange.top },
   planName: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
   planNote: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   planPrice: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
   planPer: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
-  badge: { position: 'absolute', top: -11, right: space.lg, backgroundColor: candy.purple.top, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 3 },
+  badge: { position: 'absolute', top: -11, right: space.lg, backgroundColor: candy.orange.top, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 3 },
   badgeText: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.white },
-  timeline: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg },
+  timeline: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg },
   tlRow: { flexDirection: 'row', gap: space.md },
   tlRail: { alignItems: 'center', width: 14 },
   tlDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.creamDeep, marginTop: 3 },

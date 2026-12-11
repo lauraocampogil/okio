@@ -168,7 +168,7 @@ function Toggle({ label, sub, on, onChange }: { label: string; sub?: string; on:
         <Text style={s.label}>{label}</Text>
         {sub ? <Text style={s.sub}>{sub}</Text> : null}
       </View>
-      <Switch value={on} onValueChange={onChange} trackColor={{ true: candy.purple.top, false: colors.creamDeep }} thumbColor={colors.white} {...({ activeThumbColor: colors.white } as object)} />
+      <Switch value={on} onValueChange={onChange} trackColor={{ true: candy.orange.top, false: colors.creamDeep }} thumbColor={colors.white} {...({ activeThumbColor: colors.white } as object)} />
     </View>
   );
 }
@@ -179,7 +179,7 @@ const s = StyleSheet.create({
   title: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
   body: { paddingHorizontal: space.lg, gap: space.lg },
   group: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.8, paddingHorizontal: space.sm },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, overflow: 'hidden' },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden' },
   divider: { height: 1, backgroundColor: colors.creamDeep, marginLeft: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 52 },
   label: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
@@ -193,11 +193,11 @@ const s = StyleSheet.create({
   stepText: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
   chips: { flexDirection: 'row', gap: space.xs },
   chip: { paddingHorizontal: space.sm + 2, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.creamDeep },
-  chipOn: { backgroundColor: candy.purple.top },
+  chipOn: { backgroundColor: candy.orange.top },
   chipText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5, borderColor: colors.creamDeep, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: candy.purple.top },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: candy.purple.top },
+  radioOn: { borderColor: candy.orange.top },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: candy.orange.top },
   msg: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, textAlign: 'center' },
   version: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center' },
 });
