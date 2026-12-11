@@ -85,6 +85,8 @@ export type Progress = {
   decor: Partial<Record<DecorSlot, string>>;
   /** When he last played the ant game (coins at most once every 30 min). */
   lastPlay: number;
+  /** Best score per practice conversation (0–100). */
+  practiced: Record<string, number>;
   adventure: { until: number; storyId: number; coins: number } | null;
   lastStory: { storyId: number; coins: number } | null;
   settings: Settings;
@@ -141,6 +143,7 @@ function fresh(): Progress {
     decorOwned: [],
     decor: {},
     lastPlay: 0,
+    practiced: {},
     adventure: null,
     lastStory: null,
     settings: { lang: 'es', reminders: true, reminderHour: 19, streakAlerts: true, sounds: true, haptics: true, analytics: true },
@@ -215,6 +218,8 @@ type Store = {
   openChest: () => number | null;
   setDare: (id: string) => void;
   finishDare: () => void;
+  /** End of a practice conversation: coins the first time, mood and XP every time. Returns the coins earned. */
+  finishPractice: (id: string, score: number) => number;
   buy: (id: string, price: number) => boolean;
   buyFreeze: () => boolean;
   wear: (id: string | null) => void;
@@ -325,6 +330,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         return n;
       },
       setDare: (id) => update((cur) => ({ ...cur, dare: { day: today(), id, done: false } })),
+      finishPractice: (id, score) => {
+        const first = p.practiced?.[id] === undefined;
+        const coins = first ? 20 : score > (p.practiced?.[id] ?? 0) ? 5 : 0;
+        update((cur) => cheer(markActive(earn({ ...cur, practiced: { ...(cur.practiced ?? {}), [id]: Math.max(score, cur.practiced?.[id] ?? 0) } }, coins)), 15, 20));
+        track('practice_done', { scenario: id, score });
+        return coins;
+      },
       finishDare: () => {
         track('dare_done');
         update((cur) => (cur.dare && !cur.dare.done ? markActive(earn({ ...cur, dare: { ...cur.dare, done: true } }, REWARD.dare)) : cur));

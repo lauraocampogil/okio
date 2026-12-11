@@ -98,3 +98,15 @@ La app está hecha para que el servidor no sea un punto de fallo:
 - Lecciones de los mundos 2 a 6 (ahora solo se puede jugar la sabana).
 - Idiomas inglés, francés y neerlandés.
 - Iconos de la app, capturas y textos de la ficha de las tiendas.
+
+## Conversation practice with AI (supabase/functions/practice)
+
+Without this, the practice conversations use the built-in simulator (works offline).
+To switch on the real AI character and coach:
+
+1. Create an Anthropic API key (console.anthropic.com).
+2. `supabase secrets set ANTHROPIC_API_KEY=sk-ant-...` (optional: `PRACTICE_MODEL=claude-haiku-5-5`).
+3. `supabase functions deploy practice`
+4. Make sure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set in the app. The app calls the function with the user's (anonymous) session; the key stays on the server.
+
+Cost control: each turn is one short call to a small model (~600 tokens). Consider a daily limit per user before launch.

@@ -7,6 +7,7 @@ import { track } from '@/services/analytics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioSays } from '@/components/Okio';
 import { Appear, Confetti, useCountUp } from '@/components/motion';
+import { scenarioAfter } from '@/data/practice';
 import { CoinIcon, FlameIcon } from '@/components/icons';
 import { lessonSteps, type Step } from '@/data/lessons';
 import { findLesson, lessonsBefore, playable } from '@/data/worlds';
@@ -105,6 +106,9 @@ export default function Play() {
           )}
         </View>
         {!isJump && <Confetti trigger={result ? 'done' : null} count={40} />}
+        {!isJump && scenarioAfter(String(id)) ? (
+          <Button label="Practicarlo en una conversación" onPress={() => router.replace(`/practica/${scenarioAfter(String(id))!.id}`)} style={[styles.full, { marginBottom: space.sm }]} />
+        ) : null}
         {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/misiones')} style={styles.full} />}
         <Button label="Seguir con el camino" colour="orange" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
       </View>

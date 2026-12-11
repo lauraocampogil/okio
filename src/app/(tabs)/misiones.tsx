@@ -9,6 +9,8 @@ import { DareWheel } from '@/components/DareWheel';
 import { Okio } from '@/components/Okio';
 import { CoinIcon } from '@/components/icons';
 import { worlds } from '@/data/worlds';
+import { scenarios } from '@/data/practice';
+import { OkioIcon } from '@/components/Okio';
 import { dares, seasonRewards } from '@/data/dares';
 import { REWARD, today, useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -114,6 +116,36 @@ export default function MissionsScreen() {
               </View>
             ))
           : null}
+
+        {/* practise talking: role-plays unlocked by the lessons */}
+        <View style={styles.practice}>
+          <View style={styles.practiceHead}>
+            <OkioIcon size={40} face="happy" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle}>Practica hablando</Text>
+              <Text style={styles.tileText}>Conversaciones de verdad, con Okio a tu lado dándote pistas.</Text>
+            </View>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+            {scenarios.map((sc) => {
+              const open = p.lessonsDone.includes(sc.after);
+              const best = p.practiced?.[sc.id];
+              return (
+                <Pressable
+                  key={sc.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${sc.title}${open ? '' : ', bloqueada'}`}
+                  onPress={() => (open ? router.push(`/practica/${sc.id}`) : null)}
+                  style={[styles.practiceCard, !open && { opacity: 0.45 }]}
+                >
+                  <Text style={styles.practiceName}>{sc.name}</Text>
+                  <Text style={styles.practiceTitle}>{sc.title}</Text>
+                  <Text style={styles.tileText}>{open ? (best !== undefined ? `Tu mejor nota: ${best}` : 'Nueva') : 'Termina su lección para desbloquearla'}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
 
         {/* 2. two small daily extras */}
         <View style={styles.tiles}>
@@ -228,6 +260,11 @@ const styles = StyleSheet.create({
   smallBtn: { backgroundColor: colors.creamDeep, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, alignSelf: 'flex-start' },
   smallBtnText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   tiles: { flexDirection: 'row', gap: space.md },
+  practice: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  practiceHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  practiceCard: { width: 168, backgroundColor: colors.cream, borderRadius: radius.lg, padding: space.md, gap: 4 },
+  practiceName: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.orange.edge },
+  practiceTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
   tile: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.xs, alignItems: 'flex-start' },
   tileTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
   tileText: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },

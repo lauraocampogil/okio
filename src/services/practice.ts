@@ -1,0 +1,150 @@
+import { supabase } from './supabase';
+import { SKILL_NAMES, type Scenario, type Skill } from '@/data/practice';
+
+/**
+ * The brain of a practice conversation.
+ * With Supabase configured, the character and Okio's coaching come from the `practice` edge function
+ * (an AI model with the scenario and the skills as its brief). Without it, or if the call fails,
+ * a local simulator answers, so the feature always works.
+ */
+
+export type Msg = { from: 'them' | 'you'; text: string };
+export type Turn = { reply: string; tip: string; done: boolean };
+export type Review = {
+  /** 0–100 */
+  score: number;
+  skills: { skill: Skill; name: string; level: 0 | 1 | 2 | 3 }[];
+  good: string;
+  tryNext: string;
+  okio: string;
+};
+
+const OPEN = /(^|[^\p{L}])(qu[eé]|c[oó]mo|por qu[eé]|cu[aá]l(es)?|d[oó]nde|cu[aá]ndo|qui[eé]n)(?=[^\p{L}]|$)/iu;
+const BYE = /(te dejo|me voy|me tengo que ir|hablamos|luego seguimos|nos vemos|hasta luego|adi[oó]s|que (te )?vaya|suerte con|que tengas (un )?buen)/i;
+const FAKE = /(me llaman|me est[aá]n llamando|tengo una llamada)/i;
+const SELF = /(^|[^\p{L}])(yo|me|mi|mis|conmigo)(?=[^\p{L}]|$)/iu;
+
+/** What a message does, in simple signals. */
+export function analyse(text: string, lastThem: string) {
+  const t = text.trim();
+  const words = t.split(/\s+/).filter(Boolean);
+  const question = t.includes('?');
+  const open = question && OPEN.test(t);
+  const theirWords = new Set(
+    lastThem
+      .toLowerCase()
+      .replace(/[^\p{L}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 4),
+  );
+  const echo = words.some((w) => theirWords.has(w.toLowerCase().replace(/[^\p{L}]/gu, '')));
+  return {
+    question,
+    open,
+    closed: question && !open,
+    echo,
+    self: SELF.test(t) && words.length >= 5,
+    short: words.length < 3,
+    long: words.length > 45,
+    bye: BYE.test(t),
+    fake: FAKE.test(t),
+  };
+}
+
+function coachTip(a: ReturnType<typeof analyse>, sc: Scenario, turn: number): string {
+  if (a.fake) return 'Fingir una llamada se nota. Prueba: «Bueno, te dejo», algo de lo que te ha contado y una despedida.';
+  if (a.bye) return 'Buena salida. Si añades algo de lo que te contó, la despedida queda todavía mejor.';
+  if (a.short && !a.question) return 'Tu mensaje es muy corto y no le das nada de lo que tirar. Añade un detalle o una pregunta.';
+  if (a.closed) return 'Esa pregunta se responde con un «sí» o un «no». Prueba a empezar con «qué» o «cómo».';
+  if (a.open && a.echo) return '¡Muy bien! Has cogido sus palabras y le has hecho una pregunta que abre.';
+  if (a.open) return 'Buena pregunta que abre. Ahora escucha la palabra más interesante de su respuesta.';
+  if (a.long) return 'Has contado mucho de golpe. En una primera charla, mejor un detalle y devolver la pregunta.';
+  if (a.self && !a.question) return 'Bien contado. Ahora devuélvele la pelota con una pregunta.';
+  if (turn === 0 && sc.skills.includes('abrir')) return 'Para empezar, comenta algo que estáis viviendo y termina con una pregunta.';
+  return 'Intenta terminar con una pregunta sobre algo que te haya dicho.';
+}
+
+/** Offline character: moves the story forward when the message invites it, answers flatly when it doesn't. */
+function simulate(sc: Scenario, history: Msg[]): Turn {
+  const you = history.filter((m) => m.from === 'you');
+  const last = you[you.length - 1]?.text ?? '';
+  const lastThem = [...history].reverse().find((m) => m.from === 'them')?.text ?? '';
+  const a = analyse(last, lastThem);
+  const goodSoFar = you.filter((m, i) => {
+    const before = history.slice(0, history.indexOf(m)).reverse().find((x) => x.from === 'them')?.text ?? '';
+    const x = analyse(m.text, before);
+    return x.open || x.echo || (x.self && !x.short) || (i === 0 && x.question);
+  }).length;
+  const tip = coachTip(a, sc, you.length - 1);
+
+  if (a.bye && !a.fake && (sc.skills.includes('salir') || you.length >= 4)) return { reply: sc.bye, tip, done: true };
+  if (a.fake) return { reply: '¿Ah, sí? Yo no he oído nada… bueno, vale.', tip, done: you.length >= 3 };
+  const good = a.open || a.echo || (a.self && !a.short) || (you.length === 1 && a.question);
+  if (!good) {
+    const reply = sc.flat[(you.length - 1) % sc.flat.length];
+    return { reply, tip, done: you.length >= 8 };
+  }
+  const beat = Math.min(goodSoFar - 1, sc.beats.length - 1);
+  const reply = sc.beats[Math.max(0, beat)];
+  const done = beat >= sc.beats.length - 1 && !sc.skills.includes('salir');
+  return { reply, tip, done };
+}
+
+/** One turn: the character's answer to your last message, plus Okio's tip. */
+export async function talk(sc: Scenario, history: Msg[]): Promise<Turn> {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.functions.invoke('practice', { body: { mode: 'turn', scenario: sc, history } });
+      if (!error && data && typeof data.reply === 'string') return { reply: data.reply, tip: data.tip ?? '', done: !!data.done };
+    } catch {
+      // fall through to the simulator
+    }
+  }
+  await new Promise((r) => setTimeout(r, 700 + Math.random() * 700)); // typing time
+  return simulate(sc, history);
+}
+
+/** Feedback at the end, skill by skill. */
+export async function review(sc: Scenario, history: Msg[]): Promise<Review> {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.functions.invoke('practice', { body: { mode: 'review', scenario: sc, history } });
+      if (!error && data && typeof data.score === 'number') return data as Review;
+    } catch {
+      // fall through
+    }
+  }
+  const you = history.filter((m) => m.from === 'you');
+  const stats = you.map((m) => analyse(m.text, [...history.slice(0, history.indexOf(m))].reverse().find((x) => x.from === 'them')?.text ?? ''));
+  const count = (f: (a: ReturnType<typeof analyse>, i: number) => boolean) => stats.filter(f).length;
+  const level = (n: number, max: number): 0 | 1 | 2 | 3 => (n <= 0 ? 0 : n >= max ? 3 : n >= Math.ceil(max / 2) ? 2 : 1);
+  const per: Record<Skill, 0 | 1 | 2 | 3> = {
+    abrir: stats[0] ? (stats[0].question ? (stats[0].open ? 3 : 2) : 1) : 0,
+    preguntas: level(count((a) => a.open), 3),
+    escuchar: level(count((a) => a.echo), 2),
+    contar: level(count((a) => a.self && !a.long), 2),
+    silencio: level(count((a, i) => i > 0 && (a.echo || a.open)), 2),
+    pedir: level(count((a) => a.question && !a.short), 1),
+    salir: stats.some((a) => a.fake) ? 0 : stats.some((a) => a.bye) ? (stats.some((a) => a.bye && a.echo) ? 3 : 2) : 0,
+  };
+  const skills = sc.skills.map((sk) => ({ skill: sk, name: SKILL_NAMES[sk], level: per[sk] }));
+  const score = Math.round((skills.reduce((s, x) => s + x.level, 0) / (skills.length * 3)) * 100);
+  const best = you.find((m, i) => stats[i].open && stats[i].echo) ?? you.find((m, i) => stats[i].open);
+  const weakest = [...skills].sort((a, b) => a.level - b.level)[0];
+  const tips: Record<Skill, string> = {
+    abrir: 'Empieza comentando algo que compartís y termina con una pregunta fácil.',
+    preguntas: 'Haz más preguntas con «qué» o «cómo»: invitan a contar en vez de responder «sí».',
+    escuchar: 'Coge una palabra de lo que te dicen y pregunta por ella. Así demuestras que escuchas.',
+    contar: 'Cuando te pregunten, añade un detalle tuyo y devuelve la pregunta.',
+    silencio: 'Ante un silencio, vuelve a algo que la otra persona dijo antes.',
+    pedir: 'Pide en una sola frase, con un único «perdona».',
+    salir: 'Despídete en tres tiempos: «Bueno…», algo de lo que te contó y un deseo.',
+  };
+  return {
+    score,
+    skills,
+    good: best ? `Tu mejor momento: «${best.text}». Ahí se notó que tenías curiosidad de verdad.` : 'Te has lanzado a hablar, y eso ya es lo más difícil.',
+    tryNext: tips[weakest.skill],
+    okio: score >= 75 ? '¡Lo has hecho genial! Yo me habría hecho bola en la segunda frase.' : score >= 40 ? 'Bien hecho. Cada conversación te sale un poco mejor, de verdad.' : 'Lo importante es que lo has intentado. La próxima sale mejor, te lo prometo.',
+  };
+}
