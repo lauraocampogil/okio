@@ -17,7 +17,7 @@ const DONE = { top: '#E85A1F', edge: '#C9470F', on: '#FFF4EC' };
 
 /**
  * A lesson on the map is one of Okio's scales, so the path reads like his back.
- * done = deep orange with a tick, current = bright orange, bigger, with an ink shadow and a flag, bobbing,
+ * done = deep orange with a tick, current = bright orange, bigger, with an ink shadow and a flag (still, no animation),
  * locked = pale grey with a lock (no skipping, ever), boss = a star. Pressing pushes the scale onto its shadow.
  */
 export function LessonNode({ state, number, boss, onPress }: { state: LessonState; number: number; boss?: boolean; onPress: () => void }) {
@@ -29,14 +29,7 @@ export function LessonNode({ state, number, boss, onPress }: { state: LessonStat
 
   useEffect(() => {
     if (!current) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bob, { toValue: -5, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(bob, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    bob.setValue(0);
   }, [current, bob]);
 
   const press = pressed ? 1 : 0;

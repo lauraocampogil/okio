@@ -1,10 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { OkioIcon } from './Okio';
-import { candy, colors, fonts, space } from '@/theme';
+import { candy, colors, offset, radius, space } from '@/theme';
 import { MissionIcon, ProfileIcon, RouteIcon } from './icons';
-
 
 type Route = { key: string; name: string };
 type Props = {
@@ -16,66 +15,65 @@ type Props = {
 const labels: Record<string, string> = { index: 'Camino', misiones: 'Misiones', okio: 'Okio', perfil: 'Tú' };
 
 function Icon({ name, active }: { name: string; active: boolean }) {
-  const c = active ? candy.orange.top : colors.tabOff;
+  const c = active ? colors.ink : colors.tabOff;
   switch (name) {
     case 'index':
-      return <RouteIcon size={26} color={c} />;
+      return <RouteIcon size={28} color={c} />;
     case 'misiones':
-      return <MissionIcon size={26} color={c} />;
+      return <MissionIcon size={28} color={c} />;
     case 'okio':
       return (
-        <View style={{ opacity: active ? 1 : 0.6, marginVertical: -4 }}>
-          <OkioIcon size={34} face={active ? 'happy' : 'bored'} />
+        <View style={{ opacity: active ? 1 : 0.6 }}>
+          <OkioIcon size={42} face={active ? 'happy' : 'bored'} />
         </View>
       );
     default:
-      return <ProfileIcon size={26} color={c} />;
+      return <ProfileIcon size={28} color={c} />;
   }
 }
 
-/** iOS-style tab bar: full width, stuck to the bottom, white with a hairline on top, icon and name. */
+/**
+ * The floating pill nav, in Okio's style: a cream pill with the solid ink shadow set down-right
+ * (like the buttons), icons only; the current tab sits on an orange circle.
+ */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, space.md) }]}>
-      {state.routes.map((route, i) => {
-        const active = state.index === i;
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={labels[route.name] ?? route.name}
-            style={styles.item}
-            onPress={() => {
-              const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!active && !e.defaultPrevented) {
-                Haptics.selectionAsync().catch(() => {});
-                navigateToTab(route.key);
-              }
-            }}
-          >
-            <Icon name={route.name} active={active} />
-            <Text style={[styles.label, active && { color: candy.orange.top }]}>{labels[route.name] ?? route.name}</Text>
-          </Pressable>
-        );
-      })}
+    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
+      <View style={styles.shadowWrap}>
+        <View style={styles.shadow} />
+        <View style={styles.bar}>
+          {state.routes.map((route, i) => {
+            const active = state.index === i;
+            return (
+              <Pressable
+                key={route.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={labels[route.name] ?? route.name}
+                style={[styles.item, active && route.name !== 'okio' && { backgroundColor: candy.orange.top }]}
+                onPress={() => {
+                  const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                  if (!active && !e.defaultPrevented) {
+                    Haptics.selectionAsync().catch(() => {});
+                    navigateToTab(route.key);
+                  }
+                }}
+              >
+                <Icon name={route.name} active={active} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    paddingTop: space.sm,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E7E2DA',
-  },
-  item: { flex: 1, alignItems: 'center', gap: 3 },
-  label: { fontFamily: fonts.bodyBold, fontSize: 11, color: colors.tabOff },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  shadowWrap: { paddingRight: offset.x, paddingBottom: offset.y },
+  shadow: { position: 'absolute', left: offset.x, top: offset.y, right: 0, bottom: 0, borderRadius: radius.pill, backgroundColor: offset.colour },
+  bar: { flexDirection: 'row', padding: space.sm, gap: space.xs, borderRadius: radius.pill, backgroundColor: colors.card },
+  item: { width: 62, height: 62, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

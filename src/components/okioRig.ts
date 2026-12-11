@@ -8,11 +8,11 @@ const blob = {
   w: 1000,
   h: 1000,
   eyes: [
-    [505, 395, 110, 110],
-    [695, 395, 90, 90],
+    [470, 345, 100, 70],
+    [680, 345, 90, 66],
   ] as [number, number, number, number][],
-  hat: [640, 250] as [number, number],
-  neck: [640, 655, 300] as [number, number, number],
+  hat: [560, 150] as [number, number],
+  neck: [590, 520, 300] as [number, number, number],
   tilt: 0,
 };
 

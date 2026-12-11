@@ -91,7 +91,7 @@ Types: true or myth, what would you do, complete the sentence, and one line to s
 
 ## Okio orange (Dec 2026)
 
-- **Mascot:** flat vector pangolin in `src/components/okioArt.ts` (body) + face drawn in `Okio.tsx`. Colours: body #FF7A3D, scales #EC5F22 / #D94E15, cream #FFE9D6, ink #2A2140. Curled ball = scalloped ball with a spiral.
+- **Mascot:** the Gemini Okio: six cut-out poses in `assets/okio/` (bored, happy, scared = curled ball, sarcastic, sad, wow), one per expression.
 - **Colour:** Okio orange is the only action colour (buttons, progress, current lesson). Text on orange is ink. Screens are white; surfaces are belly cream #FFF4EC. Lime = right, pink = wrong, yellow = coins.
 - **Buttons:** orange pill with a solid ink shadow set down-right (3, 4); pressing pushes it onto the shadow. No blur shadows anywhere.
 - **Okio's four signatures:**

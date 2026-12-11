@@ -1,137 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { colors, fonts, radius, size, space } from '@/theme';
 import { Outfit } from './Outfit';
-import { BALL, BODY, EYES, OKIO_COLORS, type Part } from './okioArt';
 
 /**
- * Okio, flat vector style: a simplified tangerine pangolin with a crest of scales, a cream mask and belly.
- * The body is static vector art (okioArt.ts); the face is drawn here so his gestures live in it:
- * he blinks, glances, talks and changes expression. On touch he squashes, gets scared and curls into a ball.
+ * Okio: a tangerine pangolin with a crest of scales, a cream mask and belly, in six poses (one per expression). On touch he squashes, gets scared and curls into a ball.
  */
 export type Pose = 'wave' | 'mic' | 'ball' | 'head';
 export type Face = 'bored' | 'happy' | 'scared' | 'sarcastic' | 'sad' | 'wow';
 
-const INK = OKIO_COLORS.ink;
-const SW = 5;
-
-function Parts({ parts }: { parts: Part[] }) {
-  return (
-    <>
-      {parts.map((p, i) => (
-        <Path
-          key={i}
-          d={p.d}
-          fill={p.fill}
-          opacity={p.op}
-          stroke={p.stroke}
-          strokeWidth={p.sw}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
-    </>
-  );
-}
-
-/** A lid covering the top `a` (0..1) of an eye. */
-function lid(cx: number, cy: number, r: number, a: number) {
-  const R = r + 0.8;
-  if (a >= 0.98) return `M${cx - R} ${cy} A${R} ${R} 0 1 1 ${cx + R} ${cy} A${R} ${R} 0 1 1 ${cx - R} ${cy}Z`;
-  const yc = cy - R + 2 * R * a;
-  const half = Math.sqrt(Math.max(0, R * R - (yc - cy) * (yc - cy)));
-  return `M${cx - half} ${yc} A${R} ${R} 0 ${a > 0.5 ? 1 : 0} 1 ${cx + half} ${yc}Z`;
-}
-
-const BROWS: Record<Face, [string, string]> = {
-  bored: ['M99 72 Q111 63 124 69', 'M140 73 Q150 70 159 72'],
-  happy: ['M100 69 Q111 60 123 65', 'M140 69 Q150 63 159 67'],
-  scared: ['M100 71 Q110 69 122 62', 'M140 64 Q149 67 158 71'],
-  sad: ['M100 72 Q110 70 122 64', 'M140 66 Q149 69 158 73'],
-  sarcastic: ['M99 65 Q111 55 124 62', 'M140 76 Q150 75 159 76'],
-  wow: ['M100 65 Q111 56 123 61', 'M140 64 Q150 58 159 62'],
+/** Okio's six poses, one per expression (from the Gemini character sheet). Curled = the scared ball. */
+const POSES: Record<Face, number> = {
+  bored: require('../../assets/okio/bored.png'),
+  happy: require('../../assets/okio/happy.png'),
+  scared: require('../../assets/okio/scared.png'),
+  sarcastic: require('../../assets/okio/sarcastic.png'),
+  sad: require('../../assets/okio/sad.png'),
+  wow: require('../../assets/okio/wow.png'),
 };
-const LIDS: Record<Face, [number, number]> = { bored: [0.5, 0.5], happy: [0, 0], scared: [0, 0], sad: [0.38, 0.38], sarcastic: [0.42, 0.6], wow: [0, 0] };
-
-/** The face on the 200×200 body. `blink` 0..1 closes the eyes, `look` −1..1 moves the pupils, `talk` 0..1 opens the mouth. */
-function FaceArt({ face, blink, look, talk }: { face: Face; blink: number; look: number; talk: number }) {
-  const eyes = EYES.map((e, i) => {
-    if (face === 'happy' && blink < 0.5) {
-      return <Path key={i} d={`M${e.cx - e.r * 0.75} ${e.cy + 2} Q${e.cx} ${e.cy - e.r * 1.1} ${e.cx + e.r * 0.75} ${e.cy + 2}`} stroke={INK} strokeWidth={4.4} strokeLinecap="round" fill="none" />;
-    }
-    const big = face === 'scared' || face === 'wow' ? 1.12 : 1;
-    const r = e.r * big;
-    const pr = face === 'scared' ? e.p * 0.75 : face === 'wow' ? e.p * 1.15 : e.p;
-    const px = e.cx + 1.5 + look * 3;
-    const py = e.cy + (face === 'sad' ? 3.5 : 2.5);
-    const a = blink > 0.5 ? 1 : LIDS[face][i];
-    const tilt = face === 'sad' ? (i === 0 ? -14 : 14) : 0;
-    return (
-      <G key={i}>
-        <Circle cx={e.cx} cy={e.cy} r={r} fill="#FFFFFF" />
-        <Circle cx={px} cy={py} r={pr} fill={INK} />
-        {face === 'wow' || face === 'scared' ? <Circle cx={px + pr * 0.35} cy={py - pr * 0.4} r={pr * 0.32} fill="#FFFFFF" /> : null}
-        {a > 0 ? (
-          <G rotation={tilt} originX={e.cx} originY={e.cy}>
-            <Path d={lid(e.cx, e.cy, r, a)} fill={OKIO_COLORS.lid} />
-          </G>
-        ) : null}
-        {a >= 0.98 ? <Path d={`M${e.cx - r * 0.8} ${e.cy + 1} Q${e.cx} ${e.cy + 5} ${e.cx + r * 0.8} ${e.cy + 1}`} stroke={INK} strokeWidth={3.4} strokeLinecap="round" fill="none" /> : null}
-      </G>
-    );
-  });
-  const [bl, br] = BROWS[face];
-  const mouth = () => {
-    if (talk > 0.15) return <Ellipse cx={137} cy={115} rx={6 + talk * 2} ry={2 + talk * 6} fill={INK} />;
-    switch (face) {
-      case 'happy':
-        return (
-          <G>
-            <Path d="M124 109 Q137 128 150 109 Z" fill={INK} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
-            <Ellipse cx={137} cy={118} rx={6} ry={3.2} fill="#FF6F7D" />
-          </G>
-        );
-      case 'sad':
-        return <Path d="M128 119 Q137 111 146 117" stroke={INK} strokeWidth={3.6} strokeLinecap="round" fill="none" />;
-      case 'scared':
-        return <Path d="M125 116 q3 -3 6 0 q3 3 6 0 q3 -3 6 0 q3 3 6 0" stroke={INK} strokeWidth={3.2} strokeLinecap="round" fill="none" />;
-      case 'wow':
-        return <Ellipse cx={137} cy={116} rx={5} ry={6.5} fill={INK} />;
-      case 'sarcastic':
-        return <Path d="M127 114 Q137 117 148 108" stroke={INK} strokeWidth={3.6} strokeLinecap="round" fill="none" />;
-      default:
-        return <Path d="M125 110 Q126 113 129 113 Q138 119 148 113" stroke={INK} strokeWidth={3.6} strokeLinecap="round" fill="none" />;
-    }
-  };
-  return (
-    <G>
-      {eyes}
-      <Path d={bl} stroke={INK} strokeWidth={SW} strokeLinecap="round" fill="none" />
-      <Path d={br} stroke={INK} strokeWidth={SW} strokeLinecap="round" fill="none" />
-      {mouth()}
-    </G>
-  );
-}
 
 /** The whole drawing in an s×s box. */
-export function OkioArt({ size: s, face = 'bored', curled, blink = 0, look = 0, talk = 0 }: { size: number; face?: Face; curled?: boolean; blink?: number; look?: number; talk?: number }) {
-  return (
-    <Svg width={s} height={s} viewBox="0 0 200 200" pointerEvents="none">
-      {curled ? (
-        <>
-          <Ellipse cx={100} cy={194} rx={56} ry={5} fill={INK} opacity={0.1} />
-          <Parts parts={BALL} />
-        </>
-      ) : (
-        <>
-          <Parts parts={BODY} />
-          <FaceArt face={face} blink={blink} look={look} talk={talk} />
-        </>
-      )}
-    </Svg>
-  );
+export function OkioArt({ size: s, face = 'bored', curled }: { size: number; face?: Face; curled?: boolean; blink?: number; look?: number; talk?: number }) {
+  return <Image source={POSES[curled ? 'scared' : face]} style={{ width: s, height: s }} resizeMode="contain" />;
 }
 
 /** Small, still Okio (no animation, no touch): for the tab bar and small spots. */
@@ -152,12 +44,12 @@ export function OkioPeek({ size: s = 110, face = 'bored', hidden = false, style 
   useEffect(() => {
     Animated.spring(y, { toValue: hidden ? 1 : 0, useNativeDriver: true, speed: 10, bounciness: hidden ? 0 : 12 }).start();
   }, [hidden, y]);
-  const h = s * 0.42;
+  const h = s * 0.5;
   const ty = y.interpolate({ inputRange: [0, 1], outputRange: [0, h + 8] });
   return (
     <View pointerEvents="none" style={[{ width: s, height: h, overflow: 'hidden' }, style]}>
       <Animated.View style={{ transform: [{ translateY: ty }] }}>
-        <View style={{ marginTop: -s * 0.22 }}>
+        <View style={{ marginTop: -s * 0.02 }}>
           <OkioArt size={s} face={face} />
         </View>
         {/* paws gripping the edge */}
@@ -332,6 +224,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm + 2,
     paddingHorizontal: space.md,
   },
-  paw: { position: 'absolute', borderRadius: 999, backgroundColor: OKIO_COLORS.body, borderWidth: 2.5, borderColor: OKIO_COLORS.scale },
+  paw: { position: 'absolute', borderRadius: 999, backgroundColor: '#FF7A3D', borderWidth: 2.5, borderColor: '#E0561D' },
   bubbleText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink, lineHeight: size.sm * 1.35 },
 });
