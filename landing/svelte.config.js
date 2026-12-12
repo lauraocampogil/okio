@@ -6,6 +6,7 @@ export default {
   preprocess: vitePreprocess(),
   kit: {
     adapter: adapter({ fallback: undefined }),
-    paths: { relative: true }
+    paths: { relative: true },
+    appDir: 'app'
   }
 };
