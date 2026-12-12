@@ -81,12 +81,12 @@
   .done {
     display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px 14px 12px;
     background: var(--card); border-radius: 24px 24px 24px 6px; font: 600 16px/1.4 var(--body); color: var(--ink);
-    animation: in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+    animation: in 0.4s ease;
   }
   .dark .row, .dark .done { background: #fff; }
   .dark .msg { color: #b9b6c0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  @keyframes in { from { transform: scale(0.9); opacity: 0; } }
+  @keyframes in { from { opacity: 0; } }
   @media (max-width: 420px) {
     .row { flex-direction: column; border-radius: 28px; }
     input { height: 48px; }

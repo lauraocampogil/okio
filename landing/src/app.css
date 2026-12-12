@@ -98,14 +98,14 @@ h3 { font-size: 26px; letter-spacing: -0.02em; }
 .story-head h2 { font-size: clamp(32px, 4.6vw, 60px); }
 .story-head p { margin: 12px 0 0; color: var(--ink-soft); font-size: 18px; }
 .story-stage { position: relative; display: grid; place-items: center; min-height: 0; }
-.story-okio { width: min(300px, 60%); animation: storyIn 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.story-okio { width: min(300px, 60%); animation: storyIn 0.6s ease; }
 .story-okio :global(.okio) { width: 100%; height: auto; }
-@keyframes storyIn { from { transform: scale(0.7) translateY(30px); opacity: 0; } }
+@keyframes storyIn { from { opacity: 0; } }
 .bubble-stack { position: absolute; left: 4%; top: 10%; display: flex; flex-direction: column; gap: 8px; max-width: 330px; text-align: left; z-index: 2; }
-.sb { margin: 0; padding: 12px 16px; font-weight: 600; font-size: 16px; animation: bubbleIn 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.sb { margin: 0; padding: 12px 16px; font-weight: 600; font-size: 16px; animation: bubbleIn 0.4s ease; }
 .sb.them { background: #fff; border-radius: 22px 22px 22px 6px; align-self: flex-start; }
 .sb.me { background: var(--ink); color: #fff; border-radius: 22px 22px 6px 22px; align-self: flex-end; }
-@keyframes bubbleIn { from { transform: scale(0.6); opacity: 0; } }
+@keyframes bubbleIn { from { transform: translateY(8px); opacity: 0; } }
 .battery { display: flex; align-items: center; gap: 14px; justify-content: center; font: 800 18px/1 var(--display); }
 .b-bar { width: min(360px, 50vw); height: 16px; border-radius: 99px; background: #fff; overflow: hidden; }
 .b-bar span { display: block; height: 100%; background: var(--orange); border-radius: 99px; }

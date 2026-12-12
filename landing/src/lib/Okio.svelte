@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Okio, alive: he breathes, blinks on his own, and when you tap or stroke him he pops,
+   * Okio, alive: he breathes, blinks on his own, and when you tap or stroke him he
    * switches to his happy pose and lets out a few hearts.
    */
   import { onMount } from 'svelte';
@@ -38,12 +38,12 @@
       }, 2400 + Math.random() * 3200);
     };
     if (!reduce) loop();
-    // now and then a little hop or a head tilt, so he never looks frozen
+    // now and then a slow head tilt, so he never looks frozen
     let f: ReturnType<typeof setTimeout>;
     const fid = () => {
       f = setTimeout(() => {
-        fidget = Math.random() < 0.5 ? 'hop' : 'tilt';
-        setTimeout(() => (fidget = ''), 900);
+        fidget = 'tilt';
+        setTimeout(() => (fidget = ''), 1600);
         fid();
       }, 3800 + Math.random() * 4200);
     };
@@ -120,22 +120,12 @@
   .okio:focus-visible { outline: 3px solid var(--orange); outline-offset: 6px; border-radius: 32px; }
   .breath, .pop, .fidget { position: absolute; inset: 0; display: block; transform-origin: 50% 97%; }
   .breath { animation: breathe 3.2s ease-in-out infinite; }
-  .fidget.hop { animation: hop 0.85s cubic-bezier(0.3, 1.2, 0.5, 1); }
-  .fidget.tilt { animation: tilt 0.9s ease-in-out; }
-  @keyframes hop {
-    0% { transform: scale(1, 1); }
-    18% { transform: scale(1.06, 0.92); }
-    40% { transform: scale(0.96, 1.05) translateY(-7%); }
-    62% { transform: scale(1.04, 0.95) translateY(0); }
-    80% { transform: scale(0.99, 1.01); }
-    100% { transform: scale(1, 1); }
-  }
+  .fidget.tilt { animation: tilt 1.6s ease-in-out; }
   @keyframes tilt {
     0%, 100% { transform: rotate(0); }
-    35% { transform: rotate(-4deg); }
-    70% { transform: rotate(2deg); }
+    50% { transform: rotate(-2.5deg); }
   }
-  .pop.go { animation: pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .pop.go { animation: none; }
   img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
   .blink { opacity: 0; }
   .blink.on { opacity: 1; }
@@ -145,12 +135,7 @@
   }
   @keyframes breathe {
     0%, 100% { transform: scale(1, 1); }
-    50% { transform: scale(0.992, 1.018); }
-  }
-  @keyframes pop {
-    0% { transform: scale(1.08, 0.9); }
-    45% { transform: scale(0.96, 1.06) translateY(-4%); }
-    100% { transform: scale(1, 1); }
+    50% { transform: scale(0.995, 1.012); }
   }
   @keyframes float {
     0% { opacity: 0; transform: translateY(0) scale(0.5); }

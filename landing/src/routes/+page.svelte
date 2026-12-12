@@ -46,16 +46,16 @@
         // hero: words rise in, then the scene card grows from below
         gsap.from('.hero h1 .w', { yPercent: 110, opacity: 0, duration: 0.9, ease: 'power4.out', stagger: 0.06 });
         gsap.from('.hero .lead, .hero .form-wrap', { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.45, stagger: 0.1 });
-        gsap.from('.scene', { y: 120, scale: 0.94, opacity: 0, duration: 1.2, ease: 'power3.out', delay: 0.3 });
-        gsap.from('.float-card', { y: 40, opacity: 0, scale: 0.8, duration: 0.8, ease: 'back.out(1.8)', delay: 1.1, stagger: 0.2 });
+        gsap.from('.scene', { y: 80, opacity: 0, duration: 1.2, ease: 'power3.out', delay: 0.3 });
+        gsap.from('.float-card', { y: 24, opacity: 0, duration: 0.8, ease: 'power2.out', delay: 1.1, stagger: 0.2 });
 
         // hero parallax: hills at different depths, Okio and the cards drift
         const heroST = () => ({ trigger: '.scene', start: 'top 80%', end: 'bottom top', scrub: true });
         gsap.to('.hill-back', { yPercent: -10, scrollTrigger: heroST() });
         gsap.to('.hill-front', { yPercent: 12, scrollTrigger: heroST() });
         gsap.to('.scene .okio-big', { yPercent: -14, scrollTrigger: heroST() });
-        gsap.to('.fc-left', { y: -90, rotate: -6, scrollTrigger: heroST() });
-        gsap.to('.fc-right', { y: -140, rotate: 5, scrollTrigger: heroST() });
+        gsap.to('.fc-left', { y: -90, scrollTrigger: heroST() });
+        gsap.to('.fc-right', { y: -140, scrollTrigger: heroST() });
         gsap.to('.sun', { y: 80, scrollTrigger: heroST() });
 
         // the pinned story: before Okio, then after
@@ -68,7 +68,7 @@
         gsap.utils.toArray<HTMLElement>('.feature').forEach((row) => {
           const left = row.classList.contains('flip');
           gsap.from(row.querySelector('.phone'), {
-            x: left ? -120 : 120, rotate: left ? -8 : 8, opacity: 0, ease: 'power3.out', duration: 1.1,
+            x: left ? -80 : 80, opacity: 0, ease: 'power3.out', duration: 1.1,
             scrollTrigger: { trigger: row, start: 'top 75%' }
           });
           gsap.from(row.querySelectorAll('.f-copy > *'), {
@@ -76,7 +76,7 @@
             scrollTrigger: { trigger: row, start: 'top 70%' }
           });
           gsap.to(row.querySelector('.f-visual'), { y: -60, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } });
-          gsap.fromTo(row.querySelector('.peek'), { yPercent: 80 }, { yPercent: 0, ease: 'back.out(2)', duration: 0.8, scrollTrigger: { trigger: row, start: 'top 55%' } });
+          gsap.fromTo(row.querySelector('.peek'), { yPercent: 80 }, { yPercent: 0, ease: 'power3.out', duration: 1, scrollTrigger: { trigger: row, start: 'top 55%' } });
         });
 
         // the row of Okios slides sideways as you scroll
@@ -97,7 +97,7 @@
         );
 
         // final: Okio jumps in
-        gsap.from('.okio-final', { y: 200, rotate: -12, scale: 0.6, opacity: 0, duration: 1.1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.final', start: 'top 70%' } });
+        gsap.from('.okio-final', { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.final', start: 'top 70%' } });
       });
 
       cleanup = () => { ctx.revert(); lenis?.destroy(); };
