@@ -1,0 +1,301 @@
+<Rive version="1" kind="fragment">
+<Artboard defaultStateMachineId="0:900" styleId="0:3" width="500" height="520" name="Okio" id="0:2">
+<LayoutComponentStyle name="Artboard Style" id="0:3"/>
+
+<!-- Okio: the original Gemini poses, one per mood. Pivot at his feet. -->
+<Node x="250" y="510" name="Okio" id="0:10">
+<Node name="Talk" id="0:11">
+<Node name="Breath" id="0:12">
+<Node name="Pop" id="0:13">
+
+<Node name="Bored" id="0:20">
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:101" name="BoredClosed" opacity="0" id="0:21"/>
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:100" name="BoredOpen" id="0:22"/>
+</Node>
+<Node name="Happy" opacity="0" id="0:30">
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:102" name="HappyOpen" id="0:32"/>
+</Node>
+<Node name="Sad" opacity="0" id="0:40">
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:105" name="SadClosed" opacity="0" id="0:41"/>
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:104" name="SadOpen" id="0:42"/>
+</Node>
+<Node name="Scared" opacity="0" id="0:50">
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:109" name="ScaredClosed" opacity="0" id="0:51"/>
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:108" name="ScaredOpen" id="0:52"/>
+</Node>
+<Node name="Wow" opacity="0" id="0:60">
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:111" name="WowClosed" opacity="0" id="0:61"/>
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:110" name="WowOpen" id="0:62"/>
+</Node>
+<Node name="Sarcastic" opacity="0" id="0:70">
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:107" name="SarcasticClosed" opacity="0" id="0:71"/>
+<Image y="-235.6" scaleX="0.78" scaleY="0.78" assetId="0:106" name="SarcasticOpen" id="0:72"/>
+</Node>
+
+</Node>
+</Node>
+</Node>
+</Node>
+
+<!-- Idle: slow breathing and a gentle sway. -->
+<LinearAnimation loopValue="loop" duration="180" name="idle" id="0:300">
+<KeyedObject objectId="0:12">
+<KeyedProperty property="scaleY">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.022" frame="90" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="180" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+</KeyedProperty>
+<KeyedProperty property="scaleX">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.99" frame="90" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="180" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+</KeyedProperty>
+<KeyedProperty property="rotation">
+<KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.018" frame="45" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0" frame="90" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="-0.018" frame="135" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0" frame="180" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+</KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+
+<!-- Blink: every closed-eye frame shows for a moment. -->
+<LinearAnimation loopValue="loop" duration="260" name="blink" id="0:310">
+<KeyedObject objectId="0:21"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="240"/><KeyFrameDouble value="0" frame="247"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:41"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="240"/><KeyFrameDouble value="0" frame="247"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:51"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="240"/><KeyFrameDouble value="0" frame="247"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:61"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="240"/><KeyFrameDouble value="0" frame="247"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:71"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="240"/><KeyFrameDouble value="0" frame="247"/></KeyedProperty></KeyedObject>
+</LinearAnimation>
+
+<!-- Moods: show one pose, with a little pop as he switches. -->
+<LinearAnimation duration="24" name="mood_bored" id="0:400">
+<KeyedObject objectId="0:20"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:60"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:70"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:13">
+<KeyedProperty property="scaleX"><KeyFrameDouble value="1.06" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="0.98" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="0.92" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1.04" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="24" name="mood_happy" id="0:401">
+<KeyedObject objectId="0:20"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:60"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:70"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:13">
+<KeyedProperty property="scaleX"><KeyFrameDouble value="1.06" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="0.98" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="0.92" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1.04" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="24" name="mood_sad" id="0:402">
+<KeyedObject objectId="0:20"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:60"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:70"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:13">
+<KeyedProperty property="scaleX"><KeyFrameDouble value="1.04" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="0.95" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="24" name="mood_scared" id="0:403">
+<KeyedObject objectId="0:20"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:60"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:70"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:13">
+<KeyedProperty property="scaleX"><KeyFrameDouble value="1.12" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="0.95" frame="8" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="0.85" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1.05" frame="8" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="24" name="mood_wow" id="0:404">
+<KeyedObject objectId="0:20"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:60"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:70"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:13">
+<KeyedProperty property="scaleX"><KeyFrameDouble value="0.94" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1.03" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="1.08" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="0.97" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="24" name="mood_sarcastic" id="0:405">
+<KeyedObject objectId="0:20"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:30"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:40"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:50"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:60"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:70"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+<KeyedObject objectId="0:13">
+<KeyedProperty property="scaleX"><KeyFrameDouble value="1.06" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="0.98" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="0.92" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1.04" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble><KeyFrameDouble value="1" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+
+<!-- Talking: a quick chatty bob. -->
+<LinearAnimation duration="10" name="talk_off" id="0:500">
+<KeyedObject objectId="0:11">
+<KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+<KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation loopValue="loop" duration="40" name="talk_on" id="0:501">
+<KeyedObject objectId="0:11">
+<KeyedProperty property="scaleY">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.035" frame="7" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.99" frame="14" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.025" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="40" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+</KeyedProperty>
+<KeyedProperty property="rotation">
+<KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.03" frame="10" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="-0.02" frame="26" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0" frame="40" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+</KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+
+<!-- Touch: rest, a happy hop when petted, a squash when poked. -->
+<LinearAnimation duration="10" name="touch_rest" id="0:600">
+<KeyedObject objectId="0:10">
+<KeyedProperty property="y"><KeyFrameDouble value="510" frame="0"/></KeyedProperty>
+<KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+<KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="54" name="pet" id="0:601">
+<KeyedObject objectId="0:10">
+<KeyedProperty property="y">
+<KeyFrameDouble value="510" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="510" frame="8" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="478" frame="22" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="510" frame="36" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="510" frame="54"/>
+</KeyedProperty>
+<KeyedProperty property="scaleX">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.08" frame="8" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.95" frame="20" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.06" frame="36" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="54"/>
+</KeyedProperty>
+<KeyedProperty property="scaleY">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.9" frame="8" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.07" frame="20" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.93" frame="36" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="54"/>
+</KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+<LinearAnimation duration="36" name="startle" id="0:602">
+<KeyedObject objectId="0:10">
+<KeyedProperty property="y"><KeyFrameDouble value="510" frame="0"/></KeyedProperty>
+<KeyedProperty property="scaleX">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.12" frame="5" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.94" frame="14" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.03" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="36"/>
+</KeyedProperty>
+<KeyedProperty property="scaleY">
+<KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.86" frame="5" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1.07" frame="14" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="0.98" frame="24" interpolationType="cubic"><CubicEaseInterpolator/></KeyFrameDouble>
+<KeyFrameDouble value="1" frame="36"/>
+</KeyedProperty>
+</KeyedObject>
+</LinearAnimation>
+
+<StateMachine name="Okio" id="0:900">
+<StateMachineNumber name="mood" id="0:901"/>
+<StateMachineBool name="talking" id="0:902"/>
+<StateMachineTrigger name="pet" id="0:903"/>
+<StateMachineTrigger name="tap" id="0:904"/>
+
+<StateMachineLayer name="Idle" id="0:910">
+<AnyState x="0" y="-150"/><ExitState x="600" y="-150"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:911"/></EntryState>
+<AnimationState x="200" y="0" animationId="0:300" id="0:911"/>
+</StateMachineLayer>
+
+<StateMachineLayer name="Blink" id="0:920">
+<AnyState x="0" y="-150"/><ExitState x="600" y="-150"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:921"/></EntryState>
+<AnimationState x="200" y="0" animationId="0:310" id="0:921"/>
+</StateMachineLayer>
+
+<!-- Mood: from any state, jump to the pose that matches `mood`. -->
+<StateMachineLayer name="Mood" id="0:930">
+<AnyState x="0" y="-150">
+<StateTransition stateToId="0:931"><TransitionNumberCondition inputId="0:901" opValue="equal" value="0"/></StateTransition>
+<StateTransition stateToId="0:932"><TransitionNumberCondition inputId="0:901" opValue="equal" value="1"/></StateTransition>
+<StateTransition stateToId="0:933"><TransitionNumberCondition inputId="0:901" opValue="equal" value="2"/></StateTransition>
+<StateTransition stateToId="0:934"><TransitionNumberCondition inputId="0:901" opValue="equal" value="3"/></StateTransition>
+<StateTransition stateToId="0:935"><TransitionNumberCondition inputId="0:901" opValue="equal" value="4"/></StateTransition>
+<StateTransition stateToId="0:936"><TransitionNumberCondition inputId="0:901" opValue="equal" value="5"/></StateTransition>
+</AnyState>
+<ExitState x="900" y="-150"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:931"/></EntryState>
+<AnimationState x="200" y="120" animationId="0:400" id="0:931"/>
+<AnimationState x="360" y="120" animationId="0:401" id="0:932"/>
+<AnimationState x="520" y="120" animationId="0:402" id="0:933"/>
+<AnimationState x="680" y="120" animationId="0:403" id="0:934"/>
+<AnimationState x="840" y="120" animationId="0:404" id="0:935"/>
+<AnimationState x="1000" y="120" animationId="0:405" id="0:936"/>
+</StateMachineLayer>
+
+<StateMachineLayer name="Talk" id="0:940">
+<AnyState x="0" y="-150"/><ExitState x="600" y="-150"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:941"/></EntryState>
+<AnimationState x="200" y="0" animationId="0:500" id="0:941">
+<StateTransition stateToId="0:942" duration="120"><TransitionBoolCondition inputId="0:902" opValue="equal"/></StateTransition>
+</AnimationState>
+<AnimationState x="400" y="0" animationId="0:501" id="0:942">
+<StateTransition stateToId="0:941" duration="120"><TransitionBoolCondition inputId="0:902" opValue="notEqual"/></StateTransition>
+</AnimationState>
+</StateMachineLayer>
+
+<StateMachineLayer name="Touch" id="0:950">
+<AnyState x="0" y="-150"/><ExitState x="600" y="-150"/>
+<EntryState x="0" y="0"><StateTransition stateToId="0:951"/></EntryState>
+<AnimationState x="200" y="0" animationId="0:600" id="0:951">
+<StateTransition stateToId="0:952"><TransitionTriggerCondition inputId="0:903"/></StateTransition>
+<StateTransition stateToId="0:953"><TransitionTriggerCondition inputId="0:904"/></StateTransition>
+</AnimationState>
+<AnimationState x="400" y="-80" animationId="0:601" id="0:952">
+<StateTransition stateToId="0:951" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+</AnimationState>
+<AnimationState x="400" y="80" animationId="0:602" id="0:953">
+<StateTransition stateToId="0:951" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+</AnimationState>
+</StateMachineLayer>
+</StateMachine>
+</Artboard>
+
+<ImageAsset file="poses/bored.png" name="bored" id="0:100"/>
+<ImageAsset file="poses/bored_closed.png" name="bored_closed" id="0:101"/>
+<ImageAsset file="poses/happy.png" name="happy" id="0:102"/>
+<ImageAsset file="poses/sad.png" name="sad" id="0:104"/>
+<ImageAsset file="poses/sad_closed.png" name="sad_closed" id="0:105"/>
+<ImageAsset file="poses/sarcastic.png" name="sarcastic" id="0:106"/>
+<ImageAsset file="poses/sarcastic_closed.png" name="sarcastic_closed" id="0:107"/>
+<ImageAsset file="poses/scared.png" name="scared" id="0:108"/>
+<ImageAsset file="poses/scared_closed.png" name="scared_closed" id="0:109"/>
+<ImageAsset file="poses/wow.png" name="wow" id="0:110"/>
+<ImageAsset file="poses/wow_closed.png" name="wow_closed" id="0:111"/>
+</Rive>
