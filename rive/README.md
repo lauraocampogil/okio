@@ -1,5 +1,7 @@
 # Okio in Rive
 
+- `rive/okio-mesh`: **the one to use.** Okio's six original poses, each one image on a skinned mesh (spine, head, tail bones), mouths as overlays so he talks in any mood. Same inputs as below.
+
 - `rive/okio`: **the rigged Okio**, built from the Gemini parts sheet (`source/parts-sheet.jpg`, cut into `parts/`).
   Tail, crest, arms, head, eyes, brows and mouth move on their own.
 - `rive/okio-poses`: fallback built from the six original poses (one image per mood).
