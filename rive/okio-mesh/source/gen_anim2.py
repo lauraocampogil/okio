@@ -36,22 +36,27 @@ def mood(p,dur,motion):
     base={'scaleX':[(0,1)],'scaleY':[(0,1)],'y':[(0,0)],'rotation':[(0,0)],'x':[(0,0)]}
     base.update(motion); k[p].update(base)
     anim('mood_'+p,dur,k,'loop')
-pop=lambda d=24: {'scaleX':[(0,1.07),(10,0.97),(d,1)],'scaleY':[(0,0.9),(10,1.05),(d,1)]}
-mood('bored',240,{**pop()})
-mood('happy',56,{'y':[(0,0),(8,0),(22,-26),(36,0),(56,0)],'scaleX':[(0,1),(8,1.08),(20,0.95),(36,1.07),(46,0.99),(56,1)],'scaleY':[(0,1),(8,0.9),(20,1.07),(36,0.92),(46,1.01),(56,1)],'rotation':[(0,0),(22,-0.03),(36,0),(56,0)]})
-mood('sad',300,{'scaleX':[(0,1.04),(24,1),(150,1.015),(300,1)],'scaleY':[(0,0.94),(24,1),(150,0.975),(300,1)],'rotation':[(0,0),(150,0.012),(300,0)]})
-mood('sarcastic',240,{**pop(),'rotation':[(0,0),(60,-0.02),(120,0),(180,0.015),(240,0)]})
-mood('wow',180,{'scaleX':[(0,0.92),(12,1.04),(28,1),(180,1)],'scaleY':[(0,1.12),(12,0.95),(28,1),(180,1)],'y':[(0,-18),(12,0),(180,0)]})
-mood('scared',90,{'scaleX':[(0,1.12),(8,0.96),(20,1)],'scaleY':[(0,0.86),(8,1.04),(20,1)],
-   'x':[(0,0,'linear')]+[(30+i*3,(2.5 if i%2 else -2.5),'linear') for i in range(10)]+[(60,0,'linear'),(90,0,'linear')]})
+# no hops, no squash: each mood is a calm loop of small sways
+mood('bored',240,{})
+mood('happy',240,{'rotation':[(0,0),(60,-0.025),(120,0),(180,0.025),(240,0)]})
+mood('sad',300,{'rotation':[(0,0),(150,0.012),(300,0)]})
+mood('sarcastic',240,{'rotation':[(0,0),(60,-0.02),(120,0),(180,0.015),(240,0)]})
+mood('wow',240,{'rotation':[(0,0),(120,-0.012),(240,0)]})
+mood('scared',120,{'rotation':[(0,0),(30,0.01),(60,-0.01),(90,0.01),(120,0)]})
 # ---------- talking ----------
 seq=[1,3,0,2,3,1,0,2]
 anim('talk_off',10,{**{p+'Mouth':{'opacity':[(0,1,'hold')]} for p in POSES},**{p+f'Talk{i}':{'opacity':[(0,0,'hold')]} for p in POSES for i in range(4)}})
 anim('talk_on',48,{**{p+'Mouth':{'opacity':[(0,0,'hold')]} for p in POSES},**{p+f'Talk{n}':{'opacity':[(i*6,1 if s==n else 0,'hold') for i,s in enumerate(seq)]} for p in POSES for n in range(4)}},'loop')
 # ---------- touch ----------
-anim('touch_rest',10,{'Okio':{'scaleX':[(0,1,'hold')],'scaleY':[(0,1,'hold')],'y':[(0,FY,'hold')]}})
-anim('pet',70,{'Okio':{'y':[(0,FY),(10,FY),(26,FY-34),(42,FY),(70,FY)],'scaleX':[(0,1),(10,1.1),(24,0.93),(42,1.08),(54,0.98),(70,1)],'scaleY':[(0,1),(10,0.88),(24,1.08),(42,0.92),(54,1.02),(70,1)]}})
-anim('startle',40,{'Okio':{'y':[(0,FY,'hold')],'scaleX':[(0,1),(5,1.14),(14,0.92),(26,1.03),(40,1)],'scaleY':[(0,1),(5,0.84),(14,1.08),(26,0.98),(40,1)]}})
+anim('touch_rest',10,{'Okio':{'y':[(0,FY,'hold')]}})
+pet={}
+for p in POSES:
+    pet[p+'Head']={'rotation':rel(p,'Head',[(0,0),(18,0.12),(40,0.12),(70,0)])}
+    if P[p]['hasTail']:
+        pet[p+'Tail1']={'rotation':rel(p,'Tail1',[(0,0),(12,-0.3),(24,0.15),(36,-0.3),(48,0.15),(70,0)])}
+        pet[p+'Tail2']={'rotation':rel(p,'Tail2',[(0,0),(16,0.3),(28,-0.35),(40,0.3),(52,-0.35),(70,0)])}
+anim('pet',70,pet)
+anim('startle',40,{p+'Head':{'rotation':rel(p,'Head',[(0,0),(8,-0.1),(40,0)])} for p in POSES})
 # ---------- state machine ----------
 sm=nid(); iM=nid(); iT=nid(); iP=nid(); iTap=nid()
 def layer(name,states,entry,tr):
@@ -64,7 +69,7 @@ s=nid(); L.append(layer('Blink',[(s,200,0,'blink')],s,{}))
 ORDER=['bored','happy','sad','scared','wow','sarcastic']   # mood input: 0 bored, 1 happy, 2 sad, 3 scared, 4 wow, 5 sarcastic
 ms=[nid() for _ in ORDER]
 L.append(layer('Mood',[(ms[i],200+i*160,120,'mood_'+m) for i,m in enumerate(ORDER)],ms[0],
-  {ms[i]:[f'<StateTransition stateToId="{ms[j]}" duration="140"><TransitionNumberCondition inputId="{iM}" opValue="equal" value="{j}"/></StateTransition>' for j in range(6) if j!=i] for i in range(6)}))
+  {ms[i]:[f'<StateTransition stateToId="{ms[j]}" duration="220"><TransitionNumberCondition inputId="{iM}" opValue="equal" value="{j}"/></StateTransition>' for j in range(6) if j!=i] for i in range(6)}))
 off,on=nid(),nid()
 L.append(layer('Talk',[(off,200,0,'talk_off'),(on,400,0,'talk_on')],off,{off:[f'<StateTransition stateToId="{on}"><TransitionBoolCondition inputId="{iT}" opValue="equal"/></StateTransition>'],on:[f'<StateTransition stateToId="{off}"><TransitionBoolCondition inputId="{iT}" opValue="notEqual"/></StateTransition>']}))
 r,p,t=nid(),nid(),nid(); back='<StateTransition stateToId="{}" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>'

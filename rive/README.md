@@ -9,8 +9,8 @@
 State machine **Okio** (inputs, same in both files):
 - `mood` (number): 0 bored · 1 happy · 2 sad · 3 scared · 4 wow · 5 sarcastic
 - `talking` (bool): the mouth cycles through 4 talking shapes
-- `pet` (trigger): happy hop and tail wag
-- `tap` (trigger): startle squash
+- `pet` (trigger): happy head tilt and tail swish
+- `tap` (trigger): a small flinch of the head
 
 Layers: Idle (breathing, head bob, tail wag, crest sway, arms sway), Blink, Mood (face + body pose), Talk, Touch.
 
