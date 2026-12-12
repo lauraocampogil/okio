@@ -15,6 +15,7 @@
   }: { pose?: Pose; size?: number; pettable?: boolean; label?: string } = $props();
 
   let blinking = $state(false);
+  let fidget = $state('');
   let happy = $state(false);
   let popKey = $state(0);
   let hearts: { id: number; x: number; d: number }[] = $state([]);
@@ -37,12 +38,22 @@
       }, 2400 + Math.random() * 3200);
     };
     if (!reduce) loop();
+    // now and then a little hop or a head tilt, so he never looks frozen
+    let f: ReturnType<typeof setTimeout>;
+    const fid = () => {
+      f = setTimeout(() => {
+        fidget = Math.random() < 0.5 ? 'hop' : 'tilt';
+        setTimeout(() => (fidget = ''), 900);
+        fid();
+      }, 3800 + Math.random() * 4200);
+    };
+    if (!reduce) fid();
     // load every frame up front so the first blink doesn't flash
     for (const p of ['bored', 'happy', 'sad', 'sarcastic', 'scared', 'wow']) {
       new Image().src = `okio/${p}.webp`;
       if (p !== 'happy') new Image().src = `okio/${p}-blink.webp`;
     }
-    return () => { clearTimeout(t); clearTimeout(happyTimer); };
+    return () => { clearTimeout(t); clearTimeout(f); clearTimeout(happyTimer); };
   });
 
   function cheer() {
@@ -76,7 +87,7 @@
   onpointermove={move}
   tabindex={pettable ? 0 : -1}
 >
-  <span class="breath">
+  <span class="breath"><span class="fidget {fidget}">
     {#key popKey}
       <span class="pop" class:go={popKey > 0}>
         <img src="okio/{shown}.webp" alt="" draggable="false" width={size} height={size} />
@@ -85,7 +96,7 @@
         {/if}
       </span>
     {/key}
-  </span>
+  </span></span>
   {#each hearts as h (h.id)}
     <svg class="heart" style="left:{h.x}%; animation-delay:{h.d}ms" viewBox="0 0 24 22" aria-hidden="true">
       <path d="M12 21s-8.5-5.4-10.6-10.2C-.3 6.6 2.4 1.5 7 1.5c2.3 0 3.9 1.2 5 2.9 1.1-1.7 2.7-2.9 5-2.9 4.6 0 7.3 5.1 5.6 9.3C20.5 15.6 12 21 12 21z" />
@@ -107,8 +118,23 @@
   }
   .pettable { cursor: grab; }
   .okio:focus-visible { outline: 3px solid var(--orange); outline-offset: 6px; border-radius: 32px; }
-  .breath, .pop { position: absolute; inset: 0; display: block; transform-origin: 50% 97%; }
+  .breath, .pop, .fidget { position: absolute; inset: 0; display: block; transform-origin: 50% 97%; }
   .breath { animation: breathe 3.2s ease-in-out infinite; }
+  .fidget.hop { animation: hop 0.85s cubic-bezier(0.3, 1.2, 0.5, 1); }
+  .fidget.tilt { animation: tilt 0.9s ease-in-out; }
+  @keyframes hop {
+    0% { transform: scale(1, 1); }
+    18% { transform: scale(1.06, 0.92); }
+    40% { transform: scale(0.96, 1.05) translateY(-7%); }
+    62% { transform: scale(1.04, 0.95) translateY(0); }
+    80% { transform: scale(0.99, 1.01); }
+    100% { transform: scale(1, 1); }
+  }
+  @keyframes tilt {
+    0%, 100% { transform: rotate(0); }
+    35% { transform: rotate(-4deg); }
+    70% { transform: rotate(2deg); }
+  }
   .pop.go { animation: pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
   img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
   .blink { opacity: 0; }
@@ -132,6 +158,6 @@
     100% { opacity: 0; transform: translateY(-160%) scale(0.9) rotate(-12deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .breath, .pop.go, .heart { animation: none; }
+    .breath, .pop.go, .heart, .fidget { animation: none; }
   }
 </style>

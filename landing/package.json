@@ -21,6 +21,8 @@
   "dependencies": {
     "@fontsource/gabarito": "^5.0.0",
     "@fontsource/gochi-hand": "^5.0.0",
-    "@fontsource/inter": "^5.0.0"
+    "@fontsource/inter": "^5.0.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30"
   }
 }

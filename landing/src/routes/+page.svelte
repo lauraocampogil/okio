@@ -5,54 +5,126 @@
   import '@fontsource/inter/600.css';
   import '@fontsource/gochi-hand/400.css';
   import '../app.css';
+  import { onMount } from 'svelte';
   import Okio from '$lib/Okio.svelte';
   import WaitlistForm from '$lib/WaitlistForm.svelte';
 
-  /** Fades a block up the first time it scrolls into view. */
-  function reveal(node: HTMLElement, delay = 0) {
-    node.style.setProperty('--d', `${delay}ms`);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    node.classList.add('rv', 'hidden');
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          node.classList.remove('hidden');
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    io.observe(node);
-    return { destroy: () => io.disconnect() };
-  }
+  /* the scroll story: a value from 0 (before Okio) to 1 (after), driven by the scroll */
+  let story = $state(0);
+  const after = $derived(story > 0.5);
+  const battery = $derived(Math.round(12 + Math.min(1, Math.max(0, (story - 0.15) / 0.7)) * 88));
 
-  const awkward = [
-    'Rehearsed “hey” four times in my head. Said “yo”.',
-    'The waiter said “enjoy your meal”. I said “you too”.',
-    'Faked a phone call to escape a conversation. My phone rang.',
-    'Left the party without saying bye. Called it a vibe. It was fear.'
-  ];
+  onMount(() => {
+    let cleanup = () => {};
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+        import('lenis')
+      ]);
+      gsap.registerPlugin(ScrollTrigger);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+      // smooth, weighted scrolling
+      let lenis: InstanceType<typeof Lenis> | null = null;
+      if (!reduce) {
+        lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t) => lenis!.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
+          a.addEventListener('click', (e) => {
+            const el = document.querySelector(a.getAttribute('href')!);
+            if (el) { e.preventDefault(); lenis!.scrollTo(el as HTMLElement, { offset: -90 }); }
+          })
+        );
+      }
+
+      const ctx = gsap.context(() => {
+        if (reduce) { story = 1; return; }
+
+        // hero: words rise in, then the scene card grows from below
+        gsap.from('.hero h1 .w', { yPercent: 110, opacity: 0, duration: 0.9, ease: 'power4.out', stagger: 0.06 });
+        gsap.from('.hero .lead, .hero .form-wrap', { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.45, stagger: 0.1 });
+        gsap.from('.scene', { y: 120, scale: 0.94, opacity: 0, duration: 1.2, ease: 'power3.out', delay: 0.3 });
+        gsap.from('.float-card', { y: 40, opacity: 0, scale: 0.8, duration: 0.8, ease: 'back.out(1.8)', delay: 1.1, stagger: 0.2 });
+
+        // hero parallax: hills at different depths, Okio and the cards drift
+        const heroST = () => ({ trigger: '.scene', start: 'top 80%', end: 'bottom top', scrub: true });
+        gsap.to('.hill-back', { yPercent: -10, scrollTrigger: heroST() });
+        gsap.to('.hill-front', { yPercent: 12, scrollTrigger: heroST() });
+        gsap.to('.scene .okio-big', { yPercent: -14, scrollTrigger: heroST() });
+        gsap.to('.fc-left', { y: -90, rotate: -6, scrollTrigger: heroST() });
+        gsap.to('.fc-right', { y: -140, rotate: 5, scrollTrigger: heroST() });
+        gsap.to('.sun', { y: 80, scrollTrigger: heroST() });
+
+        // the pinned story: before Okio, then after
+        ScrollTrigger.create({
+          trigger: '.story', start: 'top top', end: '+=180%', pin: '.story-pin', scrub: true,
+          onUpdate: (s) => (story = s.progress)
+        });
+
+        // feature rows: the visual slides and tilts in, the copy follows, Okio peeks out
+        gsap.utils.toArray<HTMLElement>('.feature').forEach((row) => {
+          const left = row.classList.contains('flip');
+          gsap.from(row.querySelector('.phone'), {
+            x: left ? -120 : 120, rotate: left ? -8 : 8, opacity: 0, ease: 'power3.out', duration: 1.1,
+            scrollTrigger: { trigger: row, start: 'top 75%' }
+          });
+          gsap.from(row.querySelectorAll('.f-copy > *'), {
+            y: 40, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out',
+            scrollTrigger: { trigger: row, start: 'top 70%' }
+          });
+          gsap.to(row.querySelector('.f-visual'), { y: -60, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } });
+          gsap.fromTo(row.querySelector('.peek'), { yPercent: 80 }, { yPercent: 0, ease: 'back.out(2)', duration: 0.8, scrollTrigger: { trigger: row, start: 'top 55%' } });
+        });
+
+        // the row of Okios slides sideways as you scroll
+        gsap.fromTo('.pose-track', { xPercent: 4 }, { xPercent: -30, ease: 'none', scrollTrigger: { trigger: '.meet', start: 'top bottom', end: 'bottom top', scrub: true } });
+        gsap.from('.meet h2 .w', { yPercent: 100, opacity: 0, stagger: 0.04, duration: 0.8, ease: 'power4.out', scrollTrigger: { trigger: '.meet', start: 'top 70%' } });
+
+        // worlds: a pinned horizontal ride
+        const track = document.querySelector<HTMLElement>('.world-track')!;
+        const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+        gsap.to(track, {
+          x: () => -dist(), ease: 'none',
+          scrollTrigger: { trigger: '.worlds', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true }
+        });
+
+        // titles and blocks everywhere rise in
+        gsap.utils.toArray<HTMLElement>('.rise').forEach((el) =>
+          gsap.from(el, { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
+        );
+
+        // final: Okio jumps in
+        gsap.from('.okio-final', { y: 200, rotate: -12, scale: 0.6, opacity: 0, duration: 1.1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.final', start: 'top 70%' } });
+      });
+
+      cleanup = () => { ctx.revert(); lenis?.destroy(); };
+    })();
+    return () => cleanup();
+  });
+
+  const heroWords = ['Talk', 'to', 'people', 'without', 'wanting', 'to', 'curl', 'into', 'a', 'ball.'];
   const poses = [
     { pose: 'bored', name: 'Unbothered', line: 'Default mode.' },
     { pose: 'sarcastic', name: 'Sarcastic', line: 'Has notes on your small talk.' },
     { pose: 'wow', name: 'Impressed', line: 'You asked a follow-up question.' },
     { pose: 'happy', name: 'Proud', line: 'Mission done in real life.' },
     { pose: 'sad', name: 'Disappointed', line: 'You faked the call again.' },
-    { pose: 'scared', name: 'Ball mode', line: 'Someone said “we need to talk”.' }
+    { pose: 'scared', name: 'Ball mode', line: 'Someone said “we need to talk”.' },
+    { pose: 'bored', name: 'Unbothered again', line: 'Back to default.' }
   ] as const;
-
   const worlds = [
-    ['Small talk savanna', 'Start a conversation with anyone'],
-    ['Awkward silence jungle', 'Keep it going without panicking'],
-    ['Interview bamboo forest', '“So, tell me about yourself”'],
-    ['Presentation volcano', 'Talk in front of people, survive'],
-    ['Persuasion mountain', 'Ask for what you want (yes, the raise)'],
-    ['Networking city', 'Walk into a room where you know nobody']
-  ];
-
+    { name: 'Small talk savanna', what: 'Start a conversation with anyone.', bg: '#FFE3D3', fg: '#9A3412', pose: 'bored' },
+    { name: 'Awkward silence jungle', what: 'Keep it going without panicking.', bg: '#DDF3D8', fg: '#2F6B2B', pose: 'sad' },
+    { name: 'Interview bamboo forest', what: '“So, tell me about yourself.”', bg: '#E4EEFF', fg: '#2A4EA8', pose: 'sarcastic' },
+    { name: 'Presentation volcano', what: 'Talk in front of people. Survive.', bg: '#FFE0E6', fg: '#A3264A', pose: 'scared' },
+    { name: 'Persuasion mountain', what: 'Ask for what you want. Yes, the raise.', bg: '#FFF2C7', fg: '#7A5600', pose: 'wow' },
+    { name: 'Networking city', what: 'Walk into a room where you know nobody.', bg: '#EDE6FF', fg: '#5434B3', pose: 'happy' }
+  ] as const;
   const faq = [
-    ['When does Okio launch?', 'Soon, on iPhone and Android. People on the waitlist get in first, before anyone else.'],
+    ['When does Okio launch?', 'Soon, on iPhone and Android. People on the waitlist get in first.'],
     ['Is it free?', 'You can start for free. Waitlist members get early access and a founding-member perk at launch.'],
     ['Who do I practise conversations with?', 'With AI characters in realistic situations: a coffee queue, a new colleague, a party. Nobody judges you, and Okio gives you tips after every message.'],
     ['Is Okio therapy?', 'No. Okio is a coach for everyday social skills. If anxiety is running your life, please talk to a professional. Okio would curl into a ball too, and that’s okay.']
@@ -68,130 +140,160 @@
 </svelte:head>
 
 <header class="nav">
-  <a class="brand" href="#top" aria-label="Okio home">
-    <img src="okio/icon.png" alt="" width="36" height="36" />
-    <span>okio</span>
-  </a>
+  <a class="brand" href="#top" aria-label="Okio home"><img src="okio/icon.png" alt="" width="36" height="36" /><span>okio</span></a>
   <a class="nav-cta" href="#join">Join the waitlist</a>
 </header>
 
 <main id="top">
   <!-- HERO -->
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="kicker">Social skills, the fun way</p>
-      <h1>Talk to people without wanting to <span class="ball">curl into a ball.</span></h1>
-      <p class="lead">
-        Okio teaches you social skills in 5‑minute lessons, then lets you practise real conversations before the real
-        ones. Small talk, awkward silences, interviews, all of it.
-      </p>
-      <div id="join"><WaitlistForm id="email-top" /></div>
+  <section class="hero">
+    <div class="wrap hero-copy">
+      <h1>{#each heroWords as w, i}<span class="mask"><span class="w" class:accent={i >= 6}>{w}</span></span>{' '}{/each}</h1>
+      <p class="lead">Okio teaches you social skills in 5‑minute lessons, then lets you practise real conversations before the real ones.</p>
+      <div class="form-wrap" id="join"><WaitlistForm id="email-top" /></div>
     </div>
-    <div class="hero-okio">
-      <div class="stage">
-        <div class="bubble b1">Hi. I’m Okio.</div>
-        <div class="bubble b2">I also rehearse “hi” in my head.</div>
-        <Okio pose="bored" size={420} />
-        <p class="note n-hero">pet me,<br />I won’t bite <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M4 6c14 2 30 10 40 26m0 0-11-3m11 3 2-11" /></svg></p>
+
+    <div class="wrap">
+      <div class="scene">
+        <span class="sun"></span>
+        <svg class="hill hill-back" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170 C 180 60 360 60 560 150 S 960 230 1200 110 V300 H0Z" /></svg>
+        <svg class="hill hill-front" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 210 C 240 130 420 150 640 200 S 1000 250 1200 170 V300 H0Z" /></svg>
+        <div class="okio-big"><Okio pose="bored" size={420} /></div>
+        <div class="float-card fc-left">
+          <p class="fc-from"><span class="dot"></span>Marta · now</p>
+          <p class="fc-msg">Are you coming tonight? Everyone’s asking.</p>
+          <div class="fc-actions"><span class="yes">Yes, I’ll be there</span><span class="no">Fake a cold</span></div>
+        </div>
+        <div class="float-card fc-right">
+          <img src="okio/icon.png" alt="" width="34" height="34" />
+          <p><b>Okio</b><br />You started 3 conversations this week. Who even are you?</p>
+        </div>
+        <p class="note n-pet">pet him, he likes it</p>
       </div>
     </div>
   </section>
 
-  <!-- PROBLEM -->
-  <section class="problem">
-    <div class="wrap narrow">
-      <h2 use:reveal>Sound familiar?</h2>
-      <div class="chat">
-        {#each awkward as line, i}
-          <p class="msg-me" use:reveal={i * 90}>{line}</p>
-        {/each}
-        <div class="okio-reply" use:reveal={420}>
-          <img src="okio/sarcastic.webp" alt="Okio, unimpressed" width="64" height="64" />
-          <p class="msg-okio">Same. That’s why I made an app about it.</p>
+  <!-- PINNED STORY -->
+  <section class="story">
+    <div class="story-pin">
+      <div class="story-card" class:after>
+        <div class="story-head">
+          <h2>{after ? 'This is you after a week with Okio' : 'This is you before the party'}</h2>
+          <p>{after ? 'Same party. Same people. Different pangolin.' : 'Three rehearsed openers. None used.'}</p>
+        </div>
+        <div class="story-stage">
+          <div class="bubble-stack">
+            <p class="sb them">So… what do you do?</p>
+            {#key after}
+              <p class="sb me">{after ? 'I design apps. You look like you just got back from a trip, where was it?' : 'Yeah.'}</p>
+            {/key}
+          </div>
+          {#key after}
+            <div class="story-okio"><Okio pose={after ? 'happy' : 'scared'} size={300} pettable={false} /></div>
+          {/key}
+        </div>
+        <div class="battery" aria-label="Social battery {battery} percent">
+          <span class="b-label">Social battery</span>
+          <span class="b-bar"><span style="width:{battery}%"></span></span>
+          <span class="b-num">{battery}%</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HOW IT WORKS -->
-  <section class="how wrap">
-    <p class="kicker" use:reveal>How it works</p>
-    <h2 use:reveal>Theory in the app. Practice where it counts.</h2>
-    <div class="steps">
-      <article class="step" use:reveal>
-        <span class="num"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C9 8 3 18 3 29c0 9 7 15 17 15s17-6 17-15C37 18 31 8 20 2z" /></svg><b>1</b></span>
-        <h3>Learn the move</h3>
-        <p>One technique per lesson, explained like a friend would. 5 minutes, then you answer real situations.</p>
-        <div class="mock">
-          <p class="q">Someone in the queue says “long wait, huh?”. You…</p>
-          <p class="opt">Nod and stare at your phone</p>
-          <p class="opt right">“Right? Are you getting the usual?” <span>+ question</span></p>
-          <p class="opt">“Yes.”</p>
+  <!-- FEATURES -->
+  <section class="features wrap">
+    <article class="feature">
+      <div class="f-copy">
+        <p class="kicker">Learn the move</p>
+        <h2>One technique. Five minutes. Zero lectures.</h2>
+        <p>Each lesson teaches one thing socially smooth people do without thinking, then throws you into real situations to try it.</p>
+      </div>
+      <div class="f-visual">
+        <div class="peek"><Okio pose="wow" size={150} pettable={false} /></div>
+        <div class="phone">
+          <p class="ph-q">Someone in the queue says “long wait, huh?”. You…</p>
+          <p class="ph-opt">Nod and stare at your phone</p>
+          <p class="ph-opt right">“Right? Are you getting the usual?”</p>
+          <p class="ph-opt">“Yes.”</p>
+          <p class="ph-note">asking back = instant conversation</p>
         </div>
-      </article>
-      <article class="step" use:reveal={120}>
-        <span class="num"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C9 8 3 18 3 29c0 9 7 15 17 15s17-6 17-15C37 18 31 8 20 2z" /></svg><b>2</b></span>
-        <h3>Practise the conversation</h3>
-        <p>Chat with realistic characters before the real thing. Okio tells you what worked and what to try next.</p>
-        <div class="mock chatmock">
-          <p class="them"><b>Marta</b> This queue is taking forever.</p>
-          <p class="me">Honestly. What are you getting?</p>
-          <p class="tip"><img src="okio/wow.webp" alt="" width="28" height="28" />Open question. Look at you.</p>
+      </div>
+    </article>
+
+    <article class="feature flip">
+      <div class="f-copy">
+        <p class="kicker">Practise the conversation</p>
+        <h2>Rehearse with people who can’t judge you.</h2>
+        <p>Chat with realistic characters before the real thing. Okio reads every message and tells you what worked and what to try next.</p>
+      </div>
+      <div class="f-visual">
+        <div class="peek"><Okio pose="sarcastic" size={150} pettable={false} /></div>
+        <div class="phone chat">
+          <p class="c-them"><b>Marta</b>This queue is taking forever.</p>
+          <p class="c-me">Honestly. What are you getting?</p>
+          <p class="c-them">Flat white. I need it to survive this meeting.</p>
+          <p class="c-tip"><img src="okio/wow.webp" alt="" width="30" height="30" />Open question. Look at you.</p>
         </div>
-      </article>
-      <article class="step" use:reveal={240}>
-        <span class="num"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C9 8 3 18 3 29c0 9 7 15 17 15s17-6 17-15C37 18 31 8 20 2z" /></svg><b>3</b></span>
-        <h3>Do it for real</h3>
-        <p>Small missions in real life, with a follow‑up from Okio afterwards. Yes, outside your phone.</p>
-        <div class="mock mission">
-          <p class="tag">Today’s mission</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="f-copy">
+        <p class="kicker">Do it for real</p>
+        <h2>Tiny missions. In real life. Outside your phone.</h2>
+        <p>Okio gives you a small real-world challenge and checks in afterwards. It stops feeling scary faster than you think.</p>
+      </div>
+      <div class="f-visual">
+        <div class="peek"><Okio pose="happy" size={150} pettable={false} /></div>
+        <div class="phone mission">
+          <p class="m-tag">Today’s mission</p>
           <p class="m-title">Ask a barista how their day is going.</p>
           <p class="m-rule">Hiding in the bathroom doesn’t count.</p>
-          <span class="done-btn">I did it</span>
+          <span class="m-btn">I did it</span>
         </div>
-      </article>
-    </div>
+      </div>
+    </article>
   </section>
 
   <!-- MEET OKIO -->
   <section class="meet">
     <div class="wrap">
-      <p class="kicker" use:reveal>Meet your coach</p>
-      <h2 use:reveal>Pangolins curl into a ball when they’re scared.<br /><span class="soft">Okio does it before every phone call.</span></h2>
-      <div class="poses">
-        {#each poses as p, i}
-          <figure class="pose" use:reveal={i * 70}>
-            <Okio pose={p.pose} size={170} label="Okio, {p.name.toLowerCase()}" />
-            <figcaption><b>{p.name}</b><span>{p.line}</span></figcaption>
-          </figure>
-        {/each}
-      </div>
-      <p class="note n-meet">tap them. they like it.</p>
+      <p class="kicker rise">Meet your coach</p>
+      <h2>{#each 'Pangolins curl into a ball when they’re scared.'.split(' ') as w}<span class="mask"><span class="w">{w}</span></span>{' '}{/each}<br /><span class="soft">Okio does it before every phone call.</span></h2>
+    </div>
+    <div class="pose-track">
+      {#each poses as p}
+        <figure class="pose">
+          <Okio pose={p.pose} size={200} label="Okio, {p.name.toLowerCase()}" />
+          <figcaption><b>{p.name}</b><span>{p.line}</span></figcaption>
+        </figure>
+      {/each}
     </div>
   </section>
 
-  <!-- WORLDS -->
-  <section class="worlds wrap">
-    <p class="kicker" use:reveal>What you’ll learn</p>
-    <h2 use:reveal>Six worlds. One very nervous pangolin.</h2>
-    <ol class="world-list">
-      {#each worlds as [name, what], i}
-        <li use:reveal={i * 60}>
-          <span class="scale"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C9 8 3 18 3 29c0 9 7 15 17 15s17-6 17-15C37 18 31 8 20 2z" /></svg><b>{i + 1}</b></span>
-          <span class="w-text"><b>{name}</b><span>{what}</span></span>
-        </li>
+  <!-- WORLDS: pinned horizontal ride -->
+  <section class="worlds">
+    <div class="worlds-head wrap">
+      <p class="kicker">What you’ll learn</p>
+      <h2>Six worlds. One very nervous pangolin.</h2>
+    </div>
+    <div class="world-track">
+      {#each worlds as wd}
+        <article class="world" style="--bg:{wd.bg}; --fg:{wd.fg}">
+          <h3>{wd.name}</h3>
+          <p>{wd.what}</p>
+          <div class="w-okio"><Okio pose={wd.pose} size={190} pettable={false} /></div>
+        </article>
       {/each}
-    </ol>
+    </div>
   </section>
 
   <!-- FAQ -->
   <section class="faq wrap narrow">
-    <h2 use:reveal>Questions</h2>
+    <h2 class="rise">Questions</h2>
     {#each faq as [q, a]}
-      <details use:reveal>
-        <summary>{q}</summary>
-        <p>{a}</p>
-      </details>
+      <details class="rise"><summary>{q}</summary><p>{a}</p></details>
     {/each}
   </section>
 
@@ -199,11 +301,11 @@
   <section class="final">
     <div class="wrap final-in">
       <div class="final-copy">
-        <h2>Your social battery is about to last longer.</h2>
-        <p>Join the waitlist and get Okio before everyone else.</p>
+        <h2 class="rise">Your social battery is about to last longer.</h2>
+        <p class="rise">Join the waitlist and get Okio before everyone else.</p>
         <WaitlistForm id="email-bottom" dark />
       </div>
-      <div class="final-okio"><Okio pose="wow" size={300} /></div>
+      <div class="okio-final"><Okio pose="happy" size={320} /></div>
     </div>
   </section>
 </main>
