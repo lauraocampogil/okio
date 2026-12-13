@@ -198,6 +198,7 @@ export default function Onboarding() {
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {step === 'hola' ? (
           <View style={s.hello}>
+            <Image source={require('../../assets/brand/logo-ink.png')} style={{ width: 150, height: 103 }} resizeMode="contain" accessibilityLabel="Okio" />
             <OkioSays text={okio} tail="bottom" style={s.saysBig} />
             <Okio pose="wave" size={190} />
           </View>

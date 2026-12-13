@@ -34,7 +34,7 @@
 <form class="form" class:dark onsubmit={submit} novalidate>
   {#if done}
     <p class="done" role="status">
-      <img src="okio/icon.png" alt="" width="40" height="40" />
+      <img src="okio/icon.png" alt="" width="40" height="40" style="border-radius: 10px" />
       <span>{MESSAGES[result!]}</span>
     </p>
   {:else}

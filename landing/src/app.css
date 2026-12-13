@@ -47,6 +47,7 @@ h3 { font-size: 26px; letter-spacing: -0.02em; }
 }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 800 24px/1 var(--display); letter-spacing: -0.04em; }
 .brand.small { font-size: 18px; }
+.app-icon { border-radius: 23%; }
 .nav-cta { text-decoration: none; background: var(--orange); color: #fff; border-radius: 999px; padding: 13px 22px; font: 800 15px/1 var(--display); transition: transform 0.15s; }
 .nav-cta:active { transform: scale(0.97); }
 

@@ -8,6 +8,7 @@
   import { onMount } from 'svelte';
   import Okio from '$lib/Okio.svelte';
   import WaitlistForm from '$lib/WaitlistForm.svelte';
+  import Logo from '$lib/Logo.svelte';
 
   /* the scroll story: a value from 0 (before Okio) to 1 (after), driven by the scroll */
   let story = $state(0);
@@ -140,7 +141,7 @@
 </svelte:head>
 
 <header class="nav">
-  <a class="brand" href="#top" aria-label="Okio home"><img src="okio/icon.png" alt="" width="36" height="36" /><span>okio</span></a>
+  <a class="brand" href="#top" aria-label="Okio home"><img class="app-icon" src="okio/icon.png" alt="" width="36" height="36" /><Logo size={30} /></a>
   <a class="nav-cta" href="#join">Join the waitlist</a>
 </header>
 
@@ -165,7 +166,7 @@
           <div class="fc-actions"><span class="yes">Yes, I’ll be there</span><span class="no">Fake a cold</span></div>
         </div>
         <div class="float-card fc-right">
-          <img src="okio/icon.png" alt="" width="34" height="34" />
+          <img class="app-icon" src="okio/icon.png" alt="" width="34" height="34" />
           <p><b>Okio</b><br />You started 3 conversations this week. Who even are you?</p>
         </div>
         <p class="note n-pet">pet him, he likes it</p>
@@ -311,7 +312,7 @@
 </main>
 
 <footer class="foot wrap">
-  <span class="brand small"><img src="okio/icon.png" alt="" width="24" height="24" />okio</span>
+  <span class="brand small"><Logo size={22} /></span>
   <span>Made in Brussels by humans who also fake phone calls.</span>
   <span>© 2026 Okio</span>
 </footer>
