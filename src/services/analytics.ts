@@ -30,6 +30,7 @@ export type Event =
   | 'talk_open'
   | 'talk_choice'
   | 'practice_pick'
+  | 'signed_in'
   | 'people_waitlist'
   | 'okio_care'
   | 'account_deleted';

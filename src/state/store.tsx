@@ -208,6 +208,8 @@ function earn(p: Progress, n: number): Progress {
 
 type Store = {
   ready: boolean;
+  /** After signing in with Apple or Google: keep whichever progress is further along (this phone or the account). */
+  afterSignIn: () => Promise<void>;
   p: Progress;
   /** Minutes until the next battery bar, or null when full. */
   nextBarIn: number | null;
@@ -292,11 +294,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback((fn: (cur: Progress) => Progress) => setP((cur) => fn(regen(cur))), []);
 
+  const afterSignIn = useCallback(async () => {
+    const remote = (await pullProgress(0).catch(() => null)) as Partial<Progress> | null;
+    setP((cur) =>
+      remote && remote.version === 1 && (remote.xp ?? 0) > cur.xp
+        ? checkStreak(regen({ ...fresh(), ...remote, checkins: cur.checkins, settings: cur.settings }))
+        : { ...cur }, // a new copy is saved and pushed to the account
+    );
+  }, []);
+
   const store = useMemo<Store>(() => {
     const nextBarIn =
       p.battery >= BATTERY_MAX ? null : Math.max(1, Math.ceil((p.batteryAt + BATTERY_MINUTES * 60_000 - now) / 60_000));
     return {
       ready,
+      afterSignIn,
       p,
       nextBarIn,
       loseBattery: () =>
@@ -404,7 +416,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       reset: () => setP(fresh()),
       setSettings: (next) => setP((cur) => ({ ...cur, settings: { ...cur.settings, ...next } })),
     };
-  }, [p, ready, now, update]);
+  }, [p, ready, now, update, afterSignIn]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

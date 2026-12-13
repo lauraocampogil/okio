@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { BackIcon } from '@/components/icons';
+import { SignInButtons } from '@/components/SignInButtons';
 import { useProgress, type Lang } from '@/state/store';
 import { deleteAccount } from '@/services/supabase';
 import { restore } from '@/services/purchases';
@@ -42,7 +43,12 @@ export default function Settings() {
       <ScrollView contentContainerStyle={[s.body, { paddingBottom: insets.bottom + space.xxl }]} showsVerticalScrollIndicator={false}>
         <Group title="Cuenta">
           <Row label="Nombre" value={p.profile?.name ?? '—'} />
-          <Row label="Guardar mi progreso" value="Pronto" sub="Con email o Apple, para no perder nada si cambias de móvil." />
+          <View style={s.row}>
+            <View style={{ flex: 1 }}>
+              <Text style={s.label}>Guardar mi progreso</Text>
+              <SignInButtons />
+            </View>
+          </View>
           <Row label="Okio Plus" value="Versión gratis" />
         </Group>
 
