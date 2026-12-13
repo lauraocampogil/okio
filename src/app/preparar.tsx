@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -28,15 +29,17 @@ export default function Preparar() {
     router.replace('/practica/propia');
   };
 
+  const kb = useKeyboardHeight();
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={{ flex: 1, backgroundColor: colors.cream, paddingBottom: kb }}>
       <View style={[s.head, { paddingTop: insets.top + space.md }]}>
         <Title>Preparar algo real</Title>
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => router.back()} style={s.close}>
           <CloseIcon size={24} color={colors.ink} />
         </Pressable>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: insets.bottom + space.xxl }}>
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets={false} contentContainerStyle={{ padding: space.lg, gap: space.lg, paddingBottom: (kb ? space.lg : insets.bottom) + space.xxl }}>
         <OkioSays text="Cuéntame qué tienes por delante. Lo ensayamos aquí, que aquí no pasa nada si sale mal." />
 
         <View style={s.block}>
@@ -78,7 +81,7 @@ export default function Preparar() {
 
         <Button label="Empezar el ensayo" colour={ready ? 'orange' : 'cream'} onPress={start} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

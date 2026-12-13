@@ -10,6 +10,9 @@ import { SKILL_NAMES, type Scenario, type Skill } from '@/data/practice';
 
 export type Msg = { from: 'them' | 'you'; text: string };
 export type Turn = { reply: string; tip: string; done: boolean };
+
+/** How many of your messages a practice lasts: start, middle, the wrap-up signal and the goodbye. */
+export const ROUNDS = 6;
 export type Review = {
   /** 0–100 */
   score: number;
@@ -64,30 +67,42 @@ function coachTip(a: ReturnType<typeof analyse>, sc: Scenario, turn: number): st
   return 'Intenta terminar con una pregunta sobre algo que te haya dicho.';
 }
 
-/** Offline character: moves the story forward when the message invites it, answers flatly when it doesn't. */
+/**
+ * Offline character. Every conversation has a start, a middle and an end:
+ * good messages move the story through `beats`, flat ones get a short answer, and either way the
+ * character gives a wrap-up signal near the end and says goodbye, so you are never left hanging.
+ */
 function simulate(sc: Scenario, history: Msg[]): Turn {
   const you = history.filter((m) => m.from === 'you');
-  const last = you[you.length - 1]?.text ?? '';
+  const n = you.length;
+  const last = you[n - 1]?.text ?? '';
   const lastThem = [...history].reverse().find((m) => m.from === 'them')?.text ?? '';
   const a = analyse(last, lastThem);
-  const goodSoFar = you.filter((m, i) => {
+  const tip = coachTip(a, sc, n - 1);
+  const wrapped = history.some((m) => m.from === 'them' && m.text === wrapLine(sc));
+
+  // you say goodbye (after at least two messages), or the character already gave the wrap-up signal: goodbye, the end
+  if ((a.bye && !a.fake && n >= 2) || wrapped) return { reply: sc.bye, tip, done: true };
+  if (a.fake) return { reply: '¿Ah, sí? Yo no he oído nada… bueno, vale. ¡Hasta luego!', tip, done: true };
+  // the wrap-up moment: the character signals they have to go, so you can say goodbye
+  if (n >= ROUNDS - 1) return { reply: wrapLine(sc), tip, done: false };
+
+  const goodSoFar = you.filter((m) => {
     const before = history.slice(0, history.indexOf(m)).reverse().find((x) => x.from === 'them')?.text ?? '';
     const x = analyse(m.text, before);
-    return x.open || x.echo || (x.self && !x.short) || (i === 0 && x.question);
+    return !x.short || x.question;
   }).length;
-  const tip = coachTip(a, sc, you.length - 1);
+  // a real person only goes cold when you give them almost nothing; a yes/no question still gets a friendly answer
+  const good = !a.short || a.question;
+  if (!good) return { reply: sc.flat[(n - 1) % sc.flat.length], tip, done: false };
+  // the story's beats, without the last one (that is the wrap-up)
+  const story = sc.beats.slice(0, -1);
+  return { reply: story[Math.min(goodSoFar - 1, story.length - 1)] ?? story[0], tip, done: false };
+}
 
-  if (a.bye && !a.fake && (sc.skills.includes('salir') || you.length >= 4)) return { reply: sc.bye, tip, done: true };
-  if (a.fake) return { reply: '¿Ah, sí? Yo no he oído nada… bueno, vale.', tip, done: you.length >= 3 };
-  const good = a.open || a.echo || (a.self && !a.short) || (you.length === 1 && a.question);
-  if (!good) {
-    const reply = sc.flat[(you.length - 1) % sc.flat.length];
-    return { reply, tip, done: you.length >= 8 };
-  }
-  const beat = Math.min(goodSoFar - 1, sc.beats.length - 1);
-  const reply = sc.beats[Math.max(0, beat)];
-  const done = beat >= sc.beats.length - 1 && !sc.skills.includes('salir');
-  return { reply, tip, done };
+/** The character's "I have to go" line: the last beat of the story. */
+export function wrapLine(sc: Scenario) {
+  return sc.beats[sc.beats.length - 1];
 }
 
 /** One turn: the character's answer to your last message, plus Okio's tip. */

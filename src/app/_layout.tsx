@@ -89,6 +89,7 @@ export default function RootLayout() {
             <Stack.Screen name="practica/[id]" options={{ gestureEnabled: false }} />
             <Stack.Screen name="hablar" options={{ presentation: 'modal' }} />
             <Stack.Screen name="preparar" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="practicar" options={{ presentation: 'modal' }} />
             <Stack.Screen name="ajustes" />
             <Stack.Screen name="legal/[doc]" />
           </Stack>

@@ -9,9 +9,7 @@ import { OkioFace } from '@/components/Okio';
 import { Title } from '@/components/ui';
 import { CloseIcon } from '@/components/icons';
 import { Appear } from '@/components/motion';
-import { scenarios } from '@/data/practice';
 import { track } from '@/services/analytics';
-import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 const NOTIFY_KEY = 'okio:notify-people';
@@ -23,8 +21,6 @@ const NOTIFY_KEY = 'okio:notify-people';
  */
 export default function Hablar() {
   const insets = useSafeAreaInsets();
-  const { p } = useProgress();
-  const [open, setOpen] = useState<'okio' | null>(null);
   const [notified, setNotified] = useState(false);
 
   useEffect(() => {
@@ -55,10 +51,9 @@ export default function Hablar() {
         <Appear>
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ expanded: open === 'okio' }}
             onPress={() => {
               choose('okio');
-              setOpen(open === 'okio' ? null : 'okio');
+              router.push('/practicar');
             }}
             style={[s.card, s.cardOrange]}
           >
@@ -68,34 +63,9 @@ export default function Hablar() {
               </View>
               <Text style={[s.cardTitle, { color: '#FFFFFF' }]}>Practicar con Okio</Text>
             </View>
-            <Text style={[s.cardText, { color: 'rgba(255,255,255,0.92)' }]}>Situaciones del día a día. Hablas con un personaje y Okio te sopla pistas en cada mensaje.</Text>
+            <Text style={[s.cardText, { color: 'rgba(255,255,255,0.92)' }]}>Siempre abierto. Hablas con alguien en una situación real, con principio y final, y Okio te da tu nota.</Text>
           </Pressable>
         </Appear>
-        {open === 'okio' ? (
-          <View style={s.list}>
-            {scenarios.map((sc) => {
-              const unlocked = p.lessonsDone.includes(sc.after);
-              const best = p.practiced?.[sc.id];
-              return (
-                <Pressable
-                  key={sc.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${sc.title}${unlocked ? '' : ', bloqueada'}`}
-                  onPress={() => (unlocked ? router.push(`/practica/${sc.id}`) : null)}
-                  style={[s.row, !unlocked && { opacity: 0.45 }]}
-                >
-                  <View style={s.avatar}>
-                    <Text style={s.avatarText}>{sc.name.slice(0, 1)}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.rowTitle}>{sc.title}</Text>
-                    <Text style={s.rowSub}>{unlocked ? (best !== undefined ? `Con ${sc.name} · tu mejor nota: ${best}` : `Con ${sc.name} · nueva`) : 'Termina su lección para desbloquearla'}</Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
 
         {/* 2. prepare something real */}
         <Appear>

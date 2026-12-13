@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -10,7 +10,9 @@ import { CloseIcon, CoinIcon } from '@/components/icons';
 import { Appear, Confetti, SlideUp, useCountUp } from '@/components/motion';
 import { scenarios } from '@/data/practice';
 import { preparedScenario } from '@/data/realPrep';
-import { review, talk, type Msg, type Review } from '@/services/practice';
+import { ROUNDS, review, talk, type Msg, type Review } from '@/services/practice';
+import { PersonAvatar } from '@/components/PersonAvatar';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
@@ -32,6 +34,7 @@ export default function Practice() {
   const [result, setResult] = useState<Review | null>(null);
   const [coins, setCoins] = useState(0);
   const scroller = useRef<ScrollViewInstance>(null);
+  const kb = useKeyboardHeight();
   const opensWithAction = sc.opener.startsWith('(');
 
   const start = () => {
@@ -42,7 +45,7 @@ export default function Practice() {
   useEffect(() => {
     const t = setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 60);
     return () => clearTimeout(t);
-  }, [history, typing, tips]);
+  }, [history, typing, tips, kb]);
 
   const send = async () => {
     const t = text.trim();
@@ -78,7 +81,13 @@ export default function Practice() {
         <View style={styles.briefBody}>
           <Appear>
             <View style={styles.goal}>
-              <Text style={styles.kicker}>{sc.where}</Text>
+              <View style={styles.who}>
+                <PersonAvatar name={sc.name} size={48} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.whoName}>{sc.name}</Text>
+                  <Text style={styles.kicker}>{sc.where}</Text>
+                </View>
+              </View>
               <Text style={styles.goalText}>{sc.goal}</Text>
             </View>
           </Appear>
@@ -95,8 +104,9 @@ export default function Practice() {
   }
 
   return (
-    <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top + space.sm }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Header title={sc.name} sub={sc.where} />
+    <View style={[styles.screen, { paddingTop: insets.top + space.sm, paddingBottom: kb }]}>
+      <Header title={sc.name} sub={sc.where} avatar={sc.name} />
+      <Arc step={done ? ROUNDS : yourCount} />
       <ScrollView ref={scroller} contentContainerStyle={styles.chat} showsVerticalScrollIndicator={false}>
         <View style={styles.goalSmall}>
           <Text style={styles.goalSmallText}>Objetivo: {sc.goal}</Text>
@@ -123,13 +133,13 @@ export default function Practice() {
         ) : null}
       </ScrollView>
 
-      {done || yourCount >= 8 ? (
+      {done ? (
         <SlideUp style={[styles.endBar, { paddingBottom: insets.bottom + space.md }]}>
-          <Text style={styles.endText}>La conversación ha terminado.</Text>
-          <Button label="Ver cómo lo he hecho" onPress={finish} />
+          <Text style={styles.endText}>{sc.name} se ha despedido. Fin de la conversación.</Text>
+          <Button label="Ver mi nota" onPress={finish} />
         </SlideUp>
       ) : (
-        <View style={[styles.inputBar, { paddingBottom: insets.bottom + space.sm }]}>
+        <View style={[styles.inputBar, { paddingBottom: kb ? space.sm : insets.bottom + space.sm }]}>
           <TextInput
             value={text}
             onChangeText={setText}
@@ -150,22 +160,18 @@ export default function Practice() {
           </Pressable>
         </View>
       )}
-      {yourCount >= 3 && !done ? (
-        <Pressable accessibilityRole="button" onPress={() => setDone(true)} style={[styles.endEarly, { top: insets.top + 10 }]}>
-          <Text style={styles.endEarlyText}>Terminar</Text>
-        </Pressable>
-      ) : null}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
-function Header({ title, sub }: { title: string; sub?: string }) {
+function Header({ title, sub, avatar }: { title: string; sub?: string; avatar?: string }) {
   return (
     <View style={styles.header}>
       <Pressable accessibilityRole="button" accessibilityLabel="Salir" onPress={() => router.back()} hitSlop={12}>
         <CloseIcon size={26} color={colors.tabOff} />
       </Pressable>
       <View style={{ flex: 1, alignItems: 'center' }}>
+        {avatar ? <PersonAvatar name={avatar} size={44} /> : null}
         <Text style={styles.headerTitle}>{title}</Text>
         {sub ? <Text style={styles.headerSub}>{sub}</Text> : null}
       </View>
@@ -176,8 +182,24 @@ function Header({ title, sub }: { title: string; sub?: string }) {
 
 function Avatar({ name }: { name: string }) {
   return (
-    <View style={styles.avatar}>
-      <Text style={styles.avatarText}>{name[0]}</Text>
+    <View style={{ flexShrink: 0 }}>
+      <PersonAvatar name={name} size={34} />
+    </View>
+  );
+}
+
+/** Where the conversation is: start, middle, goodbye. It always ends on its own. */
+function Arc({ step }: { step: number }) {
+  const parts = ['Empezar', 'Conoceros', 'Despedida'];
+  const at = step >= ROUNDS ? 3 : step >= ROUNDS - 1 ? 2 : step >= 2 ? 1 : 0;
+  return (
+    <View style={styles.arc} accessibilityLabel={`Conversación: ${parts[Math.min(at, 2)]}`}>
+      {parts.map((p, k) => (
+        <View key={p} style={{ flex: 1, gap: 4 }}>
+          <View style={[styles.arcBar, k < at && styles.arcDone, k === at && styles.arcNow]} />
+          <Text style={[styles.arcText, k <= at && { color: colors.ink }]}>{p}</Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -280,6 +302,13 @@ const styles = StyleSheet.create({
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: candy.orange.top, alignItems: 'center', justifyContent: 'center' },
   endBar: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm, backgroundColor: colors.cream, borderTopWidth: 1, borderTopColor: colors.creamDeep },
   endText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted, textAlign: 'center' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.sm },
+  whoName: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
+  arc: { flexDirection: 'row', gap: 6, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs },
+  arcBar: { height: 5, borderRadius: 3, backgroundColor: colors.creamDeep },
+  arcDone: { backgroundColor: colors.ink },
+  arcNow: { backgroundColor: candy.orange.top },
+  arcText: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.muted },
   endEarly: { position: 'absolute', right: space.lg, backgroundColor: colors.card, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
   endEarlyText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   resultBody: { alignItems: 'center', paddingHorizontal: space.lg, gap: space.md, paddingBottom: space.lg },

@@ -50,7 +50,13 @@ Reacciona de forma realista a cómo te habla el usuario: si te hace una pregunta
 Además, Okio (un pangolín tímido y cariñoso que hace de coach) da UNA pista breve (máx. 25 palabras, en segunda persona, cálida, frase completa) sobre el último mensaje del usuario, según estas habilidades:
 ${skills}
 Objetivo del usuario: ${sc.goal}
-Responde SOLO con JSON: {"reply": "...", "tip": "...", "done": true|false}. done=true si la conversación ha llegado a un final natural o el usuario se ha despedido, o tras 8 mensajes del usuario.`;
+La conversación tiene un principio, un desarrollo y un final, y dura unos 6 mensajes del usuario. Este es el mensaje número ${history.filter((m) => m.from === 'you').length} del usuario.
+- Mensajes 1-2: presentaos, la situación arranca.
+- Mensajes 3-4: cuentas algo más tuyo si el usuario lo ha ganado.
+- Mensaje 5: das una señal clara de que te tienes que ir (te toca, llega alguien, tienes clase…), para que el usuario pueda despedirse.
+- Mensaje 6 o en cuanto el usuario se despida: te despides tú con una frase corta y done=true.
+Nunca dejes la conversación abierta después del mensaje 7: despídete y done=true.
+Responde SOLO con JSON: {"reply": "...", "tip": "...", "done": true|false}.`;
       const out = await ask(system, `Conversación hasta ahora:\n${transcript(sc, history)}\n\nResponde como ${sc.name} al último mensaje del USUARIO.`);
       return new Response(JSON.stringify(out), { headers: { ...cors, 'content-type': 'application/json' } });
     }
