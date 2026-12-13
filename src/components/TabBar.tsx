@@ -14,15 +14,15 @@ type Props = {
   navigateToTab: (routeKey: string) => void;
 };
 
-const labels: Record<string, string> = { index: 'Camino', misiones: 'Misiones', okio: 'Okio', perfil: 'Tú' };
+const labels: Record<string, string> = { index: 'Hoy', ruta: 'Camino', okio: 'Okio', perfil: 'Tú' };
 
 function Icon({ name, active }: { name: string; active: boolean }) {
   const c = active ? candy.orange.top : colors.tabOff;
   switch (name) {
     case 'index':
-      return <RouteIcon size={28} color={c} />;
-    case 'misiones':
       return <MissionIcon size={28} color={c} />;
+    case 'ruta':
+      return <RouteIcon size={28} color={c} />;
     case 'okio':
       return (
         <View style={{ opacity: active ? 1 : 0.6 }}>

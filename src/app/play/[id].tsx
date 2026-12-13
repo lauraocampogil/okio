@@ -109,7 +109,7 @@ export default function Play() {
         {!isJump && scenarioAfter(String(id)) ? (
           <Button label="Practicarlo en una conversación" onPress={() => router.replace(`/practica/${scenarioAfter(String(id))!.id}`)} style={[styles.full, { marginBottom: space.sm }]} />
         ) : null}
-        {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/misiones')} style={styles.full} />}
+        {!isJump && <Button label="Ver mis misiones" colour="cream" onPress={() => router.replace('/')} style={styles.full} />}
         <Button label="Seguir con el camino" colour="orange" onPress={() => router.back()} style={[styles.full, { marginTop: space.sm }]} />
       </View>
     );
