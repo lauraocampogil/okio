@@ -27,6 +27,9 @@ export type Event =
   | 'outfit_buy'
   | 'decor_buy'
   | 'practice_done'
+  | 'talk_open'
+  | 'talk_choice'
+  | 'people_waitlist'
   | 'okio_care'
   | 'account_deleted';
 

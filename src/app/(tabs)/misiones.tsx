@@ -9,7 +9,6 @@ import { DareWheel } from '@/components/DareWheel';
 import { Okio } from '@/components/Okio';
 import { CoinIcon } from '@/components/icons';
 import { worlds } from '@/data/worlds';
-import { scenarios } from '@/data/practice';
 import { dares, seasonRewards } from '@/data/dares';
 import { REWARD, today, useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -116,34 +115,7 @@ export default function MissionsScreen() {
             ))
           : null}
 
-        {/* practise talking: role-plays unlocked by the lessons */}
-        <Section title="Practica hablando" sub="Conversaciones de verdad. Okio te sopla pistas." />
-        <View style={styles.practice}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.lg }} style={{ marginHorizontal: -space.lg }}>
-            {scenarios.map((sc) => {
-              const open = p.lessonsDone.includes(sc.after);
-              const best = p.practiced?.[sc.id];
-              return (
-                <Pressable
-                  key={sc.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${sc.title}${open ? '' : ', bloqueada'}`}
-                  onPress={() => (open ? router.push(`/practica/${sc.id}`) : null)}
-                  style={[styles.practiceCard, !open && { opacity: 0.5 }]}
-                >
-                  <View style={styles.practiceTop}>
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>{sc.name.slice(0, 1)}</Text>
-                    </View>
-                    <Text style={styles.practiceName}>{sc.name}</Text>
-                  </View>
-                  <Text style={styles.practiceTitle}>{sc.title}</Text>
-                  <Text style={[styles.tileText, open && best === undefined && styles.newTag]}>{open ? (best !== undefined ? `Tu mejor nota: ${best}` : 'Nueva') : 'Termina su lección'}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+        {/* practising conversations lives behind the + next to the tab bar (app/hablar.tsx) */}
 
         {/* 2. two small daily extras */}
         <Section title="Extras de hoy" sub="Uno al día. Sin trampas." />

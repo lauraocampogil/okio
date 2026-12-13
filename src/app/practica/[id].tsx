@@ -9,6 +9,7 @@ import { Button, Title } from '@/components/ui';
 import { CloseIcon, CoinIcon } from '@/components/icons';
 import { Appear, Confetti, SlideUp, useCountUp } from '@/components/motion';
 import { scenarios } from '@/data/practice';
+import { preparedScenario } from '@/data/realPrep';
 import { review, talk, type Msg, type Review } from '@/services/practice';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -19,7 +20,7 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
  */
 export default function Practice() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const sc = scenarios.find((s) => s.id === id) ?? scenarios[0];
+  const sc = (id === 'propia' ? preparedScenario() : null) ?? scenarios.find((s) => s.id === id) ?? scenarios[0];
   const insets = useSafeAreaInsets();
   const { finishPractice } = useProgress();
   const [phase, setPhase] = useState<'brief' | 'chat' | 'review'>('brief');
