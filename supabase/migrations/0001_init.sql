@@ -13,9 +13,9 @@ create table if not exists public.progress (
 
 alter table public.progress enable row level security;
 
-create policy "own progress: read"   on public.progress for select using (auth.uid() = user_id);
-create policy "own progress: insert" on public.progress for insert with check (auth.uid() = user_id);
-create policy "own progress: update" on public.progress for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own progress: read"   on public.progress for select using ((select auth.uid()) = user_id);
+create policy "own progress: insert" on public.progress for insert with check ((select auth.uid()) = user_id);
+create policy "own progress: update" on public.progress for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- keep a row from growing without limit (a normal copy is a few KB)
 alter table public.progress add constraint progress_size check (pg_column_size(data) < 200000);
@@ -33,7 +33,7 @@ create table if not exists public.subscriptions (
 );
 
 alter table public.subscriptions enable row level security;
-create policy "own subscription: read" on public.subscriptions for select using (auth.uid() = user_id);
+create policy "own subscription: read" on public.subscriptions for select using ((select auth.uid()) = user_id);
 
 -- every event from RevenueCat, to count trials, purchases, renewals and cancellations per day
 create table if not exists public.subscription_events (
@@ -48,6 +48,7 @@ create table if not exists public.subscription_events (
 );
 alter table public.subscription_events enable row level security;  -- no policies: only the service role reads it
 create index if not exists subscription_events_day on public.subscription_events (happened_at);
+create index if not exists subscription_events_user on public.subscription_events (user_id);
 
 -- ---------- delete my account (App Store and GDPR) ----------
 create or replace function public.delete_me()
@@ -63,22 +64,19 @@ begin
   delete from auth.users where id = auth.uid();  -- cascades to progress and subscriptions
 end;
 $$;
-revoke all on function public.delete_me() from public;
+revoke all on function public.delete_me() from public, anon;
 grant execute on function public.delete_me() to authenticated;
 
 -- ---------- metrics (read with the service role or from the Supabase dashboard) ----------
--- new accounts per day (an account is created the first time the app opens)
-create or replace view public.metrics_signups as
-  select date_trunc('day', created_at)::date as day, count(*) as new_accounts
-  from auth.users group by 1 order by 1 desc;
+-- (new accounts per day: see Authentication > Users in the dashboard; a view over auth.users would expose it)
 
 -- people who finished onboarding (their progress says onboarded)
-create or replace view public.metrics_onboarded as
+create or replace view public.metrics_onboarded with (security_invoker = true) as
   select date_trunc('day', created_at)::date as day, count(*) filter (where (data ->> 'onboarded')::boolean) as onboarded
   from public.progress group by 1 order by 1 desc;
 
 -- trials, purchases, renewals, cancellations and revenue per day
-create or replace view public.metrics_revenue as
+create or replace view public.metrics_revenue with (security_invoker = true) as
   select date_trunc('day', happened_at)::date as day,
          count(*) filter (where type = 'INITIAL_PURCHASE' and period_type = 'TRIAL')  as trials,
          count(*) filter (where type = 'INITIAL_PURCHASE' and period_type <> 'TRIAL') as purchases,
@@ -90,8 +88,8 @@ create or replace view public.metrics_revenue as
   from public.subscription_events group by 1 order by 1 desc;
 
 -- who is paying right now
-create or replace view public.metrics_subscribers_now as
+create or replace view public.metrics_subscribers_now with (security_invoker = true) as
   select status, count(*) as people from public.subscriptions group by status;
 
 -- views must not be readable by app users
-revoke all on public.metrics_signups, public.metrics_onboarded, public.metrics_revenue, public.metrics_subscribers_now from anon, authenticated;
+revoke all on public.metrics_onboarded, public.metrics_revenue, public.metrics_subscribers_now from anon, authenticated;

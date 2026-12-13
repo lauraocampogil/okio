@@ -21,3 +21,4 @@ create policy "anyone can join the waitlist"
 create or replace view public.waitlist_daily with (security_invoker = true) as
   select date_trunc('day', created_at)::date as day, coalesce(source, 'direct') as source, count(*) as signups
   from public.waitlist group by 1, 2 order by 1 desc, 2;
+revoke all on public.waitlist_daily from anon, authenticated;

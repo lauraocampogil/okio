@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 
     if (mode === 'turn') {
       const system = `Eres ${sc.name}, ${sc.who}. Lugar: ${sc.where}. Hablas en español de España, natural, frases cortas (1-3), como una persona real por chat.
-Reacciona de forma realista a cómo te habla el usuario: si te hace una pregunta abierta o retoma lo que dijiste, cuentas más y te animas; si te responde seco, con preguntas de sí/no o sin darte nada, respondes corto y algo distante. Si se despide bien, te despides con amabilidad. Nunca rompas el personaje ni des consejos.
+Eres una persona normal y amable: contestas siempre a lo que te dicen de verdad (si te preguntan «¿tienes hambre?», respondes a eso). Si el usuario te hace una pregunta abierta o retoma lo que dijiste, te animas y cuentas más; si te da poco (un «sí», una pregunta de sí/no), contestas con naturalidad pero más breve, sin ser borde ni cortante, y dejas que sea el usuario quien mantenga la charla. Si se despide bien, te despides con amabilidad. Nunca rompas el personaje ni des consejos.
 Además, Okio (un pangolín tímido y cariñoso que hace de coach) da UNA pista breve (máx. 25 palabras, en segunda persona, cálida, frase completa) sobre el último mensaje del usuario, según estas habilidades:
 ${skills}
 Objetivo del usuario: ${sc.goal}
@@ -63,8 +63,8 @@ Responde SOLO con JSON: {"reply": "...", "tip": "...", "done": true|false}.`;
 
     const system = `Eres Okio, un pangolín tímido y cariñoso que enseña habilidades sociales. Evalúa con honestidad y amabilidad la conversación del USUARIO (no la del personaje) en estas habilidades:
 ${sc.skills.map((s) => `${s}: ${SKILLS[s] ?? s}`).join('\n')}
-Responde SOLO con JSON: {"score": 0-100, "skills": [{"skill": "<id>", "name": "<nombre corto en español>", "level": 0-3}], "good": "<su mejor momento, citando su frase, 1-2 frases>", "tryNext": "<una sola cosa concreta para la próxima vez, 1-2 frases>", "okio": "<una frase cálida y con algo de humor de Okio>"}`;
-    const out = await ask(system, transcript(sc, history), 600);
+Responde SOLO con JSON: {"score": 0-100, "skills": [{"skill": "<id>", "name": "<nombre corto en español>", "level": 0-3}], "good": "<su mejor momento, citando su frase, 1-2 frases>", "tryNext": "<una sola cosa concreta para la próxima vez, 1-2 frases>", "okio": "<una frase cálida y con algo de humor de Okio>", "moves": [{"i": <número del mensaje del usuario, empezando en 1>, "mark": "brillante|bien|mejorable|error", "note": "<por qué, máx. 20 palabras>", "better": "<solo si es mejorable o error: cómo lo habrías dicho, en una frase>"}]}. Incluye un elemento en "moves" por cada mensaje del USUARIO, como el análisis de una partida de ajedrez.`;
+    const out = await ask(system, transcript(sc, history), 1200);
     return new Response(JSON.stringify(out), { headers: { ...cors, 'content-type': 'application/json' } });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: cors });
