@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -19,6 +19,12 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
  */
 export default function OkioHouse() {
   const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
+  // the room fills the whole screen; the things you can do float on the floor, just above the tab bar
+  const tabSpace = Math.max(insets.bottom, space.lg) + 62 + space.md;
+  const dockH = 96;
+  const floorH = tabSpace + dockH;
+  const roomW = Math.min(winW, 440);
   const { p, nextBarIn, refillBattery, buyFreeze, checkIn, feed, pat, sendOnAdventure, collectAdventure } = useProgress();
   const hearts = Math.ceil(p.okioMood / 20);
   const [line, setLine] = useState<string | null>(null);
@@ -39,9 +45,13 @@ export default function OkioHouse() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-        {/* the room */}
-        <View style={[styles.room, { paddingTop: insets.top + space.md }]}>
-          <Room decor={p.decor} />
+        {/* the room: the whole screen */}
+        <View style={[styles.room, { height: winH, paddingTop: insets.top + space.md }]}>
+          {/* the drawing grows to fill the space between the speech bubble and the dock (cropped at the sides if needed) */}
+          <View style={[styles.roomArt, { bottom: floorH - 6, height: Math.max((roomW * 430) / 390, winH - floorH - insets.top - 150) }]}>
+            <Room decor={p.decor} />
+          </View>
+          <View style={[styles.floor, { height: floorH }]} />
           <View style={styles.roomTop}>
             <View style={{ gap: 4 }}>
               <Title>{name}</Title>
@@ -61,7 +71,7 @@ export default function OkioHouse() {
             style={styles.says}
           />
           {away ? (
-            <View style={styles.awayBox}>
+            <View style={[styles.awayBox, { bottom: floorH + 30 }]}>
               <BackpackIcon size={64} />
               <Text style={styles.away}>De aventura</Text>
             </View>
@@ -69,19 +79,17 @@ export default function OkioHouse() {
             <Okio
               pose={p.okioMood < 25 ? 'ball' : 'wave'}
               mood={p.okioMood < 25 ? 'shy' : p.okioMood >= 80 ? 'party' : 'idle'}
-              size={150 + stage.index * 16}
+              size={170 + stage.index * 16}
               wearing={p.wearing}
-              style={styles.okio}
+              style={[styles.okio, { bottom: floorH + 18 }]}
               onPet={() => setLine(pat() ? 'Vale. Me gusta. No se lo digas a nadie.' : 'Más mimos. No me quejo.')}
             />
           )}
-        </View>
 
-        <View style={styles.body}>
-          {/* 1. what you can do for him */}
-          <View style={styles.dock}>
+          {/* what you can do for him, on the floor */}
+          <View style={[styles.dock, { bottom: tabSpace }]}>
             <Pressable accessibilityRole="button" onPress={() => setLine(feed() ? 'Hormigas. Gracias. De verdad.' : 'No te llegan las monedas.')} style={styles.dockItem}>
-              <AntsIcon size={46} />
+              <AntsIcon size={34} />
               <Text style={styles.dockTitle}>Hormigas</Text>
               <View style={styles.dockCost}>
                 <CoinIcon size={12} />
@@ -101,28 +109,29 @@ export default function OkioHouse() {
               }}
               style={[styles.dockItem, back && styles.dockReady]}
             >
-              {back ? <GiftIcon size={46} /> : <BackpackIcon size={46} />}
+              {back ? <GiftIcon size={34} /> : <BackpackIcon size={34} />}
               <Text style={styles.dockTitle}>{back ? 'Ha vuelto' : 'Aventura'}</Text>
               <Text style={styles.dockSub}>{away ? `${minsLeft} min` : back ? 'Ver qué trae' : '1 hora'}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => router.push('/juego')} style={styles.dockItem}>
-              <OkioIcon size={46} face="happy" />
+              <OkioIcon size={34} face="happy" />
               <Text style={styles.dockTitle}>Jugar</Text>
-              <Text style={styles.dockSub}>Atrapa hormigas</Text>
+              <Text style={styles.dockSub}>Minijuego</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setDecorating(true)} style={styles.dockItem}>
-              <HideoutIcon size={46} />
+              <HideoutIcon size={34} />
               <Text style={styles.dockTitle}>Decorar</Text>
               <Text style={styles.dockSub}>Su casa</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setWardrobe(true)} style={styles.dockItem}>
-              <HangerIcon size={46} />
+              <HangerIcon size={34} />
               <Text style={styles.dockTitle}>Armario</Text>
               <Text style={styles.dockSub}>{wearing ? 'Vestido' : `${outfits.length} cosas`}</Text>
             </Pressable>
           </View>
+        </View>
 
-          <Text style={[styles.small, { textAlign: 'center' }]}>Acaríciale con el dedo. Tócale y se asusta.</Text>
+        <View style={styles.body}>
 
           {/* 2. how he is */}
           <View style={styles.card}>
@@ -231,11 +240,14 @@ export default function OkioHouse() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  room: { height: 470, overflow: 'hidden', paddingHorizontal: space.lg, alignItems: 'center' },
+  room: { overflow: 'hidden', paddingHorizontal: space.lg, alignItems: 'center', backgroundColor: '#FFE9D2' },
+  roomArt: { position: 'absolute', left: 0, right: 0 },
+  floor: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#F2C9A0' },
+  hint: { position: 'absolute', alignSelf: 'center', fontFamily: fonts.body, fontSize: size.xs, color: colors.inkSoft, opacity: 0.7 },
   roomTop: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   says: { marginTop: space.lg, maxWidth: 280 },
-  okio: { position: 'absolute', bottom: 40 },
-  away: { position: 'absolute', bottom: 120, fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
+  okio: { position: 'absolute' },
+  away: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink },
   meter: { height: 12, borderRadius: 6, backgroundColor: colors.creamDeep, overflow: 'hidden' },
   meterFill: { height: '100%', borderRadius: 6 },
   moods: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -256,12 +268,12 @@ const styles = StyleSheet.create({
   small: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   bars: { flexDirection: 'row', gap: 4 },
   bar: { width: 14, height: 22, borderRadius: 4, backgroundColor: colors.creamDeep },
-  awayBox: { alignItems: 'center', gap: space.xs, marginTop: space.xl },
-  dock: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  awayBox: { position: 'absolute', alignItems: 'center', gap: space.xs },
+  dock: { position: 'absolute', left: space.md, right: space.md, flexDirection: 'row', justifyContent: 'space-between' },
   hearts: { flexDirection: 'row', gap: 2 },
-  dockItem: { width: '31.6%', backgroundColor: colors.card, borderRadius: radius.lg, paddingVertical: space.lg, alignItems: 'center', gap: 4 },
+  dockItem: { width: '19%', backgroundColor: colors.white, borderRadius: radius.lg, paddingVertical: space.sm, alignItems: 'center', gap: 2 },
   dockReady: { backgroundColor: '#F3F2F0' },
-  dockTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
+  dockTitle: { fontFamily: fonts.displayBold, fontSize: size.sm, color: colors.ink, marginTop: 2 },
   dockSub: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
   dockCost: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.sm },

@@ -41,7 +41,6 @@ export default function RouteScreen() {
   const currentIndex = Math.max(0, all.findIndex((l) => !p.lessonsDone.includes(l.id)));
   const allDone = p.lessonsDone.length >= all.length;
   const here = allSpots[allDone ? all.length - 1 : currentIndex];
-  const currentLesson = all[allDone ? all.length - 1 : currentIndex];
 
   const lastY = useRef(0);
   const onScrollY = useCallback(
@@ -54,19 +53,30 @@ export default function RouteScreen() {
 
   const scrollToMapY = useCallback(
     (mapY: number, animated: boolean) => {
-      const y = Math.max(0, Math.min(MAP_H * k - height, mapY * k - height * 0.45));
+      // the current lesson sits low on the screen, so the lessons already done are visible above it
+      const y = Math.max(0, Math.min(MAP_H * k - height, mapY * k - height * 0.66));
       scroll.current?.scrollTo({ y, animated });
       if (!animated) onScrollY(y);
     },
     [height, k, onScrollY],
   );
 
-  // open on the current lesson
+  // open on the current lesson: once the map has its size (a scroll before layout is ignored), and again each
+  // time you come back to the map after finishing a lesson
+  const opened = useRef(false);
+  const openOnCurrent = useCallback(() => {
+    if (opened.current) return;
+    opened.current = true;
+    scrollToMapY(here.y, false);
+  }, [here.y, scrollToMapY]);
+  const lastDone = useRef(p.lessonsDone.length);
   useEffect(() => {
-    const t = setTimeout(() => scrollToMapY(here.y, false), 0);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (p.lessonsDone.length !== lastDone.current) {
+      lastDone.current = p.lessonsDone.length;
+      scrollToMapY(here.y, true);
+    }
+  }, [p.lessonsDone.length, here.y, scrollToMapY]);
+  const startY = Math.max(0, Math.min(MAP_H * k - height, here.y * k - height * 0.66));
 
   // coming back to the map: jump to a world picked from the title
   useFocusEffect(
@@ -81,10 +91,11 @@ export default function RouteScreen() {
 
   const world = worlds[worldOnScreen];
   // Okio stands on the side of the current stone with more room; his bubble floats above him, kept on screen
+  // he stands beside the stone towards the screen edge, never on the path, so every lesson stays tappable
   const roomRight = here.x < MAP_W / 2;
-  const okioX = roomRight ? here.x * k + 50 : here.x * k - 50 - 104;
+  const okioX = roomRight ? Math.min(width - 96, here.x * k + 58) : Math.max(-8, here.x * k - 58 - 104);
   const bubbleW = 190;
-  const bubbleLeft = Math.max(space.sm - okioX, Math.min(width - space.sm - bubbleW - okioX, 52 - bubbleW / 2));
+  const bubbleLeft = Math.max(space.sm - okioX, Math.min(width - space.sm - bubbleW - okioX, 42 - bubbleW / 2));
 
   return (
     <View style={styles.screen}>
@@ -94,6 +105,8 @@ export default function RouteScreen() {
         scrollEventThrottle={16}
         onScroll={(e) => onScrollY(e.nativeEvent.contentOffset.y)}
         contentContainerStyle={{ height: MAP_H * k }}
+        contentOffset={{ x: 0, y: startY }}
+        onContentSizeChange={openOnCurrent}
       >
         <WorldMap width={width} />
 
@@ -121,14 +134,17 @@ export default function RouteScreen() {
           </View>
         )}
 
-        {/* Okio waits next to the current lesson and talks to you */}
-        <View pointerEvents="box-none" style={[styles.okio, { top: here.y * k - 96, left: okioX }]}>
-          <Okio pose="wave" size={104} wearing={p.wearing} />
-          <OkioSays
-            text={allDone ? 'Lo has hecho todo. Ahora te toca salir ahí fuera. Yo te espero aquí.' : greeting ?? currentLesson.okio}
-            tail={bubbleLeft + bubbleW / 2 < 40 ? 'bottom-right' : bubbleLeft + bubbleW / 2 > 64 ? 'bottom-left' : 'bottom'}
-            style={[styles.says, { left: bubbleLeft, width: bubbleW }]}
-          />
+        {/* Okio waits next to the current lesson. Taps go through him (pointerEvents none), and his bubble only
+            shows for the greeting, so he never covers the lesson before */}
+        <View pointerEvents="none" style={[styles.okio, { top: here.y * k - 70, left: okioX }]}>
+          <Okio pose="wave" size={84} wearing={p.wearing} />
+          {greeting || allDone ? (
+            <OkioSays
+              text={allDone ? 'Lo has hecho todo. Ahora te toca salir ahí fuera. Yo te espero aquí.' : greeting!}
+              tail={bubbleLeft + bubbleW / 2 < 30 ? 'bottom-right' : bubbleLeft + bubbleW / 2 > 54 ? 'bottom-left' : 'bottom'}
+              style={[styles.says, { left: bubbleLeft, width: bubbleW }]}
+            />
+          ) : null}
         </View>
       </ScrollView>
 
@@ -164,8 +180,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   node: { position: 'absolute' },
   note: { position: 'absolute', width: 130 },
-  okio: { position: 'absolute', width: 104, height: 112 },
-  says: { position: 'absolute', bottom: 112 },
+  okio: { position: 'absolute', width: 84, height: 90 },
+  says: { position: 'absolute', bottom: 92 },
   header: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: space.lg, gap: space.md },
   stats: { flexDirection: 'row', justifyContent: 'space-between' },
   banner: { paddingVertical: space.sm, paddingLeft: space.sm, paddingRight: space.lg },

@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Button, StatPill, Title } from '@/components/ui';
-import { ChestReveal } from '@/components/ChestReveal';
+import { ChestBody, ChestLid, ChestReveal } from '@/components/ChestReveal';
 import { DareWheel } from '@/components/DareWheel';
 import { Okio } from '@/components/Okio';
 import { CoinIcon } from '@/components/icons';
 import { worlds } from '@/data/worlds';
 import { scenarios } from '@/data/practice';
-import { OkioIcon } from '@/components/Okio';
 import { dares, seasonRewards } from '@/data/dares';
 import { REWARD, today, useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -93,11 +92,11 @@ export default function MissionsScreen() {
             <Text style={styles.heroOkio}>{hero ? 'Fuera del móvil. Ahí es donde se nota.' : 'Yo te espero aquí. Hecho bola.'}</Text>
           </View>
           {hero ? (
-            <Button label={`Lo he hecho · +${REWARD.mission}`} colour="orange" onPress={() => finishMission(hero.id)} />
+            <Button label={`Lo he hecho · +${REWARD.mission}`} colour="ink" onPress={() => finishMission(hero.id)} />
           ) : dareToday && !dareToday.done ? (
-            <Button label={`Lo he hecho · +${REWARD.dare}`} colour="orange" onPress={finishDare} />
+            <Button label={`Lo he hecho · +${REWARD.dare}`} colour="ink" onPress={finishDare} />
           ) : (
-            <Button label="Ir al camino" colour="orange" onPress={() => router.navigate('/')} />
+            <Button label="Ir al camino" colour="ink" onPress={() => router.navigate('/')} />
           )}
           {hero ? <Text style={styles.heroNote}>También te llena la batería social.</Text> : null}
         </View>
@@ -118,15 +117,9 @@ export default function MissionsScreen() {
           : null}
 
         {/* practise talking: role-plays unlocked by the lessons */}
+        <Section title="Practica hablando" sub="Conversaciones de verdad. Okio te sopla pistas." />
         <View style={styles.practice}>
-          <View style={styles.practiceHead}>
-            <OkioIcon size={40} face="happy" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rowTitle}>Practica hablando</Text>
-              <Text style={styles.tileText}>Conversaciones de verdad, con Okio a tu lado dándote pistas.</Text>
-            </View>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.lg }} style={{ marginHorizontal: -space.lg }}>
             {scenarios.map((sc) => {
               const open = p.lessonsDone.includes(sc.after);
               const best = p.practiced?.[sc.id];
@@ -136,11 +129,16 @@ export default function MissionsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${sc.title}${open ? '' : ', bloqueada'}`}
                   onPress={() => (open ? router.push(`/practica/${sc.id}`) : null)}
-                  style={[styles.practiceCard, !open && { opacity: 0.45 }]}
+                  style={[styles.practiceCard, !open && { opacity: 0.5 }]}
                 >
-                  <Text style={styles.practiceName}>{sc.name}</Text>
+                  <View style={styles.practiceTop}>
+                    <View style={styles.avatar}>
+                      <Text style={styles.avatarText}>{sc.name.slice(0, 1)}</Text>
+                    </View>
+                    <Text style={styles.practiceName}>{sc.name}</Text>
+                  </View>
                   <Text style={styles.practiceTitle}>{sc.title}</Text>
-                  <Text style={styles.tileText}>{open ? (best !== undefined ? `Tu mejor nota: ${best}` : 'Nueva') : 'Termina su lección para desbloquearla'}</Text>
+                  <Text style={[styles.tileText, open && best === undefined && styles.newTag]}>{open ? (best !== undefined ? `Tu mejor nota: ${best}` : 'Nueva') : 'Termina su lección'}</Text>
                 </Pressable>
               );
             })}
@@ -148,18 +146,26 @@ export default function MissionsScreen() {
         </View>
 
         {/* 2. two small daily extras */}
+        <Section title="Extras de hoy" sub="Uno al día. Sin trampas." />
         <View style={styles.tiles}>
           <Pressable accessibilityRole="button" accessibilityLabel={chestOpen ? 'Cofre del día abierto' : 'Abrir el cofre del día'} onPress={tapChest} style={styles.tile}>
             <Animated.View style={{ transform: [{ rotate: shake.interpolate({ inputRange: [-10, 10], outputRange: ['-10deg', '10deg'] }) }] }}>
-              <Chest open={chestOpen} />
+              <View style={{ width: 96, height: 80 }}>
+                <View style={StyleSheet.absoluteFill}>
+                  <ChestBody w={96} open={chestOpen ? 1 : 0} />
+                </View>
+                {chestOpen ? null : (
+                  <View style={StyleSheet.absoluteFill}>
+                    <ChestLid w={96} />
+                  </View>
+                )}
+              </View>
             </Animated.View>
             <Text style={styles.tileTitle}>Cofre del día</Text>
             <Text style={styles.tileText}>{chestWin ? `+${chestWin} monedas` : chestOpen ? 'Mañana más. Paciencia.' : 'Toca para abrir'}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Reto del día" onPress={spin} style={styles.tile}>
-            <View style={styles.dareIcon}>
-              <Text style={styles.dareMark}>?</Text>
-            </View>
+            <MiniWheel />
             <Text style={styles.tileTitle}>Reto del día</Text>
             <Text style={styles.tileText} numberOfLines={2}>
               {spinning ? 'Girando…' : dareToday?.done ? `Hecho · +${REWARD.dare}` : dareToday ? (hero ? dareText : 'Arriba lo tienes') : 'Toca para girar'}
@@ -173,6 +179,7 @@ export default function MissionsScreen() {
         </View>
 
         {/* 3. quieter, long-term things */}
+        <Section title="A largo plazo" sub="Para los que vuelven. O sea, tú." />
         <Pressable accessibilityRole="button" onPress={() => setShowSeason(!showSeason)} style={styles.rowCard}>
           <View style={{ flex: 1, gap: space.xs }}>
             <View style={styles.rowHead}>
@@ -228,18 +235,33 @@ export default function MissionsScreen() {
   );
 }
 
-function Chest({ open }: { open: boolean }) {
+/** A section title: one level above the cards, so the page reads in blocks. */
+function Section({ title, sub }: { title: string; sub: string }) {
   return (
-    <Svg width={74} height={64} viewBox="0 0 74 64">
-      <Rect x={6} y={26} width={62} height={34} rx={8} fill="#C9802F" />
-      <Rect x={6} y={26} width={62} height={8} fill="#A9631E" />
-      {open ? (
-        <Path d="M6 26 L14 6 L60 6 L68 26 Z" fill="#E29A45" />
-      ) : (
-        <Path d="M6 28 Q6 10 22 10 L52 10 Q68 10 68 28 Z" fill="#E29A45" />
-      )}
-      <Rect x={31} y={30} width={12} height={14} rx={3} fill="#FFD23F" />
-      {open && <Path d="M20 22 L28 14 M37 20 L37 8 M54 22 L46 14" stroke="#FFD23F" strokeWidth={4} strokeLinecap="round" />}
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={styles.sectionSub}>{sub}</Text>
+    </View>
+  );
+}
+
+/** The dare wheel, small, for its tile. */
+function MiniWheel() {
+  const cols = [candy.orange.top, '#FFF4E3', candy.pink.top, '#FFF4E3', candy.lime.top, '#FFF4E3', candy.yellow.top, '#FFF4E3'];
+  const r = 34;
+  const seg = (i: number) => {
+    const a0 = (i * Math.PI * 2) / cols.length;
+    const a1 = ((i + 1) * Math.PI * 2) / cols.length;
+    return `M40 40 L${40 + r * Math.sin(a0)} ${40 - r * Math.cos(a0)} A${r} ${r} 0 0 1 ${40 + r * Math.sin(a1)} ${40 - r * Math.cos(a1)} Z`;
+  };
+  return (
+    <Svg width={80} height={80} viewBox="0 0 80 84">
+      <Circle cx={40} cy={40} r={39} fill={candy.ink.top} />
+      {cols.map((c, i) => (
+        <Path key={i} d={seg(i)} fill={c} stroke="#6E4637" strokeWidth={1.5} />
+      ))}
+      <Circle cx={40} cy={40} r={9} fill={colors.white} stroke="#6E4637" strokeWidth={2} />
+      <Path d="M40 14 L33 2 A8 8 0 1 1 47 2 Z" fill={candy.orange.top} stroke="#6E4637" strokeWidth={2} strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -248,25 +270,32 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   body: { paddingHorizontal: space.lg, gap: space.md },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.xs },
-  hero: { backgroundColor: colors.card, borderRadius: radius.xl, padding: space.xl, gap: space.md },
-  heroKicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.top },
-  heroText: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.ink, lineHeight: (size.xl - 2) * 1.3 },
+  hero: { backgroundColor: candy.orange.top, borderRadius: radius.xl, padding: space.xl, gap: space.md },
+  section: { marginTop: space.lg, gap: 2 },
+  sectionTitle: { fontFamily: fonts.displayBold, fontSize: size.lg + 2, color: colors.ink },
+  sectionSub: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
+  practiceTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: candy.orange.top, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.white },
+  newTag: { color: candy.orange.edge, fontFamily: fonts.bodyBold },
+  heroKicker: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.white, opacity: 0.85 },
+  heroText: { fontFamily: fonts.displayBold, fontSize: size.xl - 2, color: colors.white, lineHeight: (size.xl - 2) * 1.3 },
   heroFoot: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  heroOkio: { flex: 1, fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
-  heroNote: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, textAlign: 'center', marginTop: -space.xs },
+  heroOkio: { flex: 1, fontFamily: fonts.body, fontSize: size.sm, color: colors.white, opacity: 0.9 },
+  heroNote: { fontFamily: fonts.body, fontSize: size.xs, color: colors.white, opacity: 0.85, textAlign: 'center', marginTop: -space.xs },
   link: { alignSelf: 'center', padding: space.xs },
   linkText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: candy.orange.top },
   smallCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md },
   smallBtn: { backgroundColor: colors.creamDeep, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, alignSelf: 'flex-start' },
   smallBtnText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   tiles: { flexDirection: 'row', gap: space.md },
-  practice: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  practice: {},
   practiceHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  practiceCard: { width: 168, backgroundColor: colors.cream, borderRadius: radius.lg, padding: space.md, gap: 4 },
+  practiceCard: { width: 190, minHeight: 140, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.sm, justifyContent: 'space-between' },
   practiceName: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.orange.edge },
-  practiceTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
-  tile: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.xs, alignItems: 'flex-start' },
-  tileTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.xs },
+  practiceTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, lineHeight: size.lg * 1.2 },
+  tile: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: space.lg, gap: space.xs, alignItems: 'center' },
+  tileTitle: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, marginTop: space.sm },
   tileText: { fontFamily: fonts.body, fontSize: size.sm, color: colors.muted },
   dareIcon: { width: 56, height: 56, borderRadius: 18, backgroundColor: candy.pink.top, alignItems: 'center', justifyContent: 'center' },
   dareMark: { fontFamily: fonts.displayBold, fontSize: 30, color: colors.white },

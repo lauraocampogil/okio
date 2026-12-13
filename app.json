@@ -37,7 +37,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/brand/wordmark-white.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "backgroundColor": "#FF7A3D"
