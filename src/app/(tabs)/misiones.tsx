@@ -89,7 +89,7 @@ export default function MissionsScreen() {
             {hero ? hero.mission : dareToday && !dareToday.done ? dareText : p.lessonsDone.length === 0 ? 'Haz tu primera lección. Tu primera misión real sale de ahí.' : 'Sin misiones pendientes. Haz la siguiente lección para conseguir otra.'}
           </Text>
           <View style={styles.heroFoot}>
-            <Okio pose="wave" size={72} wearing={p.wearing} />
+            <Okio pose="wave" size={110} wearing={p.wearing} />
             <Text style={styles.heroOkio}>{hero ? 'Fuera del móvil. Ahí es donde se nota.' : 'Yo te espero aquí. Hecho bola.'}</Text>
           </View>
           {hero ? (

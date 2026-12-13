@@ -23,6 +23,75 @@ const POSES: Record<Face, number> = {
   wow: require('../../assets/okio/wow.png'),
 };
 
+/**
+ * Okio's face parts, cut from his original drawings (640×640 canvas): each pose without its mouth,
+ * the same pose with eyes closed, the mouth alone, and four talking mouths. So he can blink and
+ * talk without his whole body moving.
+ */
+const PARTS: Record<Face, { base: number; blink?: number; mouth: number; m: { x: number; y: number; w: number; h: number } }> = {
+  bored: { base: require('../../assets/okio/parts/bored-base.png'), blink: require('../../assets/okio/parts/bored-blink.png'), mouth: require('../../assets/okio/parts/bored-mouth.png'), m: { x: 364, y: 295, w: 64, h: 32 } },
+  happy: { base: require('../../assets/okio/parts/happy-base.png'), mouth: require('../../assets/okio/parts/happy-mouth.png'), m: { x: 317, y: 238, w: 102, h: 69 } },
+  sad: { base: require('../../assets/okio/parts/sad-base.png'), blink: require('../../assets/okio/parts/sad-blink.png'), mouth: require('../../assets/okio/parts/sad-mouth.png'), m: { x: 396, y: 334, w: 44, h: 17 } },
+  sarcastic: { base: require('../../assets/okio/parts/sarcastic-base.png'), blink: require('../../assets/okio/parts/sarcastic-blink.png'), mouth: require('../../assets/okio/parts/sarcastic-mouth.png'), m: { x: 355, y: 273, w: 67, h: 31 } },
+  wow: { base: require('../../assets/okio/parts/wow-base.png'), blink: require('../../assets/okio/parts/wow-blink.png'), mouth: require('../../assets/okio/parts/wow-mouth.png'), m: { x: 381, y: 262, w: 71, h: 78 } },
+  scared: { base: require('../../assets/okio/parts/scared-base.png'), blink: require('../../assets/okio/parts/scared-blink.png'), mouth: require('../../assets/okio/parts/scared-mouth.png'), m: { x: 223, y: 414, w: 49, h: 24 } },
+};
+const TALK = [
+  { src: require('../../assets/okio/parts/talk0.png'), w: 150, h: 53 },
+  { src: require('../../assets/okio/parts/talk1.png'), w: 172, h: 73 },
+  { src: require('../../assets/okio/parts/talk2.png'), w: 170, h: 91 },
+  { src: require('../../assets/okio/parts/talk3.png'), w: 177, h: 114 },
+];
+const TALK_SEQ = [1, 3, 0, 2, 3, 1, 0, 2];
+
+/** Okio alive without moving his body: he blinks on his own, and his mouth moves while he talks. */
+export function OkioFace({ size: s, face = 'bored', talking }: { size: number; face?: Face; talking?: boolean }) {
+  const [blinking, setBlinking] = useState(false);
+  const [talkStep, setTalkStep] = useState(0);
+  const part = PARTS[face];
+  const k = s / 640;
+  useEffect(() => {
+    if (!part.blink) return;
+    let alive = true;
+    let t: ReturnType<typeof setTimeout>;
+    const loop = () => {
+      t = setTimeout(() => {
+        if (!alive) return;
+        setBlinking(true);
+        setTimeout(() => alive && setBlinking(false), 130);
+        loop();
+      }, 2600 + Math.random() * 3000);
+    };
+    loop();
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [part.blink]);
+  useEffect(() => {
+    if (!talking) return;
+    const id = setInterval(() => setTalkStep((n) => n + 1), 110);
+    return () => clearInterval(id);
+  }, [talking]);
+  const cx = (part.m.x + part.m.w / 2) * k;
+  const cy = (part.m.y + part.m.h / 2) * k;
+  const shape = TALK[TALK_SEQ[talkStep % TALK_SEQ.length]];
+  const tw = Math.min(0.5 * shape.w, Math.max(0.32 * shape.w, part.m.w * 1.05)) * k;
+  const th = tw * (shape.h / shape.w);
+  const fill = { position: 'absolute' as const, left: 0, top: 0, width: s, height: s };
+  return (
+    <View style={{ width: s, height: s }}>
+      <Image source={part.base} style={fill} resizeMode="contain" />
+      {part.blink ? <Image source={part.blink} style={[fill, { opacity: blinking ? 1 : 0 }]} resizeMode="contain" /> : null}
+      {talking ? (
+        <Image source={shape.src} style={{ position: 'absolute', left: cx - tw / 2, top: cy - th / 2, width: tw, height: th }} resizeMode="contain" />
+      ) : (
+        <Image source={part.mouth} style={{ position: 'absolute', left: part.m.x * k, top: part.m.y * k, width: part.m.w * k, height: part.m.h * k }} resizeMode="stretch" />
+      )}
+    </View>
+  );
+}
+
 /** The whole drawing in an s×s box. */
 export function OkioArt({ size: s, face = 'bored', curled, talking }: { size: number; face?: Face; curled?: boolean; blink?: number; look?: number; talk?: number; talking?: boolean }) {
   // Rive Okio on the phone once the .riv file is in the app; the PNG poses everywhere else
@@ -154,14 +223,6 @@ export function Okio({
     return () => loop.stop();
   }, [breath]);
 
-  // no hops or squash: a "hop" is a slow lean now
-  const doHop = (_height = 1) => doTilt(4);
-  const doTilt = (deg: number) =>
-    Animated.sequence([
-      Animated.timing(tilt, { toValue: deg, duration: 420, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.delay(700),
-      Animated.timing(tilt, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-    ]);
 
   // fidgets: every few seconds something small, so he never looks like a sticker
   useEffect(() => {
@@ -172,10 +233,8 @@ export function Okio({
       t = setTimeout(() => {
         if (!alive) return;
         const r = Math.random();
-        if (mood === 'party') doHop(1).start();
-        else if (r < 0.35) doTilt(Math.random() < 0.5 ? -6 : 6).start();
-        else if (r < 0.6) doHop(0.35).start();
-        else if (r < 0.8 && !face) {
+        // no body sways: now and then a sarcastic look, the rest is blinking and breathing
+        if (r < 0.4 && !face) {
           setFidgetFace('sarcastic');
           setTimeout(() => alive && setFidgetFace(null), 1500);
         }
@@ -190,21 +249,7 @@ export function Okio({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curled, mood, face]);
 
-  // talking: a soft nodding bob
-  useEffect(() => {
-    if (!isTalking) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(tilt, { toValue: -2.5, duration: 220, useNativeDriver: true }),
-        Animated.timing(tilt, { toValue: 2, duration: 260, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => {
-      loop.stop();
-      tilt.setValue(0);
-    };
-  }, [isTalking, tilt]);
+  // talking: his mouth moves (OkioFace); the body stays put
 
   const expression: Face = startled ? 'scared' : petting ? 'happy' : face ?? fidgetFace ?? (mood === 'party' ? 'happy' : 'bored');
 
@@ -240,7 +285,6 @@ export function Okio({
     onPet?.();
     const burst = Array.from({ length: 4 }, (_, i) => ({ id: heartId.current++, x: s * (0.3 + 0.13 * i + Math.random() * 0.05) }));
     setHearts((h) => [...h, ...burst]);
-    Animated.sequence([doTilt(-5), doTilt(5)]).start();
     setTimeout(() => setPetting(false), 1600);
   };
 
@@ -289,7 +333,7 @@ export function Okio({
           </Animated.View>
         ) : (
           <>
-            <OkioArt size={s} face={expression} talking={isTalking} />
+            {OKIO_RIV && Platform.OS !== 'web' ? <OkioArt size={s} face={expression} talking={isTalking} /> : <OkioFace size={s} face={expression} talking={isTalking} />}
             {wearing ? <Outfit id={wearing} pose="wave" size={s} /> : null}
           </>
         )}
