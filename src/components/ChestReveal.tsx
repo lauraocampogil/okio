@@ -57,7 +57,7 @@ export function ChestReveal({ coins, onClose }: { coins: number; onClose: () => 
     const tap = (style: Haptics.ImpactFeedbackStyle) => Animated.delay(0).start(() => Haptics.impactAsync(style).catch(() => {}));
 
     Animated.sequence([
-      Animated.spring(drop, { toValue: 1, useNativeDriver: true, speed: 9, bounciness: 12 }),
+      Animated.spring(drop, { toValue: 1, useNativeDriver: true, speed: 9, bounciness: 0 }),
       Animated.delay(250),
     ]).start(() => {
       tap(Haptics.ImpactFeedbackStyle.Light);
@@ -71,9 +71,9 @@ export function ChestReveal({ coins, onClose }: { coins: number; onClose: () => 
           ]).start(() => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
             Animated.parallel([
-              Animated.spring(squash, { toValue: 0, useNativeDriver: true, bounciness: 16 }),
+              Animated.spring(squash, { toValue: 0, useNativeDriver: true, bounciness: 0 }),
               Animated.timing(lid, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-              Animated.timing(burst, { toValue: 1, duration: 500, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
+              Animated.timing(burst, { toValue: 1, duration: 500, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
               Animated.stagger(
                 45,
                 fly.map((f) => Animated.timing(f, { toValue: 1, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true })),

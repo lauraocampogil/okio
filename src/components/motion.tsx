@@ -10,7 +10,7 @@ import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } fr
 export function Appear({ children, delay = 0, from = 'up', style }: { children: ReactNode; delay?: number; from?: 'up' | 'scale'; style?: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(v, { toValue: 1, delay, useNativeDriver: true, speed: 14, bounciness: 9 }).start();
+    Animated.spring(v, { toValue: 1, delay, useNativeDriver: true, speed: 14, bounciness: 0 }).start();
   }, [v, delay]);
   const transform =
     from === 'up'
@@ -35,7 +35,7 @@ export function Pop({ children, trigger, style }: { children: ReactNode; trigger
   useEffect(() => {
     if (!trigger) return;
     s.setValue(0.94);
-    Animated.spring(s, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 18 }).start();
+    Animated.spring(s, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 0 }).start();
   }, [trigger, s]);
   return <Animated.View style={[{ transform: [{ scale: s }] }, style]}>{children}</Animated.View>;
 }
@@ -44,7 +44,7 @@ export function Pop({ children, trigger, style }: { children: ReactNode; trigger
 export function SlideUp({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(v, { toValue: 1, useNativeDriver: true, speed: 13, bounciness: 7 }).start();
+    Animated.spring(v, { toValue: 1, useNativeDriver: true, speed: 13, bounciness: 0 }).start();
   }, [v]);
   return <Animated.View style={[{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [260, 0] }) }] }, style]}>{children}</Animated.View>;
 }

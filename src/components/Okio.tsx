@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Image, PanResponder, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
 import { colors, fonts, radius, size, space } from '@/theme';
 import { Outfit } from './Outfit';
 import { Appear, useTyped } from './motion';
+import { OKIO_RIV } from './okioRive';
 
 /**
  * Okio: a tangerine pangolin with a crest of scales, a cream mask and belly, in six poses (one per expression). On touch he squashes, gets scared and curls into a ball.
@@ -23,7 +24,12 @@ const POSES: Record<Face, number> = {
 };
 
 /** The whole drawing in an s×s box. */
-export function OkioArt({ size: s, face = 'bored', curled }: { size: number; face?: Face; curled?: boolean; blink?: number; look?: number; talk?: number }) {
+export function OkioArt({ size: s, face = 'bored', curled, talking }: { size: number; face?: Face; curled?: boolean; blink?: number; look?: number; talk?: number; talking?: boolean }) {
+  // Rive Okio on the phone once the .riv file is in the app; the PNG poses everywhere else
+  if (OKIO_RIV && Platform.OS !== 'web') {
+    const { OkioRive } = require('./OkioRive') as typeof import('./OkioRive');
+    return <OkioRive source={OKIO_RIV} size={s} face={curled ? 'scared' : face} talking={talking} />;
+  }
   return <Image source={POSES[curled ? 'scared' : face]} style={{ width: s, height: s }} resizeMode="contain" />;
 }
 
@@ -43,7 +49,7 @@ export function OkioIcon({ size: s = 40, face = 'bored' }: { size?: number; face
 export function OkioPeek({ size: s = 110, face = 'bored', hidden = false, style }: { size?: number; face?: Face; hidden?: boolean; style?: StyleProp<ViewStyle> }) {
   const y = useRef(new Animated.Value(hidden ? 1 : 0)).current;
   useEffect(() => {
-    Animated.spring(y, { toValue: hidden ? 1 : 0, useNativeDriver: true, speed: 10, bounciness: hidden ? 0 : 12 }).start();
+    Animated.spring(y, { toValue: hidden ? 1 : 0, useNativeDriver: true, speed: 10, bounciness: 0 ? 0 : 12 }).start();
   }, [hidden, y]);
   const h = s * 0.5;
   const ty = y.interpolate({ inputRange: [0, 1], outputRange: [0, h + 8] });
@@ -92,7 +98,7 @@ function Heart({ x, s, onDone }: { x: number; s: number; onDone: () => void }) {
 
 /**
  * Okio, alive. He always breathes (a slow squash and stretch); every few seconds he does something small
- * (tilts his head, a tiny hop, a sarcastic look); his face changes with a little pop; when he talks he bobs.
+ * (a slow head tilt, a sarcastic look); no hops or bounces anywhere; when he talks he nods.
  * Tap him and he startles and curls into a ball. Stroke him with your finger and he melts: happy face,
  * a wiggle and hearts (`onPet`).
  */
@@ -148,22 +154,13 @@ export function Okio({
     return () => loop.stop();
   }, [breath]);
 
-  const doHop = (height = 1) =>
-    Animated.sequence([
-      Animated.timing(squish, { toValue: 0.6, duration: 90, useNativeDriver: true }), // anticipation
-      Animated.parallel([
-        Animated.timing(squish, { toValue: -0.5, duration: 160, useNativeDriver: true }), // stretch on the way up
-        Animated.timing(hop, { toValue: height, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      ]),
-      Animated.timing(hop, { toValue: 0, duration: 200, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-      Animated.timing(squish, { toValue: 1, duration: 70, useNativeDriver: true }), // land
-      Animated.spring(squish, { toValue: 0, useNativeDriver: true, speed: 14, bounciness: 16 }),
-    ]);
+  // no hops or squash: a "hop" is a slow lean now
+  const doHop = (_height = 1) => doTilt(4);
   const doTilt = (deg: number) =>
     Animated.sequence([
-      Animated.timing(tilt, { toValue: deg, duration: 260, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
+      Animated.timing(tilt, { toValue: deg, duration: 420, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       Animated.delay(700),
-      Animated.spring(tilt, { toValue: 0, useNativeDriver: true, speed: 8, bounciness: 10 }),
+      Animated.timing(tilt, { toValue: 0, duration: 420, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]);
 
   // fidgets: every few seconds something small, so he never looks like a sticker
@@ -216,18 +213,13 @@ export function Okio({
   useEffect(() => {
     if (lastFace.current === expression) return;
     lastFace.current = expression;
-    pop.setValue(0.9);
-    Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 14 }).start();
+    pop.setValue(1);
   }, [expression, pop]);
 
   const startle = () => {
     if (onPress) return onPress();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setStartled(true);
-    Animated.sequence([
-      Animated.timing(squish, { toValue: 1, duration: 80, useNativeDriver: true }),
-      Animated.spring(squish, { toValue: 0, useNativeDriver: true, speed: 12, bounciness: 18 }),
-    ]).start();
     setTimeout(() => {
       setCurled(true);
       roll.setValue(0);
@@ -235,7 +227,6 @@ export function Okio({
         setTimeout(() => {
           setCurled(mood === 'shy' || pose === 'ball');
           setStartled(false);
-          doHop(0.5).start();
         }, 600);
       });
     }, 300);
@@ -249,7 +240,7 @@ export function Okio({
     onPet?.();
     const burst = Array.from({ length: 4 }, (_, i) => ({ id: heartId.current++, x: s * (0.3 + 0.13 * i + Math.random() * 0.05) }));
     setHearts((h) => [...h, ...burst]);
-    Animated.sequence([doTilt(-5), Animated.parallel([doHop(0.6), doTilt(5)])]).start();
+    Animated.sequence([doTilt(-5), doTilt(5)]).start();
     setTimeout(() => setPetting(false), 1600);
   };
 
@@ -298,7 +289,7 @@ export function Okio({
           </Animated.View>
         ) : (
           <>
-            <OkioArt size={s} face={expression} />
+            <OkioArt size={s} face={expression} talking={isTalking} />
             {wearing ? <Outfit id={wearing} pose="wave" size={s} /> : null}
           </>
         )}

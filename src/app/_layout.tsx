@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import { LaunchSplash } from '@/components/LaunchSplash';
 
 import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -15,6 +17,9 @@ import { initPurchases } from '@/services/purchases';
 import { fonts, size, space } from '@/theme';
 
 initMonitoring();
+
+// keep the native splash (logo on orange) up until the fonts are in; LaunchSplash takes over from there
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 /** If a screen ever crashes, show a calm message and a way back instead of a blank app. */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
@@ -65,6 +70,8 @@ function Gate() {
 
 export default function RootLayout() {
   const [loaded] = useFonts({ Gabarito_700Bold, Gabarito_800ExtraBold, Inter_500Medium, Inter_600SemiBold, GochiHand_400Regular });
+  const [launching, setLaunching] = useState(true);
+  const launched = useCallback(() => setLaunching(false), []);
   if (!loaded) return null;
   return (
     <ProgressProvider>
@@ -85,6 +92,7 @@ export default function RootLayout() {
           </Stack>
           <Gate />
           <Services />
+          {launching ? <LaunchSplash onDone={launched} /> : null}
         </View>
       </View>
     </ProgressProvider>

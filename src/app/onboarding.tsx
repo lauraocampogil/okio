@@ -198,7 +198,7 @@ export default function Onboarding() {
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {step === 'hola' ? (
           <View style={s.hello}>
-            <Image source={require('../../assets/brand/logo-ink.png')} style={{ width: 150, height: 103 }} resizeMode="contain" accessibilityLabel="Okio" />
+            <Image source={require('../../assets/brand/logo-ink.png')} style={{ width: 150, height: 99 }} resizeMode="contain" accessibilityLabel="Okio" />
             <OkioSays text={okio} tail="bottom" style={s.saysBig} />
             <Okio pose="wave" size={190} />
           </View>
@@ -243,7 +243,7 @@ function Pact({ text, name, onSigned }: { text: string; name: string; onSigned: 
     Animated.timing(fill, { toValue: 1, duration: 1500, easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
       if (finished) {
         setSigned(true);
-        Animated.spring(press, { toValue: 0, useNativeDriver: false, bounciness: 14 }).start();
+        Animated.spring(press, { toValue: 0, useNativeDriver: false, bounciness: 0 }).start();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         setTimeout(onSigned, 1100);
       }
