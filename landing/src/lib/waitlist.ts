@@ -37,3 +37,18 @@ export async function joinWaitlist(email: string, extra: { source?: string; ref?
     return 'error';
   }
 }
+
+/** One anonymous answer: would you pay for Okio at this price? (yes / maybe / free). */
+export async function answerPrice(answer: 'yes' | 'maybe' | 'free', source?: string): Promise<boolean> {
+  if (!waitlistConnected) return true;
+  try {
+    const res = await fetch(`${url}/rest/v1/waitlist_answers`, {
+      method: 'POST',
+      headers: { apikey: key!, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ question: 'price_49_99_year', answer, source: source?.slice(0, 64) ?? null })
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

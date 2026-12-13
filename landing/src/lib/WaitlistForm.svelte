@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { joinWaitlist, type JoinResult } from './waitlist';
+  import { answerPrice, joinWaitlist, type JoinResult } from './waitlist';
 
   let { id, dark = false }: { id: string; dark?: boolean } = $props();
 
@@ -29,6 +29,12 @@
   }
 
   const done = $derived(result === 'joined' || result === 'already');
+  let answered = $state(false);
+  async function pay(a: 'yes' | 'maybe' | 'free') {
+    answered = true;
+    const params = new URLSearchParams(location.search);
+    await answerPrice(a, params.get('utm_source') ?? params.get('ref') ?? undefined);
+  }
 </script>
 
 <form class="form" class:dark onsubmit={submit} novalidate>
@@ -37,6 +43,20 @@
       <img src="okio/icon.png" alt="" width="40" height="40" style="border-radius: 10px" />
       <span>{MESSAGES[result!]}</span>
     </p>
+    {#if result === 'joined'}
+      <div class="ask">
+        {#if answered}
+          <p class="ask-q">Thanks. That helps more than you think.</p>
+        {:else}
+          <p class="ask-q">One quick question: Okio Plus will cost <b>€0.96 a week</b> (€49.99 a year). Would you pay that?</p>
+          <div class="ask-row">
+            <button type="button" class="chip" onclick={() => pay('yes')}>Yes, I would</button>
+            <button type="button" class="chip" onclick={() => pay('maybe')}>Maybe, if it works</button>
+            <button type="button" class="chip" onclick={() => pay('free')}>Only if it’s free</button>
+          </div>
+        {/if}
+      </div>
+    {/if}
   {:else}
     <label class="sr" for={id}>Email</label>
     <div class="row">
@@ -61,6 +81,10 @@
 
 <style>
   .form { width: 100%; max-width: 480px; }
+  .ask { margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--card); text-align: left; }
+  .ask-q { margin: 0 0 10px; font-size: 15px; color: var(--ink); line-height: 1.4; }
+  .ask-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 40px; padding: 0 16px; font: 600 14px/1 var(--body); background: #fff; color: var(--ink); border: 1px solid #e9e8e6; }
   .row {
     display: flex; gap: 6px; padding: 6px; background: var(--card); border-radius: 999px;
   }
