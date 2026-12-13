@@ -106,7 +106,7 @@
     return () => cleanup();
   });
 
-  const heroWords = ['Talk', 'to', 'people', 'without', 'wanting', 'to', 'curl', 'into', 'a', 'ball.'];
+  const heroWords = ['Practise', 'the', 'conversation', 'before', 'you', 'have', 'it.'];
   const poses = [
     { pose: 'bored', name: 'Unbothered', line: 'Default mode.' },
     { pose: 'sarcastic', name: 'Sarcastic', line: 'Has notes on your small talk.' },
@@ -127,16 +127,16 @@
   const faq = [
     ['When does Okio launch?', 'Soon, on iPhone and Android. People on the waitlist get in first.'],
     ['Is it free?', 'You can start for free. Waitlist members get early access and a founding-member perk at launch.'],
-    ['Who do I practise conversations with?', 'With AI characters in realistic situations: a coffee queue, a new colleague, a party. Nobody judges you, and Okio gives you tips after every message.'],
+    ['Who do I practise conversations with?', 'With AI characters in realistic situations: a first date, a job interview, a new colleague, a party. Nobody judges you, and at the end Okio reviews every message you sent.'],
     ['Is Okio therapy?', 'No. Okio is a coach for everyday social skills. If anxiety is running your life, please talk to a professional. Okio would curl into a ball too, and that’s okay.']
   ];
 </script>
 
 <svelte:head>
-  <title>Okio: talk to people without wanting to curl into a ball</title>
-  <meta name="description" content="Okio teaches you social skills in 5-minute lessons, then lets you practise real conversations before the real ones. Join the waitlist." />
-  <meta property="og:title" content="Okio: social skills, one awkward moment at a time" />
-  <meta property="og:description" content="5-minute lessons, practice conversations and real-life missions, with a sarcastic pangolin as your coach." />
+  <title>Okio: practise the conversation before you have it</title>
+  <meta name="description" content="Rehearse real conversations with people who feel real, then get a message-by-message review from Okio, a very shy pangolin. Join the waitlist." />
+  <meta property="og:title" content="Okio: practise the conversation before you have it" />
+  <meta property="og:description" content="Daily practice conversations, a chess-style review of every message, and real-life missions, with a shy pangolin as your coach." />
   <meta property="og:image" content="okio/wow.webp" />
 </svelte:head>
 
@@ -149,8 +149,8 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-copy">
-      <h1>{#each heroWords as w, i}<span class="mask"><span class="w" class:accent={i >= 6}>{w}</span></span>{' '}{/each}</h1>
-      <p class="lead">Okio teaches you social skills in 5‑minute lessons, then lets you practise real conversations before the real ones.</p>
+      <h1>{#each heroWords as w, i}<span class="mask"><span class="w" class:accent={i >= 4}>{w}</span></span>{' '}{/each}</h1>
+      <p class="lead">A date, an interview, a party where you know nobody. Rehearse it with people who feel real, and Okio shows you, message by message, what worked and how to say it better.</p>
       <div class="form-wrap" id="join"><WaitlistForm id="email-top" /></div>
     </div>
 
@@ -206,9 +206,9 @@
   <section class="features wrap">
     <article class="feature">
       <div class="f-copy">
-        <p class="kicker">Learn the move</p>
-        <h2>One technique. Five minutes. Zero lectures.</h2>
-        <p>Each lesson teaches one thing socially smooth people do without thinking, then throws you into real situations to try it.</p>
+        <p class="kicker">Two-minute techniques</p>
+        <h2>Learn the move right before you use it.</h2>
+        <p>Short lessons on one thing socially smooth people do without thinking. Then you try it straight away in a conversation.</p>
       </div>
       <div class="f-visual">
         <div class="peek"><Okio pose="wow" size={150} pettable={false} /></div>
@@ -224,9 +224,9 @@
 
     <article class="feature flip">
       <div class="f-copy">
-        <p class="kicker">Practise the conversation</p>
-        <h2>Rehearse with people who can’t judge you.</h2>
-        <p>Chat with realistic characters before the real thing. Okio reads every message and tells you what worked and what to try next.</p>
+        <p class="kicker">Your daily conversation</p>
+        <h2>Rehearse with people who feel real.</h2>
+        <p>Every conversation has a start and an end. Then Okio reviews it like a chess game: brilliant, good or could be better, with the line that would have worked. What you miss comes back until it sticks.</p>
       </div>
       <div class="f-visual">
         <div class="peek"><Okio pose="sarcastic" size={150} pettable={false} /></div>
@@ -234,7 +234,7 @@
           <p class="c-them"><b>Marta</b>This queue is taking forever.</p>
           <p class="c-me">Honestly. What are you getting?</p>
           <p class="c-them">Flat white. I need it to survive this meeting.</p>
-          <p class="c-tip"><img src="okio/wow.webp" alt="" width="30" height="30" />Open question. Look at you.</p>
+          <p class="c-tip"><img src="okio/wow.webp" alt="" width="30" height="30" />✦ Brilliant. Open question, and you picked up her words.</p>
         </div>
       </div>
     </article>

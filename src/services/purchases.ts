@@ -9,9 +9,9 @@ import { track } from './analytics';
  * (supabase/functions/revenuecat-webhook). Off on the web and when no key is set:
  * the paywall then shows its prototype note.
  */
-export type PlanId = 'week' | 'month' | 'life';
+export type PlanId = 'year' | 'month';
 /** RevenueCat package identifiers for each plan (set the same ones in the RevenueCat dashboard). */
-const PACKAGE: Record<PlanId, string> = { week: '$rc_weekly', month: '$rc_monthly', life: '$rc_lifetime' };
+const PACKAGE: Record<PlanId, string> = { year: '$rc_annual', month: '$rc_monthly' };
 const ENTITLEMENT = 'plus';
 
 const key = Platform.OS === 'ios' ? config.revenuecatIos : Platform.OS === 'android' ? config.revenuecatAndroid : '';
@@ -32,15 +32,26 @@ async function findPackage(plan: PlanId): Promise<PurchasesPackage | null> {
   return offerings.current?.availablePackages.find((p) => p.identifier === PACKAGE[plan]) ?? null;
 }
 
-/** Store prices as the person will pay them (local currency), to show on the paywall. */
-export async function storePrices(): Promise<Partial<Record<PlanId, string>>> {
+export type StorePrice = { total: string; perWeek: string };
+
+/** Formats an amount in the store's currency, e.g. 0,96 €. */
+function money(amount: number, currency: string) {
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency}`;
+  }
+}
+
+/** Store prices as the person will pay them (local currency), plus the price per week, to show on the paywall. */
+export async function storePrices(): Promise<Partial<Record<PlanId, StorePrice>>> {
   if (!ready) return {};
   try {
     const offerings = await Purchases.getOfferings();
-    const out: Partial<Record<PlanId, string>> = {};
+    const out: Partial<Record<PlanId, StorePrice>> = {};
     for (const plan of Object.keys(PACKAGE) as PlanId[]) {
       const p = offerings.current?.availablePackages.find((x) => x.identifier === PACKAGE[plan]);
-      if (p) out[plan] = p.product.priceString;
+      if (p) out[plan] = { total: p.product.priceString, perWeek: money(p.product.price / (plan === 'year' ? 52 : 4.33), p.product.currencyCode) };
     }
     return out;
   } catch {
@@ -56,7 +67,7 @@ export async function buy(plan: PlanId): Promise<'ok' | 'cancelled' | 'error'> {
     if (!pkg) return 'error';
     const { customerInfo } = await Purchases.purchasePackage(pkg);
     const active = Boolean(customerInfo.entitlements.active[ENTITLEMENT]);
-    if (active) track(plan === 'week' ? 'trial_start' : 'purchase', { plan });
+    if (active) track(plan === 'year' ? 'trial_start' : 'purchase', { plan });
     return active ? 'ok' : 'error';
   } catch (e) {
     return (e as { userCancelled?: boolean })?.userCancelled ? 'cancelled' : 'error';

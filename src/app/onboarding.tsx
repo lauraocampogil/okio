@@ -5,19 +5,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioIcon, OkioSays } from '@/components/Okio';
-import { LessonPlayer } from '@/components/LessonPlayer';
+import { HelloScene, HowItWorksScene, PlanScene, TrialScene } from '@/components/OnboardingScenes';
 import { Paywall } from '@/components/Paywall';
 import { track } from '@/services/analytics';
 import { BackIcon } from '@/components/icons';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { worlds } from '@/data/worlds';
-import { comfortOptions, hardOptions, minuteOptions, reading, styles as cards, taste, whyOptions, type StyleId } from '@/data/onboarding';
+import { comfortOptions, hardOptions, minuteOptions, reading, styles as cards, whyOptions, type StyleId } from '@/data/onboarding';
 import { useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 type Answers = { name: string; focus: string; why: string; comfort: number; hard: string[]; minutes: number; reading: StyleId[]; };
 
-const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'cuesta', 'minutos', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'simu', 'prueba', 'plus'] as const;
+const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'cuesta', 'minutos', 'demo', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'plan', 'prueba', 'plus'] as const;
 
 /**
  * First launch: get to know the person (what to improve, why, how it feels, what's hard, time),
@@ -45,18 +45,29 @@ export default function Onboarding() {
     router.replace('/');
   };
 
-  if (step === 'plus') return <Paywall onDone={finish} />;
-
-  if (step === 'prueba') {
-    return (
-      <View style={[s.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <LessonPlayer steps={taste} usesBattery={false} onFinish={next} onExit={next} />
-      </View>
-    );
-  }
-
   const focusWorld = worlds.find((w) => w.id === a.focus);
   const card = cards[style];
+
+  if (step === 'plus') return <Paywall onDone={finish} name={a.name.trim() || undefined} goal={focusWorld?.skill} />;
+
+  // full-screen, animation-only moments
+  const full = (bg: string, node: React.ReactNode) => <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingBottom: insets.bottom }}>{node}</View>;
+  if (step === 'hola') return full(candy.orange.top, <HelloScene onNext={next} />);
+  if (step === 'demo') return full('#FFFFFF', <HowItWorksScene onNext={next} />);
+  if (step === 'plan')
+    return full(
+      '#FFFFFF',
+      <PlanScene
+        onNext={next}
+        items={[
+          `Tu estilo: ${card.name}`,
+          focusWorld ? `Tu objetivo: ${focusWorld.skill.toLowerCase()}` : 'Tu objetivo',
+          `${a.minutes || 5} minutos al día`,
+          'Tu primera conversación: Marta, en la cola del café',
+        ]}
+      />,
+    );
+  if (step === 'prueba') return full('#FFFFFF', <TrialScene onNext={next} />);
 
   let okio = '';
   let body: React.ReactNode = null;
@@ -64,12 +75,8 @@ export default function Onboarding() {
   let cta = 'Seguir';
 
   switch (step) {
-    case 'hola':
-      okio = 'Hola. Soy Okio, un pangolín. Dato random: cuando alguien me dice «hola», me hago una bola. Literal.';
-      cta = 'Te entiendo';
-      break;
     case 'bola':
-      okio = 'Mi récord son tres horas hecho bola porque un pájaro me saludó. Ya me cansé del modo bola. ¿Lo dejamos juntos?';
+      okio = 'Hola. Soy Okio, un pangolín. Cuando alguien me dice «hola», me hago una bola. Literal. Aquí vamos a ensayar conversaciones para que eso no nos pase. ¿Juntos?';
       cta = 'Vale, juntos';
       break;
     case 'nombre':
@@ -78,8 +85,8 @@ export default function Onboarding() {
       canGo = a.name.trim().length > 0;
       break;
     case 'foco':
-      okio = `${a.name.trim()}. Bonito nombre, me da menos miedo de lo normal. ¿Qué quieres mejorar primero?`;
-      body = worlds.map((w) => <Choice key={w.id} label={w.skill} sub={w.name} on={a.focus === w.id} onPress={() => setA({ ...a, focus: w.id })} />);
+      okio = `${a.name.trim()}. Bonito nombre, me da menos miedo de lo normal. ¿Qué conversación quieres ensayar primero?`;
+      body = worlds.map((w) => <Choice key={w.id} label={w.skill} on={a.focus === w.id} onPress={() => setA({ ...a, focus: w.id })} />);
       canGo = !!a.focus;
       break;
     case 'para':
@@ -161,24 +168,6 @@ export default function Onboarding() {
       );
       cta = '';
       break;
-    case 'simu':
-      okio = 'Ahora una mini lección de verdad, para que veas cómo va. Tres preguntas cortas y una frase en voz alta. Sin nota. Si fallas, solo me entero yo.';
-      body = (
-        <View style={s.simu}>
-          {[
-            ['1', 'Eliges qué harías en una situación real'],
-            ['2', 'Te digo por qué funciona (con ciencia, no con vibes)'],
-            ['3', 'Lo dices en voz alta, con el micro'],
-          ].map(([n, t]) => (
-            <View key={n} style={s.simuRow}>
-              <Text style={s.simuNum}>{n}</Text>
-              <Text style={s.simuText}>{t}</Text>
-            </View>
-          ))}
-        </View>
-      );
-      cta = 'Vamos allá';
-      break;
   }
 
   return (
@@ -196,11 +185,10 @@ export default function Onboarding() {
         </View>
       </View>
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        {step === 'hola' ? (
+        {step === 'bola' ? (
           <View style={s.hello}>
-            <Image source={require('../../assets/brand/logo-ink.png')} style={{ width: 150, height: 99 }} resizeMode="contain" accessibilityLabel="Okio" />
             <OkioSays text={okio} tail="bottom" style={s.saysBig} />
-            <Okio pose="wave" size={190} />
+            <Okio pose="wave" size={210} />
           </View>
         ) : (
           <View style={s.okioRow}>

@@ -1,0 +1,332 @@
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { OkioFace, OkioIcon } from './Okio';
+import { PersonAvatar } from './PersonAvatar';
+import { Button } from './ui';
+import { candy, colors, fonts, radius, size, space } from '@/theme';
+
+/**
+ * The full-screen, animation-only moments of onboarding. Everything glides and fades (no bounces),
+ * and each beat is felt with a light vibration.
+ */
+
+const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+const soft = () => Haptics.selectionAsync().catch(() => {});
+const success = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+const warn = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+
+/** A value that goes 0 → 1 at `at` ms after mount, over `ms`, calling `onStart` when it begins. */
+function useBeat(at: number, ms = 520, onStart?: () => void) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const t = setTimeout(() => {
+      onStart?.();
+      Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    }, at);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return v;
+}
+const rise = (v: Animated.Value, by = 24) => ({
+  opacity: v,
+  transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [by, 0] }) }],
+});
+
+/** After `ms`, true. */
+function useAfter(ms: number) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setOn(true), ms);
+    return () => clearTimeout(t);
+  }, [ms]);
+  return on;
+}
+
+/* ------------------------------------------------------------------ 1. hello */
+
+/** Orange screen: the logo settles, Okio rises from the bottom, the promise writes itself in. */
+export function HelloScene({ onNext }: { onNext: () => void }) {
+  const logo = useBeat(200, 700, tap);
+  const okio = useBeat(700, 900, soft);
+  const line1 = useBeat(1500, 600, tap);
+  const line2 = useBeat(2000, 600);
+  const cta = useAfter(2600);
+  return (
+    <View style={sc.orange}>
+      <View style={sc.helloTop}>
+        <Animated.View style={rise(logo, 16)}>
+          <Image source={require('../../assets/brand/logo-white.png')} style={{ width: 170, height: 112 }} resizeMode="contain" accessibilityLabel="Okio" />
+        </Animated.View>
+        <Animated.Text style={[sc.helloLine, rise(line1)]}>Practica la conversación</Animated.Text>
+        <Animated.Text style={[sc.helloLine, { opacity: 0.85 }, rise(line2)]}>antes de tenerla.</Animated.Text>
+      </View>
+      <Animated.View style={[sc.helloOkio, { transform: [{ translateY: okio.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] }]}>
+        <OkioFace size={300} face="happy" />
+      </Animated.View>
+      <View style={sc.bottomCta}>{cta ? <Button label="Empezar" colour="ink" onPress={onNext} /> : null}</View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ 2. how it works */
+
+type Line = { who: 'them' | 'you'; text: string; mark?: 'mejorable' | 'brillante'; at: number };
+const DEMO: Line[] = [
+  { who: 'them', text: '¿Qué tal el finde?', at: 500 },
+  { who: 'you', text: 'Bien.', at: 1300, mark: 'mejorable' },
+  { who: 'them', text: 'Ah… vale.', at: 2600 },
+  { who: 'you', text: '¡Genial! Probé escalada por primera vez. ¿Tú lo has probado?', at: 3600, mark: 'brillante' },
+  { who: 'them', text: '¡Nooo! Cuéntamelo todo 😄', at: 4900 },
+];
+
+/** A conversation plays by itself, and Okio marks each message as you would see it in the app. */
+export function HowItWorksScene({ onNext }: { onNext: () => void }) {
+  const title = useBeat(100, 600);
+  const caption = useBeat(5900, 600, success);
+  const cta = useAfter(6500);
+  return (
+    <View style={sc.white}>
+      <Animated.View style={[sc.howHead, rise(title)]}>
+        <Text style={sc.kicker}>Así funciona Okio</Text>
+        <Text style={sc.howTitle}>Hablas con alguien que parece real…</Text>
+      </Animated.View>
+      <View style={sc.phone}>
+        <View style={sc.phoneHead}>
+          <PersonAvatar name="Sara" size={34} />
+          <Text style={sc.phoneName}>Sara</Text>
+        </View>
+        {DEMO.map((l, n) => (
+          <DemoBubble key={n} line={l} />
+        ))}
+      </View>
+      <Animated.Text style={[sc.howCaption, rise(caption)]}>…y Okio te dice qué funcionó y cómo decirlo mejor.</Animated.Text>
+      <Animated.View style={[sc.demoOkio, { opacity: caption, transform: [{ translateY: caption.interpolate({ inputRange: [0, 1], outputRange: [120, 0] }) }] }]}>
+        <OkioFace size={150} face="wow" />
+      </Animated.View>
+      <View style={sc.bottomCta}>{cta ? <Button label="Quiero probarlo" onPress={onNext} /> : null}</View>
+    </View>
+  );
+}
+
+function DemoBubble({ line }: { line: Line }) {
+  const v = useBeat(line.at, 420, line.who === 'you' ? tap : soft);
+  const m = useBeat(line.at + 650, 420, line.mark === 'mejorable' ? warn : line.mark ? success : undefined);
+  const you = line.who === 'you';
+  return (
+    <Animated.View style={[{ alignSelf: you ? 'flex-end' : 'flex-start', maxWidth: '84%', gap: 4 }, rise(v, 14)]}>
+      <View style={[sc.bubble, you ? sc.bubbleYou : sc.bubbleThem]}>
+        <Text style={[sc.bubbleText, you && { color: '#FFFFFF' }]}>{line.text}</Text>
+      </View>
+      {line.mark ? (
+        <Animated.View style={[sc.markRow, { opacity: m, transform: [{ scale: m.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }]}>
+          <OkioIcon size={22} face={line.mark === 'brillante' ? 'wow' : 'sarcastic'} />
+          <View style={[sc.mark, line.mark === 'brillante' ? { backgroundColor: candy.orange.top } : { backgroundColor: colors.creamDeep }]}>
+            <Text style={[sc.markText, line.mark === 'brillante' && { color: '#FFFFFF' }]}>{line.mark === 'brillante' ? '✦ Brillante' : 'Mejorable · no le das nada de lo que tirar'}</Text>
+          </View>
+        </Animated.View>
+      ) : null}
+    </Animated.View>
+  );
+}
+
+/* ------------------------------------------------------------------ 3. building the plan */
+
+/** A loading moment that feels earned: the bar fills while what you told Okio ticks off one by one. */
+export function PlanScene({ items, onNext }: { items: string[]; onNext: () => void }) {
+  const bar = useRef(new Animated.Value(0)).current;
+  const [done, setDone] = useState(0);
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    const total = 4200;
+    Animated.timing(bar, { toValue: 1, duration: total, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }).start();
+    const id = bar.addListener(({ value }) => setPct(Math.round(value * 100)));
+    const timers = items.map((_, n) =>
+      setTimeout(() => {
+        setDone(n + 1);
+        tap();
+      }, 700 + n * ((total - 900) / items.length)),
+    );
+    const end = setTimeout(success, total + 50);
+    return () => {
+      bar.removeListener(id);
+      timers.forEach(clearTimeout);
+      clearTimeout(end);
+    };
+  }, [bar, items]);
+  const ready = pct >= 100;
+  return (
+    <View style={sc.white}>
+      <View style={sc.planCenter}>
+        <OkioFace size={150} face={ready ? 'happy' : 'bored'} talking={!ready} />
+        <Text style={sc.planPct}>{pct} %</Text>
+        <Text style={sc.planTitle}>{ready ? 'Tu plan está listo' : 'Preparando tus conversaciones…'}</Text>
+        <View style={sc.planTrack}>
+          <Animated.View style={[sc.planFill, { width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
+        </View>
+        <View style={{ gap: space.sm, alignSelf: 'stretch', marginTop: space.md }}>
+          {items.map((t, n) => (
+            <View key={t} style={[sc.planItem, n >= done && { opacity: 0.35 }]}>
+              <View style={[sc.planTick, n < done && { backgroundColor: candy.orange.top }]}>
+                <Text style={sc.planTickText}>{n < done ? '✓' : ''}</Text>
+              </View>
+              <Text style={sc.planItemText}>{t}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={sc.bottomCta}>{ready ? <Button label="Ver mi primera conversación" onPress={onNext} /> : null}</View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ 4. the first conversation */
+
+type Turn = { them: string; options: { text: string; mark: 'brillante' | 'bien' | 'mejorable'; note: string; reply: string }[] };
+const TRIAL: Turn[] = [
+  {
+    them: '(suspira mirando el reloj) Esta cola no avanza…',
+    options: [
+      { text: 'Ya… ¿Siempre va así de lenta o hoy es un día especial?', mark: 'brillante', note: 'Comentas lo que vivís las dos y terminas con una pregunta fácil.', reply: 'Jaja, hoy es especial. Y yo con examen a las diez…' },
+      { text: 'Sí.', mark: 'mejorable', note: 'Con un «sí» la conversación se acaba aquí. Dale algo de lo que tirar.', reply: '…' },
+      { text: 'Hola, ¿cómo te llamas?', mark: 'bien', note: 'Correcto, pero algo formal para una cola. Mejor empezar por lo que compartís.', reply: 'Marta. Perdona, voy con prisa, tengo examen.' },
+    ],
+  },
+  {
+    them: 'Estudio enfermería, hoy tengo anatomía.',
+    options: [
+      { text: '¿Anatomía? Uf. ¿Qué es lo que más te gusta de enfermería?', mark: 'brillante', note: 'Retomas su palabra y preguntas algo que invita a contar.', reply: 'Las prácticas en el hospital. Ahí sientes que sirve para algo.' },
+      { text: 'Ah, vale.', mark: 'mejorable', note: 'Te ha dado un tema y lo dejas caer. Pregunta por «anatomía» o «enfermería».', reply: 'Sí… bueno.' },
+      { text: '¡Suerte en el examen!', mark: 'bien', note: 'Amable, pero cierra la charla demasiado pronto.', reply: '¡Gracias!' },
+    ],
+  },
+];
+const MARK_LOOK = {
+  brillante: { label: '✦ Brillante', bg: candy.orange.top, fg: '#FFFFFF' },
+  bien: { label: '✓ Bien', bg: colors.ink, fg: '#FFFFFF' },
+  mejorable: { label: 'Mejorable', bg: colors.creamDeep, fg: colors.ink },
+};
+
+/** Two quick turns with Marta: pick what you'd say, Okio marks it, Marta answers. Then the takeaway. */
+export function TrialScene({ onNext }: { onNext: () => void }) {
+  const [t, setT] = useState(0);
+  const [log, setLog] = useState<{ who: 'them' | 'you'; text: string; mark?: keyof typeof MARK_LOOK; note?: string }[]>([{ who: 'them', text: TRIAL[0].them }]);
+  const [waiting, setWaiting] = useState(false);
+  const finished = t >= TRIAL.length;
+
+  const pick = (o: Turn['options'][number]) => {
+    if (waiting) return;
+    setWaiting(true);
+    tap();
+    setLog((l) => [...l, { who: 'you', text: o.text }]);
+    setTimeout(() => {
+      o.mark === 'mejorable' ? warn() : success();
+      setLog((l) => l.map((m, k) => (k === l.length - 1 ? { ...m, mark: o.mark, note: o.note } : m)));
+    }, 600);
+    setTimeout(() => {
+      soft();
+      const nextTurn = TRIAL[t + 1];
+      setLog((l) => [...l, { who: 'them', text: o.reply }, ...(nextTurn ? [{ who: 'them' as const, text: nextTurn.them }] : [])]);
+      setT(t + 1);
+      setWaiting(false);
+    }, 2100);
+  };
+
+  return (
+    <View style={sc.white}>
+      <View style={sc.trialHead}>
+        <PersonAvatar name="Marta" size={44} />
+        <View>
+          <Text style={sc.phoneName}>Marta</Text>
+          <Text style={sc.trialWhere}>En la cola de un café que no avanza</Text>
+        </View>
+      </View>
+      <View style={sc.trialLog}>
+        {log.map((m, n) => (
+          <TrialLine key={n} m={m} />
+        ))}
+      </View>
+      <View style={sc.trialBottom}>
+        {finished ? (
+          <View style={{ gap: space.md }}>
+            <Text style={sc.trialDone}>Así es cada día con Okio: una situación real, y en la app escribes tú lo que quieras.</Text>
+            <Button label="Seguir" onPress={onNext} />
+          </View>
+        ) : (
+          <View style={{ gap: space.sm, opacity: waiting ? 0.4 : 1 }}>
+            <Text style={sc.kicker}>¿Qué le dices?</Text>
+            {TRIAL[t].options.map((o) => (
+              <Pressable key={o.text} accessibilityRole="button" disabled={waiting} onPress={() => pick(o)} style={sc.option}>
+                <Text style={sc.optionText}>{o.text}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function TrialLine({ m }: { m: { who: 'them' | 'you'; text: string; mark?: keyof typeof MARK_LOOK; note?: string } }) {
+  const v = useBeat(0, 380);
+  const you = m.who === 'you';
+  const look = m.mark ? MARK_LOOK[m.mark] : null;
+  return (
+    <Animated.View style={[{ alignSelf: you ? 'flex-end' : 'flex-start', maxWidth: '86%', gap: 6 }, rise(v, 12)]}>
+      <View style={[sc.bubble, you ? sc.bubbleYou : sc.bubbleThem]}>
+        <Text style={[sc.bubbleText, you && { color: '#FFFFFF' }, m.text.startsWith('(') && { fontStyle: 'italic', color: colors.inkSoft }]}>{m.text}</Text>
+      </View>
+      {look ? (
+        <View style={sc.noteBox}>
+          <View style={[sc.mark, { backgroundColor: look.bg, alignSelf: 'flex-start' }]}>
+            <Text style={[sc.markText, { color: look.fg }]}>{look.label}</Text>
+          </View>
+          <Text style={sc.noteText}>{m.note}</Text>
+        </View>
+      ) : null}
+    </Animated.View>
+  );
+}
+
+const sc = StyleSheet.create({
+  orange: { flex: 1, backgroundColor: candy.orange.top, overflow: 'hidden' },
+  white: { flex: 1, backgroundColor: '#FFFFFF' },
+  helloTop: { alignItems: 'center', paddingTop: space.xxl * 2, gap: 2 },
+  helloLine: { fontFamily: fonts.displayBold, fontSize: size.xl, color: '#FFFFFF', textAlign: 'center' },
+  helloOkio: { position: 'absolute', bottom: -40, alignSelf: 'center' },
+  bottomCta: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, minHeight: 56 },
+  kicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.orange.edge, textTransform: 'uppercase', letterSpacing: 0.8 },
+  howHead: { paddingHorizontal: space.lg, paddingTop: space.xxl, gap: space.xs },
+  howTitle: { fontFamily: fonts.displayBold, fontSize: size.xl, color: colors.ink, lineHeight: size.xl * 1.2 },
+  howCaption: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, paddingHorizontal: space.lg, marginTop: space.lg, lineHeight: size.lg * 1.25 },
+  demoOkio: { position: 'absolute', right: space.md, bottom: 70 },
+  phone: { marginHorizontal: space.lg, marginTop: space.lg, backgroundColor: colors.cream, borderRadius: radius.xl, padding: space.md, gap: space.sm },
+  phoneHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingBottom: space.xs },
+  phoneName: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink },
+  bubble: { paddingHorizontal: space.md, paddingVertical: space.sm + 2, borderRadius: radius.lg },
+  bubbleThem: { backgroundColor: colors.card, borderBottomLeftRadius: 6 },
+  bubbleYou: { backgroundColor: candy.orange.top, borderBottomRightRadius: 6 },
+  bubbleText: { fontFamily: fonts.bodyBold, fontSize: size.sm + 1, color: colors.ink, lineHeight: (size.sm + 1) * 1.35 },
+  markRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end' },
+  mark: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 4 },
+  markText: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: colors.ink },
+  planCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, gap: space.sm, paddingBottom: 80 },
+  planPct: { fontFamily: fonts.displayBold, fontSize: 48, color: colors.ink },
+  planTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
+  planTrack: { alignSelf: 'stretch', height: 10, borderRadius: 5, backgroundColor: colors.card, overflow: 'hidden', marginTop: space.sm },
+  planFill: { height: 10, borderRadius: 5, backgroundColor: candy.orange.top },
+  planItem: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  planTick: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.creamDeep, alignItems: 'center', justifyContent: 'center' },
+  planTickText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: '#FFFFFF' },
+  planItemText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink },
+  trialHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.md, borderBottomWidth: 1, borderBottomColor: colors.card },
+  trialWhere: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted },
+  trialLog: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm, justifyContent: 'flex-end' },
+  trialBottom: { paddingHorizontal: space.lg, paddingBottom: space.xl, paddingTop: space.md },
+  trialDone: { fontFamily: fonts.displayBold, fontSize: size.md, color: colors.ink, textAlign: 'center', lineHeight: size.md * 1.35 },
+  option: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: space.md, minHeight: 48 },
+  optionText: { fontFamily: fonts.bodyBold, fontSize: size.sm + 1, color: colors.ink },
+  noteBox: { alignSelf: 'flex-end', backgroundColor: '#FFF4EE', borderRadius: radius.md, padding: space.sm, gap: 4, maxWidth: '100%' },
+  noteText: { fontFamily: fonts.body, fontSize: size.xs + 1, color: colors.inkSoft, lineHeight: (size.xs + 1) * 1.4 },
+});
