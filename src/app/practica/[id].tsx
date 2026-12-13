@@ -10,7 +10,13 @@ import { CloseIcon, CoinIcon } from '@/components/icons';
 import { Appear, Confetti, SlideUp, useCountUp } from '@/components/motion';
 import { scenarios } from '@/data/practice';
 import { preparedScenario } from '@/data/realPrep';
-import { ROUNDS, review, talk, type Msg, type Review } from '@/services/practice';
+import { ROUNDS, review, talk, type Mark, type Msg, type Review } from '@/services/practice';
+
+const MARKS: Record<Mark, { label: string; bg: string; fg: string }> = {
+  brillante: { label: '✦ Brillante', bg: candy.orange.top, fg: '#FFFFFF' },
+  bien: { label: '✓ Bien', bg: colors.ink, fg: '#FFFFFF' },
+  mejorable: { label: 'Mejorable', bg: colors.creamDeep, fg: colors.ink },
+};
 import { PersonAvatar } from '@/components/PersonAvatar';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useProgress } from '@/state/store';
@@ -100,7 +106,7 @@ export default function Practice() {
   }
 
   if (phase === 'review' && result) {
-    return <Result sc={sc.title} result={result} coins={coins} onAgain={() => { setHistory([]); setTips({}); setDone(false); setResult(null); setPhase('brief'); }} />;
+    return <Result sc={sc.title} history={history} result={result} coins={coins} onAgain={() => { setHistory([]); setTips({}); setDone(false); setResult(null); setPhase('brief'); }} />;
   }
 
   return (
@@ -224,7 +230,8 @@ function Dots() {
   );
 }
 
-function Result({ sc, result, coins, onAgain }: { sc: string; result: Review; coins: number; onAgain: () => void }) {
+function Result({ sc, history, result, coins, onAgain }: { sc: string; history: Msg[]; result: Review; coins: number; onAgain: () => void }) {
+  const yours = history.filter((m) => m.from === 'you');
   const insets = useSafeAreaInsets();
   const score = useCountUp(result.score, 1100);
   const great = result.score >= 75;
@@ -249,6 +256,33 @@ function Result({ sc, result, coins, onAgain }: { sc: string; result: Review; co
             </View>
           ))}
         </Appear>
+        {result.moves?.length ? (
+          <Appear delay={500} style={{ gap: space.sm, alignSelf: 'stretch' }}>
+            <Text style={styles.reviewTitle}>Tu conversación, mensaje a mensaje</Text>
+            {result.moves.map((mv) => {
+              const text = yours[mv.i - 1]?.text;
+              if (!text) return null;
+              const look = MARKS[mv.mark] ?? MARKS.bien;
+              return (
+                <View key={mv.i} style={styles.move}>
+                  <View style={styles.moveTop}>
+                    <View style={[styles.markChip, { backgroundColor: look.bg }]}>
+                      <Text style={[styles.markText, { color: look.fg }]}>{look.label}</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.moveSaid}>«{text}»</Text>
+                  <Text style={styles.moveNote}>{mv.note}</Text>
+                  {mv.mark === 'mejorable' && mv.better ? (
+                    <View style={styles.better}>
+                      <Text style={styles.betterKicker}>Prueba así</Text>
+                      <Text style={styles.betterText}>{mv.better}</Text>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </Appear>
+        ) : null}
         <Appear delay={600} style={styles.card}>
           <Text style={styles.cardKicker}>Lo que hiciste bien</Text>
           <Text style={styles.cardText}>{result.good}</Text>
@@ -304,6 +338,16 @@ const styles = StyleSheet.create({
   endText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted, textAlign: 'center' },
   who: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.sm },
   whoName: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink },
+  reviewTitle: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, marginTop: space.sm },
+  move: { backgroundColor: colors.card, borderRadius: radius.lg, padding: space.md, gap: 6 },
+  moveTop: { flexDirection: 'row' },
+  markChip: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 4 },
+  markText: { fontFamily: fonts.bodyBold, fontSize: size.xs },
+  moveSaid: { fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.35 },
+  moveNote: { fontFamily: fonts.body, fontSize: size.sm, color: colors.inkSoft, lineHeight: size.sm * 1.45 },
+  better: { backgroundColor: '#FFFFFF', borderRadius: radius.md, padding: space.sm, gap: 2, marginTop: 2 },
+  betterKicker: { fontFamily: fonts.bodyBold, fontSize: size.xs, color: candy.orange.edge },
+  betterText: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.ink },
   arc: { flexDirection: 'row', gap: 6, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs },
   arcBar: { height: 5, borderRadius: 3, backgroundColor: colors.creamDeep },
   arcDone: { backgroundColor: colors.ink },

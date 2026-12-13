@@ -20,7 +20,12 @@ export type Review = {
   good: string;
   tryNext: string;
   okio: string;
+  /** chess.com-style review: one entry per message you sent (i starts at 1) */
+  moves?: Move[];
 };
+
+export type Mark = 'brillante' | 'bien' | 'mejorable';
+export type Move = { i: number; mark: Mark; note: string; better?: string };
 
 const OPEN = /(^|[^\p{L}])(qu[eé]|c[oó]mo|por qu[eé]|cu[aá]l(es)?|d[oó]nde|cu[aá]ndo|qui[eé]n)(?=[^\p{L}]|$)/iu;
 const BYE = /(te dejo|me voy|me tengo que ir|hablamos|luego seguimos|nos vemos|hasta luego|adi[oó]s|que (te )?vaya|suerte con|que tengas (un )?buen)/i;
@@ -119,6 +124,20 @@ export async function talk(sc: Scenario, history: Msg[]): Promise<Turn> {
   return simulate(sc, history);
 }
 
+/** A simple better version for the offline review. */
+function betterLine(a: ReturnType<typeof analyse>, lastThem: string): string {
+  const word = lastThem
+    .replace(/[()¡!¿?.,…]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 5)
+    .slice(-1)[0];
+  if (a.fake) return 'Bueno, te dejo, que se me hace tarde. ¡Me ha encantado hablar contigo!';
+  if (lastThem.includes('?')) return 'Contesta con un detalle tuyo y devuélvele la pregunta: «Yo… ¿y a ti qué es lo que más te gusta?»';
+  if (word) return `¿${word[0].toUpperCase()}${word.slice(1).toLowerCase()}? Cuéntame más, ¿cómo fue?`;
+  if (a.closed) return '¿Qué es lo que más te gusta de eso?';
+  return 'Añade un detalle tuyo y termina con una pregunta: «Yo… ¿y tú?»';
+}
+
 /** Feedback at the end, skill by skill. */
 export async function review(sc: Scenario, history: Msg[]): Promise<Review> {
   if (supabase) {
@@ -155,7 +174,15 @@ export async function review(sc: Scenario, history: Msg[]): Promise<Review> {
     pedir: 'Pide en una sola frase, con un único «perdona».',
     salir: 'Despídete en tres tiempos: «Bueno…», algo de lo que te contó y un deseo.',
   };
+  const moves: Move[] = you.map((m, k) => {
+    const a = stats[k];
+    const lastThem = [...history.slice(0, history.indexOf(m))].reverse().find((x) => x.from === 'them')?.text ?? '';
+    if (a.open && a.echo) return { i: k + 1, mark: 'brillante', note: 'Retomaste sus palabras y le hiciste una pregunta que abre. Así se nota que escuchas.' };
+    if (a.open || (a.self && !a.long) || a.bye) return { i: k + 1, mark: 'bien', note: a.bye ? 'Buena despedida, clara y amable.' : a.open ? 'Pregunta que invita a contar.' : 'Contaste algo tuyo con un detalle.' };
+    return { i: k + 1, mark: 'mejorable', note: coachTip(a, sc, k), better: betterLine(a, lastThem) };
+  });
   return {
+    moves,
     score,
     skills,
     good: best ? `Tu mejor momento: «${best.text}». Ahí se notó que tenías curiosidad de verdad.` : 'Te has lanzado a hablar, y eso ya es lo más difícil.',
