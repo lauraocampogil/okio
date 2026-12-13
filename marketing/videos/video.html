@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:G;src:url(gabarito-latin-800-normal.woff2)}
+@font-face{font-family:I;src:url(inter-latin-600-normal.woff2)}
+@font-face{font-family:H;src:url(gochi-hand-latin-400-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#fff}
+#stage{position:relative;width:1080px;height:1920px;background:#FFFFFF;overflow:hidden}
+.ground{position:absolute;left:0;right:0;bottom:0;height:640px;background:#FFE3D3}
+.hill{position:absolute;left:-40px;right:-40px;bottom:520px;height:200px;background:#FFE3D3;border-radius:50% 50% 0 0}
+.block{position:absolute;left:80px;right:80px;top:330px;opacity:0}
+.kicker{font:34px/1 I;letter-spacing:.08em;text-transform:uppercase;color:#E85A1F;margin:0 0 28px}
+.big{font:800 128px/1.0 G;letter-spacing:-.035em;color:#23212A;margin:0}
+.bad{font:800 112px/1.08 G;letter-spacing:-.03em;color:#23212A;margin:0}
+.bad span{background-image:linear-gradient(#FF7A3D,#FF7A3D);background-repeat:no-repeat;background-position:0 58%;background-size:0% 12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.strike{position:absolute;left:-10px;top:52%;height:12px;background:#FF7A3D;border-radius:6px;width:0}
+.good{font:600 68px/1.25 I;color:#55525E;margin:44px 0 0;opacity:0}
+.good b{color:#23212A}
+.note{position:absolute;font:400 54px/1.05 H;color:#55525E;transform:rotate(-5deg);opacity:0}
+#okio{position:absolute;left:50%;width:640px;height:640px;margin-left:-320px;bottom:250px}
+#okio img{position:absolute}
+.bubble{position:absolute;left:80px;right:80px;bottom:1040px;background:#23212A;color:#fff;font:600 60px/1.3 I;padding:34px 40px;border-radius:44px 44px 44px 14px;opacity:0}
+.end{position:absolute;left:0;right:0;top:330px;text-align:center;opacity:0}
+.end img{width:520px;display:block;margin:0 auto}
+.cta{display:inline-block;margin-top:50px;background:#FF7A3D;color:#fff;font:800 50px/1 G;padding:34px 56px;border-radius:999px}
+.handle{font:600 34px/1 I;color:#8E8B96;margin-top:30px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="hill"></div><div class="ground"></div>
+
+  <div class="block" id="hook">
+    <p class="kicker">Social skills, the fun way</p>
+    <p class="big">3 things to never say when you meet someone new</p>
+  </div>
+
+  <div class="block" id="t1">
+    <p class="kicker">Never say</p>
+    <p class="bad"><span>“I’m bad with names.”</span></p>
+    <p class="good">Say <b>their name back</b> instead. “Nice to meet you, Sam.”</p>
+  </div>
+  <div class="block" id="t2">
+    <p class="kicker">Never say</p>
+    <p class="bad"><span>“So… yeah.”</span></p>
+    <p class="good">Ask <b>what brought them here.</b> Everyone has a story about that.</p>
+  </div>
+  <div class="block" id="t3">
+    <p class="kicker">Never say</p>
+    <p class="bad"><span>“Sorry, I’m awkward.”</span></p>
+    <p class="good"><b>Nobody noticed</b> until you said it.</p>
+  </div>
+
+  <div class="bubble" id="bub">I said all three at my cousin’s wedding. Learn from me.</div>
+
+  <div class="end" id="end">
+    <img src="logo-ink.png" alt="okio">
+    <div class="cta">Join the waitlist</div>
+    <div class="handle">link in bio</div>
+  </div>
+
+  <div id="okio">
+    <img id="base" src="" style="left:0;top:0;width:640px;height:640px">
+    <img id="blink" src="" style="left:0;top:0;width:640px;height:640px;opacity:0">
+    <img id="mouth" src="">
+  </div>
+</div>
+<script>
+const M={bored:{x:364,y:295,w:64,h:32},happy:{x:317,y:238,w:102,h:69},sad:{x:396,y:334,w:44,h:17},sarcastic:{x:355,y:273,w:67,h:31},wow:{x:381,y:262,w:71,h:78},scared:{x:223,y:414,w:49,h:24}};
+const T=[[150,53],[172,73],[170,91],[177,114]], SEQ=[1,3,0,2,3,1,0,2];
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const win=(t,a,b,fi=0.45,fo=0.4)=>Math.min(ease((t-a)/fi), 1-ease((t-(b-fo))/fo));
+function show(id,t,a,b){const e=document.getElementById(id);const o=Math.max(0,win(t,a,b));e.style.opacity=o;e.style.transform=`translateY(${(1-ease((t-a)/0.5))*40}px)`;return e}
+// timeline (seconds)
+const SCENES=[['hook',0,3.2],['t1',3.2,8.2],['t2',8.2,13.0],['t3',13.0,17.6]];
+// what Okio does: [from, to, face, talking]
+const OKIO=[[0,3.2,'bored',true],[3.2,8.2,'sarcastic',false],[8.2,13,'bored',false],[13,17.6,'wow',false],[17.6,21,'happy',true],[21,26,'happy',false]];
+function render(t){
+  for(const [id,a,b] of SCENES){const e=show(id,t,a,b); const s=e.querySelector('.bad span'); if(s){s.style.backgroundSize=(Math.max(0,ease((t-a-1.0)/0.5))*100)+'% 12px'; e.querySelector('.good').style.opacity=Math.max(0,ease((t-a-1.6)/0.5))}}
+  const bub=document.getElementById('bub'); bub.style.opacity=Math.max(0,win(t,17.6,21.2)); bub.style.transform=`translateY(${(1-ease((t-17.6)/0.5))*30}px)`;
+  const end=document.getElementById('end'); end.style.opacity=Math.max(0,ease((t-21.2)/0.6)); end.style.transform=`translateY(${(1-ease((t-21.2)/0.6))*30}px)`;
+  const cur=OKIO.find(o=>t>=o[0]&&t<o[1])||OKIO[OKIO.length-1]; const face=cur[2], talking=cur[3];
+  const ok=document.getElementById('okio');
+  // Okio rises in at the start and moves down out of the text's way at the end
+  const rise=1-ease(t/0.9); ok.style.transform=`translateY(${rise*800 + ease((t-21.0)/0.7)*120}px) scale(${1.22-ease((t-21.0)/0.7)*0.3})`;
+  ok.style.transformOrigin='50% 100%';
+  // breathing only: no sway, no hops
+  const br=Math.sin(t*2*Math.PI/3.2)*0.008;
+  document.getElementById('base').src=`parts/${face}-base.png`;
+  const bl=document.getElementById('blink');
+  if(face!=='happy'){bl.src=`parts/${face}-blink.png`; const ph=t%3.7; bl.style.opacity=(ph>3.4&&ph<3.53)?1:0}else bl.style.opacity=0;
+  ['base','blink'].forEach(i=>document.getElementById(i).style.transform=`scale(${1-br/2},${1+br})`);
+  const m=M[face], mo=document.getElementById('mouth');
+  if(talking){const n=SEQ[Math.floor(t/0.11)%SEQ.length]; const [w,h]=T[n]; const tw=Math.min(.5*w,Math.max(.32*w,m.w*1.05)), th=tw*h/w; mo.src=`parts/talk${n}.png`; mo.style.cssText=`left:${m.x+m.w/2-tw/2}px;top:${m.y+m.h/2-th/2}px;width:${tw}px;height:${th}px`}
+  else{mo.src=`parts/${face}-mouth.png`; mo.style.cssText=`left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px`}
+}
+window.render=render; render(0);
+</script>
+</body>
+</html>
