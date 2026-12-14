@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioIcon, OkioSays } from '@/components/Okio';
-import { HelloScene, HowItWorksScene, PlanScene, TrialScene } from '@/components/OnboardingScenes';
+import { HelloScene, HowItWorksScene, LikingGapScene, LonelyScene, PlanScene, QuestionsScene, Reaction, TrialScene } from '@/components/OnboardingScenes';
 import { Paywall } from '@/components/Paywall';
 import { track } from '@/services/analytics';
 import { BackIcon } from '@/components/icons';
@@ -17,7 +17,7 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 type Answers = { name: string; focus: string; why: string; comfort: number; hard: string[]; minutes: number; reading: StyleId[]; };
 
-const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'cuesta', 'minutos', 'demo', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'plan', 'prueba', 'plus'] as const;
+const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'sci1', 'cuesta', 'sci2', 'minutos', 'sci3', 'demo', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'plan', 'prueba', 'plus'] as const;
 
 /**
  * First launch: get to know the person (what to improve, why, how it feels, what's hard, time),
@@ -54,6 +54,9 @@ export default function Onboarding() {
   const full = (bg: string, node: React.ReactNode) => <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingBottom: insets.bottom }}>{node}</View>;
   if (step === 'hola') return full(candy.orange.top, <HelloScene onNext={next} />);
   if (step === 'demo') return full('#FFFFFF', <HowItWorksScene onNext={next} />);
+  if (step === 'sci1') return full('#FFFFFF', <LonelyScene onNext={next} />);
+  if (step === 'sci2') return full('#FFFFFF', <LikingGapScene onNext={next} />);
+  if (step === 'sci3') return full('#FFFFFF', <QuestionsScene onNext={next} />);
   if (step === 'plan')
     return full(
       '#FFFFFF',
@@ -70,6 +73,7 @@ export default function Onboarding() {
   if (step === 'prueba') return full('#FFFFFF', <TrialScene onNext={next} />);
 
   let okio = '';
+  let reaction = '';
   let body: React.ReactNode = null;
   let canGo = true;
   let cta = 'Seguir';
@@ -88,15 +92,18 @@ export default function Onboarding() {
       okio = `${a.name.trim()}. Bonito nombre, me da menos miedo de lo normal. ¿Qué conversación quieres ensayar primero?`;
       body = worlds.map((w) => <Choice key={w.id} label={w.skill} on={a.focus === w.id} onPress={() => setA({ ...a, focus: w.id })} />);
       canGo = !!a.focus;
+      reaction = a.focus ? 'Buena elección. Es de lo primero que vamos a ensayar juntos.' : '';
       break;
     case 'para':
       okio = '¿Y para qué? Sin presión. Bueno, un poco.';
+      reaction = a.why ? WHY_REACTION[a.why] ?? 'Buen motivo. Lo tendré en cuenta en tus conversaciones.' : '';
       body = whyOptions.map((o) => <Choice key={o} label={o} on={a.why === o} onPress={() => setA({ ...a, why: o })} />);
       canGo = !!a.why;
       break;
     case 'comodidad':
       okio = 'Hablar con desconocidos te resulta… (yo marcaría «me desmayo», pero no está)';
       body = comfortOptions.map((o, n) => <Choice key={o} label={o} on={a.comfort === n + 1} onPress={() => setA({ ...a, comfort: n + 1 })} />);
+      reaction = a.comfort ? COMFORT_REACTION[a.comfort - 1] : '';
       canGo = a.comfort > 0;
       break;
     case 'cuesta':
@@ -105,11 +112,13 @@ export default function Onboarding() {
         <Choice key={o} label={o} on={a.hard.includes(o)} onPress={() => setA({ ...a, hard: a.hard.includes(o) ? a.hard.filter((h) => h !== o) : [...a.hard, o] })} />
       ));
       canGo = a.hard.length > 0;
+      reaction = a.hard.length ? (a.hard.length === 1 ? 'Solo una. Esa la vamos a dejar fina.' : `${a.hard.length} cosas. Casi nadie las aprendió en el colegio, así que es lo más normal del mundo.`) : '';
       break;
     case 'minutos':
       okio = '¿Cuánto tiempo al día me das? Menos que tu scroll antes de dormir, porfa.';
       body = minuteOptions.map((o) => <Choice key={o.m} label={o.label} sub={o.okio} on={a.minutes === o.m} onPress={() => setA({ ...a, minutes: o.m })} />);
       canGo = a.minutes > 0;
+      reaction = a.minutes ? `${a.minutes} minutos al día son ${a.minutes * 30} minutos de práctica al mes. Sin darte cuenta.` : '';
       break;
     case 'r0':
     case 'r1':
@@ -197,6 +206,7 @@ export default function Onboarding() {
           </View>
         )}
         <View style={{ gap: space.sm }}>{body}</View>
+        {reaction ? <Reaction key={reaction} text={reaction} /> : null}
       </ScrollView>
       {cta ? (
         <View style={{ paddingHorizontal: space.lg }}>
@@ -207,9 +217,32 @@ export default function Onboarding() {
   );
 }
 
+const COMFORT_REACTION = [
+  '¿Fácil? Entonces vas a ir rapidísimo. Y yo voy a aprender de ti.',
+  'Con alguien que ayuda, todo fluye. Vamos a que no dependas de eso.',
+  'Normal. Los días malos también se entrenan.',
+  'Te entiendo más de lo que crees. Por eso existo.',
+  'Gracias por decirlo. Iremos poco a poco, a tu ritmo.',
+];
+const WHY_REACTION: Record<string, string> = {
+  'Trabajo y entrevistas': 'Vamos a ensayar entrevistas hasta que «háblame de ti» no te dé miedo.',
+  'Hacer amigos': 'Lo más bonito que se puede entrenar. Vamos allá.',
+  'Clase o universidad': 'Clase, grupo, cafetería: ahí es donde empieza todo.',
+  Citas: 'Primeras citas sin silencios raros. Apuntado.',
+  'Confianza en general': 'La confianza viene de practicar. Y practicar es lo que hacemos aquí.',
+};
+
 function Choice({ label, sub, on, onPress }: { label: string; sub?: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress} style={[s.choice, on && s.choiceOn]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      onPress={() => {
+        Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+      style={[s.choice, on && s.choiceOn]}
+    >
       <Text style={[s.choiceText, on && { color: candy.orange.edge }]}>{label}</Text>
       {sub ? <Text style={s.choiceSub}>{sub}</Text> : null}
     </Pressable>

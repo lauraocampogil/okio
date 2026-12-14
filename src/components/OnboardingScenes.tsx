@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { OkioFace, OkioIcon } from './Okio';
 import { PersonAvatar } from './PersonAvatar';
 import { Button } from './ui';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 /**
@@ -290,6 +291,21 @@ function TrialLine({ m }: { m: { who: 'them' | 'you'; text: string; mark?: keyof
 }
 
 const sc = StyleSheet.create({
+  sciPeek: { position: 'absolute', right: space.md, bottom: 84 },
+  sciBody: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.xxl, gap: space.lg, paddingBottom: 100 },
+  sciTitle: { fontFamily: fonts.displayBold, fontSize: size.xxl, color: colors.ink, lineHeight: size.xxl * 1.15 },
+  sciStat: { fontFamily: fonts.displayBold, fontSize: size.lg, color: colors.ink, lineHeight: size.lg * 1.3 },
+  source: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, marginTop: -space.sm },
+  people: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space.md },
+  sciTurn: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: '#FFF4EE', borderRadius: radius.lg, padding: space.md },
+  sciTurnText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.md, color: colors.ink, lineHeight: size.md * 1.35 },
+  gapRow: { flexDirection: 'row', gap: space.lg, alignItems: 'flex-end', height: 260 },
+  gapCol: { flex: 1, gap: space.sm, justifyContent: 'flex-end' },
+  gapTrack: { height: 210, justifyContent: 'flex-end' },
+  gapLabel: { fontFamily: fonts.bodyBold, fontSize: size.sm, color: colors.muted },
+  illustrative: { fontFamily: fonts.body, fontSize: size.xs, color: colors.muted, marginTop: -space.sm },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: '#FFF4EE', borderRadius: radius.lg, padding: space.sm, paddingRight: space.md },
+  reactionText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: size.sm + 1, color: colors.ink, lineHeight: (size.sm + 1) * 1.35 },
   orange: { flex: 1, backgroundColor: candy.orange.top, overflow: 'hidden' },
   white: { flex: 1, backgroundColor: '#FFFFFF' },
   helloTop: { alignItems: 'center', paddingTop: space.xxl * 2, gap: 2 },
@@ -330,3 +346,147 @@ const sc = StyleSheet.create({
   noteBox: { alignSelf: 'flex-end', backgroundColor: '#FFF4EE', borderRadius: radius.md, padding: space.sm, gap: 4, maxWidth: '100%' },
   noteText: { fontFamily: fonts.body, fontSize: size.xs + 1, color: colors.inkSoft, lineHeight: (size.xs + 1) * 1.4 },
 });
+
+/* ------------------------------------------------------------------ 5. science, with feeling */
+
+function Source({ text, v }: { text: string; v: Animated.Value }) {
+  return <Animated.Text style={[sc.source, { opacity: v }]}>{text}</Animated.Text>;
+}
+
+function Person({ on, v }: { on: boolean; v: Animated.Value }) {
+  const c = on ? candy.orange.top : colors.creamDeep;
+  return (
+    <Animated.View style={rise(v, 18)}>
+      <Svg width={44} height={56} viewBox="0 0 44 56">
+        <Circle cx={22} cy={14} r={11} fill={c} />
+        <Path d="M3 56c0-12 8.5-20 19-20s19 8 19 20z" fill={c} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/** "You're not the only one": 1 in 6 people, one by one, one of them lights up. */
+export function LonelyScene({ onNext }: { onNext: () => void }) {
+  const title = useBeat(150, 600);
+  const people = [0, 1, 2, 3, 4, 5].map((n) => useBeat(700 + n * 220, 420, tap)); // eslint-disable-line react-hooks/rules-of-hooks
+  const [lit, setLit] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setLit(true);
+      warn();
+    }, 2200);
+    return () => clearTimeout(t);
+  }, []);
+  const stat = useBeat(2500, 600);
+  const turn = useBeat(3900, 700, success);
+  const cta = useAfter(4500);
+  return (
+    <View style={sc.white}>
+      <View style={sc.sciBody}>
+        <Animated.Text style={[sc.sciTitle, rise(title)]}>No es solo cosa tuya.</Animated.Text>
+        <View style={sc.people}>
+          {people.map((v, n) => (
+            <Person key={n} v={v} on={lit && n === 2} />
+          ))}
+        </View>
+        <Animated.Text style={[sc.sciStat, rise(stat)]}>1 de cada 6 personas en el mundo se siente sola. Entre los jóvenes, 1 de cada 5.</Animated.Text>
+        <Source v={stat} text="Comisión de la OMS sobre Conexión Social, 2025" />
+        <Animated.View style={[sc.sciTurn, rise(turn)]}>
+          <OkioIcon size={44} face="happy" />
+          <Text style={sc.sciTurnText}>No es un defecto. Es una habilidad que nadie nos enseñó. Y las habilidades se entrenan.</Text>
+        </Animated.View>
+      </View>
+      <Animated.View style={[sc.sciPeek, { opacity: cta ? 1 : 0 }]} pointerEvents="none">
+        <OkioFace size={160} face="happy" />
+      </Animated.View>
+      <View style={sc.bottomCta}>{cta ? <Button label="Tiene sentido" onPress={onNext} /> : null}</View>
+    </View>
+  );
+}
+
+/** The liking gap: what you think they thought of you vs what they really thought. */
+export function LikingGapScene({ onNext }: { onNext: () => void }) {
+  const title = useBeat(150, 600);
+  const b1 = useBeat(900, 1100, tap);
+  const b2 = useBeat(2200, 1400, success);
+  const text = useBeat(3700, 600);
+  const cta = useAfter(4300);
+  const bar = (v: Animated.Value, to: number, colour: string) => (
+    <View style={sc.gapTrack}>
+      <Animated.View style={{ height: v.interpolate({ inputRange: [0, 1], outputRange: [0, to] }), backgroundColor: colour, borderRadius: radius.md }} />
+    </View>
+  );
+  return (
+    <View style={sc.white}>
+      <View style={sc.sciBody}>
+        <Animated.Text style={[sc.sciTitle, rise(title)]}>Le caes mejor de lo que crees.</Animated.Text>
+        <View style={sc.gapRow}>
+          <View style={sc.gapCol}>
+            {bar(b1, 110, colors.creamDeep)}
+            <Text style={sc.gapLabel}>Lo que crees que pensó de ti</Text>
+          </View>
+          <View style={sc.gapCol}>
+            {bar(b2, 210, candy.orange.top)}
+            <Text style={[sc.gapLabel, { color: colors.ink }]}>Lo que pensó de verdad</Text>
+          </View>
+        </View>
+        <Text style={sc.illustrative}>Gráfico ilustrativo</Text>
+        <Animated.Text style={[sc.sciStat, rise(text)]}>Tras hablar con alguien nuevo, la gente subestima siempre cuánto le ha gustado a la otra persona. Los científicos lo llaman «liking gap».</Animated.Text>
+        <Source v={text} text="Boothby y otros, Psychological Science, 2018" />
+      </View>
+      <Animated.View style={[sc.sciPeek, { opacity: cta ? 1 : 0 }]} pointerEvents="none">
+        <OkioFace size={160} face="wow" />
+      </Animated.View>
+      <View style={sc.bottomCta}>{cta ? <Button label="Qué alivio" onPress={onNext} /> : null}</View>
+    </View>
+  );
+}
+
+/** The best-supported trick: follow-up questions. Shown in a tiny chat, then the study. */
+export function QuestionsScene({ onNext }: { onNext: () => void }) {
+  const title = useBeat(150, 600);
+  const m1 = useBeat(800, 420, soft);
+  const m2 = useBeat(1600, 420, tap);
+  const tag = useBeat(2300, 500, success);
+  const text = useBeat(3000, 600);
+  const cta = useAfter(3700);
+  return (
+    <View style={sc.white}>
+      <View style={sc.sciBody}>
+        <Animated.Text style={[sc.sciTitle, rise(title)]}>El truco con más ciencia detrás: preguntar.</Animated.Text>
+        <View style={[sc.phone, { marginHorizontal: 0 }]}>
+          <Animated.View style={[{ alignSelf: 'flex-start', maxWidth: '84%' }, rise(m1, 12)]}>
+            <View style={[sc.bubble, sc.bubbleThem]}>
+              <Text style={sc.bubbleText}>Este finde me fui a la montaña.</Text>
+            </View>
+          </Animated.View>
+          <Animated.View style={[{ alignSelf: 'flex-end', maxWidth: '84%', gap: 4 }, rise(m2, 12)]}>
+            <View style={[sc.bubble, sc.bubbleYou]}>
+              <Text style={[sc.bubbleText, { color: '#FFFFFF' }]}>¡Qué bien! ¿A cuál? ¿Qué tal fue?</Text>
+            </View>
+            <Animated.View style={[sc.mark, { backgroundColor: candy.orange.top, alignSelf: 'flex-end', opacity: tag }]}>
+              <Text style={[sc.markText, { color: '#FFFFFF' }]}>✦ Pregunta de seguimiento</Text>
+            </Animated.View>
+          </Animated.View>
+        </View>
+        <Animated.Text style={[sc.sciStat, rise(text)]}>En estudios de Harvard, quien hacía más preguntas de seguimiento caía mejor. En citas rápidas, conseguía más segundas citas.</Animated.Text>
+        <Source v={text} text="Huang y otros, Journal of Personality and Social Psychology, 2017" />
+      </View>
+      <Animated.View style={[sc.sciPeek, { opacity: cta ? 1 : 0 }]} pointerEvents="none">
+        <OkioFace size={160} face="sarcastic" />
+      </Animated.View>
+      <View style={sc.bottomCta}>{cta ? <Button label="Quiero aprenderlo" onPress={onNext} /> : null}</View>
+    </View>
+  );
+}
+
+/** A short line from Okio under the question, after each answer: you feel heard. */
+export function Reaction({ text }: { text: string }) {
+  const v = useBeat(0, 380);
+  return (
+    <Animated.View style={[sc.reaction, rise(v, 10)]}>
+      <OkioIcon size={36} face="happy" />
+      <Text style={sc.reactionText}>{text}</Text>
+    </Animated.View>
+  );
+}
