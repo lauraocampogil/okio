@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { base } from '$app/paths';
   /**
    * Okio, alive: he breathes, blinks on his own, and when you tap or stroke him he
    * switches to his happy pose and lets out a few hearts.
@@ -50,8 +51,8 @@
     if (!reduce) fid();
     // load every frame up front so the first blink doesn't flash
     for (const p of ['bored', 'happy', 'sad', 'sarcastic', 'scared', 'wow']) {
-      new Image().src = `okio/${p}.webp`;
-      if (p !== 'happy') new Image().src = `okio/${p}-blink.webp`;
+      new Image().src = `${base}/okio/${p}.webp`;
+      if (p !== 'happy') new Image().src = `${base}/okio/${p}-blink.webp`;
     }
     return () => { clearTimeout(t); clearTimeout(f); clearTimeout(happyTimer); };
   });
@@ -90,9 +91,9 @@
   <span class="breath"><span class="fidget {fidget}">
     {#key popKey}
       <span class="pop" class:go={popKey > 0}>
-        <img src="okio/{shown}.webp" alt="" draggable="false" width={size} height={size} />
+        <img src="{base}/okio/{shown}.webp" alt="" draggable="false" width={size} height={size} />
         {#if canBlink}
-          <img class="blink" class:on={blinking} src="okio/{shown}-blink.webp" alt="" draggable="false" width={size} height={size} />
+          <img class="blink" class:on={blinking} src="{base}/okio/{shown}-blink.webp" alt="" draggable="false" width={size} height={size} />
         {/if}
       </span>
     {/key}

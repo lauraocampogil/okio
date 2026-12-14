@@ -1,19 +1,15 @@
 <script lang="ts">
+  import { base } from '$app/paths';
   import { joinWaitlist, type JoinResult } from './waitlist';
+  import { copy, type Lang } from './copy';
 
-  let { id, dark = false }: { id: string; dark?: boolean } = $props();
+  let { id, dark = false, lang = 'es' }: { id: string; dark?: boolean; lang?: Lang } = $props();
+  const f = $derived(copy[lang].form);
 
   let email = $state('');
   let busy = $state(false);
   let result: JoinResult | null = $state(null);
 
-  const MESSAGES: Record<JoinResult, string> = {
-    joined: "You're in. Okio is pretending to be calm about it.",
-    already: "You're already on the list. Okio remembers you (he's flattered).",
-    preview: 'Preview mode: the waitlist isn’t connected yet, so nothing was saved.',
-    invalid: 'That email looks a bit off. Try again?',
-    error: 'Something went wrong on our side. Try again in a minute.'
-  };
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
@@ -34,27 +30,27 @@
 <form class="form" class:dark onsubmit={submit} novalidate>
   {#if done}
     <p class="done" role="status">
-      <img src="okio/icon.png" alt="" width="40" height="40" style="border-radius: 10px" />
-      <span>{MESSAGES[result!]}</span>
+      <img src="{base}/okio/icon.png" alt="" width="40" height="40" style="border-radius: 10px" />
+      <span>{f[result!]}</span>
     </p>
   {:else}
-    <label class="sr" for={id}>Email</label>
+    <label class="sr" for={id}>{f.label}</label>
     <div class="row">
       <input
         {id}
         type="email"
         inputmode="email"
         autocomplete="email"
-        placeholder="you@email.com"
+        placeholder={f.placeholder}
         bind:value={email}
         required
         aria-invalid={result === 'invalid'}
         aria-describedby="{id}-msg"
       />
-      <button type="submit" disabled={busy}>{busy ? 'Joining…' : 'Join the waitlist'}</button>
+      <button type="submit" disabled={busy}>{busy ? f.joining : f.join}</button>
     </div>
     <p id="{id}-msg" class="msg" class:bad={result === 'invalid' || result === 'error'} role="status">
-      {#if result}{MESSAGES[result]}{:else}Free early access. No spam: Okio is too shy to email you twice.{/if}
+      {#if result}{f[result]}{:else}{f.hint}{/if}
     </p>
   {/if}
 </form>
