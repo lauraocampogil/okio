@@ -293,6 +293,11 @@ function TrialLine({ m }: { m: { who: 'them' | 'you'; text: string; mark?: keyof
 }
 
 const sc = StyleSheet.create({
+  futureBody: { paddingHorizontal: space.lg, paddingTop: space.xxl, gap: space.md },
+  futureKicker: { fontFamily: fonts.displayBold, fontSize: size.xxl, color: '#FFFFFF', lineHeight: size.xxl * 1.15, marginBottom: space.sm },
+  futureLine: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: radius.lg, padding: space.md },
+  futureTick: { fontFamily: fonts.displayBold, fontSize: size.lg, color: '#FFFFFF' },
+  futureText: { flex: 1, fontFamily: fonts.displayBold, fontSize: size.md + 1, color: '#FFFFFF', lineHeight: (size.md + 1) * 1.3 },
   sciPeek: { position: 'absolute', right: space.md, bottom: 84 },
   sciBody: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.xxl, gap: space.lg, paddingBottom: 100 },
   sciTitle: { fontFamily: fonts.displayBold, fontSize: size.xxl, color: colors.ink, lineHeight: size.xxl * 1.15 },
@@ -490,5 +495,32 @@ export function Reaction({ text }: { text: string }) {
       <OkioIcon size={36} face="happy" />
       <Text style={sc.reactionText}>{text}</Text>
     </Animated.View>
+  );
+}
+
+/* ------------------------------------------------------------------ 6. you, in 30 days */
+
+/** The feeling first: a short look at you in 30 days, one line at a time, each felt as a tap. */
+export function FutureScene({ name, lines, onNext }: { name: string; lines: string[]; onNext: () => void }) {
+  const title = useBeat(200, 700, soft);
+  const items = lines.map((_, n) => useBeat(1100 + n * 750, 520, tap)); // eslint-disable-line react-hooks/rules-of-hooks
+  const okio = useBeat(1100 + lines.length * 750 + 300, 700, success);
+  const cta = useAfter(1100 + lines.length * 750 + 900);
+  return (
+    <View style={sc.orange}>
+      <View style={sc.futureBody}>
+        <Animated.Text style={[sc.futureKicker, rise(title)]}>{name ? `${name}, dentro de 30 días…` : 'Dentro de 30 días…'}</Animated.Text>
+        {lines.map((l, n) => (
+          <Animated.View key={l} style={[sc.futureLine, rise(items[n], 18)]}>
+            <Text style={sc.futureTick}>✓</Text>
+            <Text style={sc.futureText}>{l}</Text>
+          </Animated.View>
+        ))}
+      </View>
+      <Animated.View style={[sc.helloOkio, { opacity: okio, transform: [{ translateY: okio.interpolate({ inputRange: [0, 1], outputRange: [200, 0] }) }] }]}>
+        <OkioFace size={260} face="wow" />
+      </Animated.View>
+      <View style={sc.bottomCta}>{cta ? <Button label="Quiero eso" colour="ink" onPress={onNext} /> : null}</View>
+    </View>
   );
 }

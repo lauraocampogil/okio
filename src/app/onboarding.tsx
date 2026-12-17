@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Body, Button, Surface, Title } from '@/components/ui';
 import { Okio, OkioIcon, OkioSays } from '@/components/Okio';
-import { HelloScene, HowItWorksScene, LikingGapScene, LonelyScene, PlanScene, QuestionsScene, Reaction, TrialScene } from '@/components/OnboardingScenes';
+import { FutureScene, HelloScene, HowItWorksScene, LikingGapScene, LonelyScene, PlanScene, QuestionsScene, Reaction, TrialScene } from '@/components/OnboardingScenes';
 import { Paywall } from '@/components/Paywall';
 import { track } from '@/services/analytics';
 import { BackIcon } from '@/components/icons';
@@ -17,7 +17,7 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 type Answers = { name: string; focus: string; why: string; comfort: number; hard: string[]; minutes: number; reading: StyleId[]; };
 
-const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'sci1', 'cuesta', 'sci2', 'minutos', 'sci3', 'demo', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'plan', 'prueba', 'plus'] as const;
+const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'sci1', 'cuesta', 'sci2', 'minutos', 'sci3', 'demo', 'r0', 'r1', 'r2', 'r3', 'carta', 'pacto', 'futuro', 'plan', 'prueba', 'plus'] as const;
 
 /**
  * First launch: get to know the person (what to improve, why, how it feels, what's hard, time),
@@ -73,6 +73,7 @@ export default function Onboarding() {
         ]}
       />,
     );
+  if (step === 'futuro') return full(candy.orange.top, <FutureScene name={a.name.trim()} lines={futureLines(a.focus, a.why)} onNext={next} />);
   if (step === 'prueba')
     return full(
       '#FFFFFF',
@@ -227,6 +228,22 @@ export default function Onboarding() {
       ) : null}
     </View>
   );
+}
+
+/** You, in 30 days: concrete moments that match what they told Okio. */
+function futureLines(focus: string, why: string): string[] {
+  const byWhy: Record<string, string> = {
+    'Trabajo y entrevistas': 'Te piden que hables de ti y sabes exactamente qué contar.',
+    'Hacer amigos': 'Alguien te propone quedar otra vez. Y dices que sí.',
+    'Clase o universidad': 'Hablas en clase sin que te tiemble la voz.',
+    Citas: 'La cita se alarga porque ninguno quiere que acabe.',
+    'Confianza en general': 'Ya no ensayas las frases en la ducha. Te salen.',
+  };
+  return [
+    'Saludas a alguien nuevo sin pensarlo dos veces.',
+    'Cuando hay un silencio, sabes cómo seguir.',
+    byWhy[why] ?? 'Vuelves a casa pensando «qué bien ha ido».',
+  ];
 }
 
 const COMFORT_REACTION = [

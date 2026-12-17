@@ -136,9 +136,11 @@
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-copy">
+      <p class="kicker hero-kicker">{t.heroKicker}</p>
       <h1>{#each t.heroWords as w, i}<span class="mask"><span class="w" class:accent={i >= t.accentFrom}>{w}</span></span>{' '}{/each}</h1>
       <p class="lead">{t.lead}</p>
       <div class="form-wrap" id="join"><WaitlistForm id="email-top" {lang} /></div>
+      <ul class="outcomes">{#each t.outcomes as o}<li>{o}</li>{/each}</ul>
     </div>
 
     <div class="wrap">

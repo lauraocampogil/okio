@@ -25,11 +25,12 @@ const FALLBACK: Record<PlanId, StorePrice> = {
   month: { total: '12,99 €', perWeek: '3,00 €' },
 };
 
+// what you get, said as how you'll feel: the outcome first, the feature underneath
 const perks = [
-  { title: 'Conversaciones ilimitadas', sub: 'Con personas que parecen reales: citas, entrevistas, gente nueva.' },
-  { title: 'Tu análisis, mensaje a mensaje', sub: 'Brillante, bien o mejorable, y cómo decirlo mejor.' },
-  { title: 'Prepara lo que tienes delante', sub: 'Cuéntale a Okio tu entrevista o tu cita y la ensayáis.' },
-  { title: 'Lo que fallas, vuelve', sub: 'Okio repite contigo lo que te cuesta hasta que sale solo.' },
+  { title: 'Conversaciones que fluyen', sub: 'Practicas cada día con personas que parecen reales, sin miedo a quedar mal.' },
+  { title: 'Saber siempre qué decir', sub: 'Okio analiza cada mensaje y te da la frase que funciona.' },
+  { title: 'Llegar con calma a lo importante', sub: 'Ensayas tu cita o tu entrevista de mañana con Okio.' },
+  { title: 'Que se quede para siempre', sub: 'Lo que te cuesta vuelve hasta que te sale sin pensar.' },
 ];
 
 export function Paywall({ onDone, name, goal }: { onDone: () => void; name?: string; goal?: string }) {
@@ -93,8 +94,8 @@ export function Paywall({ onDone, name, goal }: { onDone: () => void; name?: str
           <OkioFace size={120} face="wow" />
         </Appear>
         <Appear delay={120}>
-          <Text style={s.title}>{name ? `${name}, tu plan está listo` : 'Tu plan está listo'}</Text>
-          <Text style={s.sub}>{goal ? `Practica «${goal.toLowerCase()}» antes de que pase de verdad.` : 'Practica la conversación antes de tenerla.'}</Text>
+          <Text style={s.title}>{name ? `${name}, en 30 días vas a hablar distinto` : 'En 30 días vas a hablar distinto'}</Text>
+          <Text style={s.sub}>{goal ? `«${goal}», sin nervios. Empieza hoy.` : 'Entra en cualquier sitio sabiendo qué decir.'}</Text>
         </Appear>
 
         <View style={s.perks}>
