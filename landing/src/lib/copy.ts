@@ -43,8 +43,8 @@ const es = {
   },
   f2: {
     kicker: 'Tu conversación del día',
-    title: 'Ensaya con personas que parecen reales.',
-    body: 'Cada conversación tiene principio y final. Después Okio la analiza como una partida de ajedrez: brillante, bien o mejorable, con la frase que habría funcionado. Lo que fallas vuelve hasta que te sale solo.',
+    title: 'De ensayar a hablar con gente de verdad.',
+    body: 'Primero practicas con personas que parecen reales, y Okio analiza cada mensaje. Cuando te sientas a punto, te une con personas reales que también están practicando.',
     them1: 'Esta cola no avanza.',
     me: 'Ya ves. ¿Tú qué vas a pedir?',
     them2: 'Un flat white. Lo necesito para sobrevivir a la reunión.',
@@ -85,7 +85,7 @@ const es = {
   faq: [
     ['¿Cuándo sale Okio?', 'Muy pronto, en iPhone y Android. Quien esté en la lista de espera entra primero.'],
     ['¿Es gratis?', 'Puedes empezar gratis. Quien esté en la lista tendrá acceso antes y una ventaja de miembro fundador.'],
-    ['¿Con quién practico las conversaciones?', 'Con personajes de IA en situaciones reales: una primera cita, una entrevista, un compañero nuevo, una fiesta. Nadie te juzga, y al final Okio analiza cada mensaje que enviaste.'],
+    ['¿Con quién practico las conversaciones?', 'Con personajes de IA en situaciones reales: una primera cita, una entrevista, un compañero nuevo, una fiesta. Nadie te juzga, y al final Okio analiza cada mensaje. Después, Okio te une con personas reales que también están practicando.'],
     ['¿En qué idiomas está?', 'En español y en inglés. Lo eliges al empezar.'],
     ['¿Okio es terapia?', 'No. Okio es un coach para las habilidades sociales del día a día. Si la ansiedad te está quitando la vida, habla con un profesional. Okio también se haría bola, y no pasa nada.'],
   ] as [string, string][],
@@ -144,8 +144,8 @@ const en: typeof es = {
   },
   f2: {
     kicker: 'Your daily conversation',
-    title: 'Rehearse with people who feel real.',
-    body: 'Every conversation has a start and an end. Then Okio reviews it like a chess game: brilliant, good or could be better, with the line that would have worked. What you miss comes back until it sticks.',
+    title: 'From rehearsing to talking to real people.',
+    body: 'First you practise with people who feel real, and Okio reviews every message. When you’re ready, Okio matches you with real people who are practising too.',
     them1: 'This queue is taking forever.',
     me: 'Honestly. What are you getting?',
     them2: 'Flat white. I need it to survive this meeting.',
@@ -186,7 +186,7 @@ const en: typeof es = {
   faq: [
     ['When does Okio launch?', 'Soon, on iPhone and Android. People on the waitlist get in first.'],
     ['Is it free?', 'You can start for free. Waitlist members get early access and a founding-member perk at launch.'],
-    ['Who do I practise conversations with?', 'With AI characters in realistic situations: a first date, a job interview, a new colleague, a party. Nobody judges you, and at the end Okio reviews every message you sent.'],
+    ['Who do I practise conversations with?', 'With AI characters in realistic situations: a first date, a job interview, a new colleague, a party. Nobody judges you, and Okio reviews every message. Then Okio matches you with real people who are practising too.'],
     ['Which languages?', 'English and Spanish. You choose when you start.'],
     ['Is Okio therapy?', 'No. Okio is a coach for everyday social skills. If anxiety is running your life, please talk to a professional. Okio would curl into a ball too, and that’s okay.'],
   ],
