@@ -1,0 +1,10 @@
+// Cloudflare Workers (static assets) for the Okio landing.
+// Build: npm run build (writes ./build). Deploy: npx wrangler deploy.
+{
+  "name": "okio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build",
+    "html_handling": "auto-trailing-slash"
+  }
+}
