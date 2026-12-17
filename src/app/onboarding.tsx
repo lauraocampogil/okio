@@ -26,7 +26,8 @@ const STEPS = ['hola', 'bola', 'nombre', 'foco', 'para', 'comodidad', 'sci1', 'c
  */
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
-  const { completeOnboarding } = useProgress();
+  const { completeOnboarding, finishPractice } = useProgress();
+  const [trialScore, setTrialScore] = useState<number | null>(null);
   const [i, setI] = useState(0);
   const [a, setA] = useState<Answers>({ name: '', focus: '', why: '', comfort: -1, hard: [], minutes: 0, reading: [] });
   const step = STEPS[i];
@@ -42,6 +43,8 @@ export default function Onboarding() {
 
   const finish = () => {
     completeOnboarding({ name: a.name.trim() || 'Tú', okioName: 'Okio', focus: a.focus, why: a.why, comfort: a.comfort, hard: a.hard, minutes: a.minutes, style });
+    // you land on Hoy with progress already made: the first conversation counts, day 1 of the streak
+    if (trialScore !== null) finishPractice('cola-cafe', trialScore);
     router.replace('/');
   };
 
@@ -70,7 +73,16 @@ export default function Onboarding() {
         ]}
       />,
     );
-  if (step === 'prueba') return full('#FFFFFF', <TrialScene onNext={next} />);
+  if (step === 'prueba')
+    return full(
+      '#FFFFFF',
+      <TrialScene
+        onNext={(score) => {
+          setTrialScore(score);
+          next();
+        }}
+      />,
+    );
 
   let okio = '';
   let reaction = '';

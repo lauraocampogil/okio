@@ -210,17 +210,19 @@ const MARK_LOOK = {
 };
 
 /** Two quick turns with Marta: pick what you'd say, Okio marks it, Marta answers. Then the takeaway. */
-export function TrialScene({ onNext }: { onNext: () => void }) {
+export function TrialScene({ onNext }: { onNext: (score: number) => void }) {
   const [t, setT] = useState(0);
   const [log, setLog] = useState<{ who: 'them' | 'you'; text: string; mark?: keyof typeof MARK_LOOK; note?: string }[]>([{ who: 'them', text: TRIAL[0].them }]);
   const [waiting, setWaiting] = useState(false);
   const finished = t >= TRIAL.length;
+  const [points, setPoints] = useState<number[]>([]);
 
   const pick = (o: Turn['options'][number]) => {
     if (waiting) return;
     setWaiting(true);
     tap();
     setLog((l) => [...l, { who: 'you', text: o.text }]);
+    setPoints((ps) => [...ps, o.mark === 'brillante' ? 100 : o.mark === 'bien' ? 70 : 40]);
     setTimeout(() => {
       o.mark === 'mejorable' ? warn() : success();
       setLog((l) => l.map((m, k) => (k === l.length - 1 ? { ...m, mark: o.mark, note: o.note } : m)));
@@ -251,8 +253,8 @@ export function TrialScene({ onNext }: { onNext: () => void }) {
       <View style={sc.trialBottom}>
         {finished ? (
           <View style={{ gap: space.md }}>
-            <Text style={sc.trialDone}>Así es cada día con Okio: una situación real, y en la app escribes tú lo que quieras.</Text>
-            <Button label="Seguir" onPress={onNext} />
+            <Text style={sc.trialDone}>¡Primera conversación hecha! Ya cuenta como tu día 1. En la app escribes tú lo que quieras.</Text>
+            <Button label="Seguir" onPress={() => onNext(Math.round(points.reduce((x, y) => x + y, 0) / Math.max(1, points.length)))} />
           </View>
         ) : (
           <View style={{ gap: space.sm, opacity: waiting ? 0.4 : 1 }}>

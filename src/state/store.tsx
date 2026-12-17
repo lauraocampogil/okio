@@ -87,6 +87,8 @@ export type Progress = {
   lastPlay: number;
   /** Best score per practice conversation (0–100). */
   practiced: Record<string, number>;
+  /** What was done today, for the "Tu día" ring on Hoy: one conversation, one lesson, one real mission. */
+  day?: { day: string; talk: boolean; lesson: boolean; mission: boolean };
   adventure: { until: number; storyId: number; coins: number } | null;
   lastStory: { storyId: number; coins: number } | null;
   settings: Settings;
@@ -107,7 +109,7 @@ export function today(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
-function daysBetween(a: string, b: string) {
+export function daysBetween(a: string, b: string) {
   const [ay, am, ad] = a.split('-').map(Number);
   const [by, bm, bd] = b.split('-').map(Number);
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
@@ -184,6 +186,13 @@ function checkStreak(p: Progress): Progress {
 }
 
 /** Record today as an active day (a lesson or a real mission was finished). */
+/** Ticks one part of today's ring (resets on a new day). */
+function tick(p: Progress, part: 'talk' | 'lesson' | 'mission'): Progress {
+  const t = today();
+  const d = p.day?.day === t ? p.day : { day: t, talk: false, lesson: false, mission: false };
+  return { ...p, day: { ...d, [part]: true } };
+}
+
 function markActive(p: Progress): Progress {
   const t = today();
   if (p.lastActiveDay === t) return p;
@@ -322,7 +331,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         const first = !p.lessonsDone.includes(id);
         const coins = first ? REWARD.lesson + (mistakes === 0 ? REWARD.perfect : 0) : 2;
         const streakUp = p.lastActiveDay !== today();
-        update((cur) => cheer(markActive(earn({ ...cur, lessonsDone: first ? [...cur.lessonsDone, id] : cur.lessonsDone }, coins)), 10, first ? 10 : 2));
+        update((cur) => cheer(tick(markActive(earn({ ...cur, lessonsDone: first ? [...cur.lessonsDone, id] : cur.lessonsDone }, coins)), 'lesson'), 10, first ? 10 : 2));
         track('lesson_done', { lesson: id, mistakes, first });
         return { coins, streakUp };
       },
@@ -331,7 +340,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         update((cur) =>
           cur.missionsDone.includes(id)
             ? cur
-            : cheer(markActive(earn({ ...cur, missionsDone: [...cur.missionsDone, id], battery: BATTERY_MAX, batteryAt: Date.now() }, REWARD.mission)), 20, 25),
+            : cheer(tick(markActive(earn({ ...cur, missionsDone: [...cur.missionsDone, id], battery: BATTERY_MAX, batteryAt: Date.now() }, REWARD.mission)), 'mission'), 20, 25),
         );
       },
       openChest: () => {
@@ -345,7 +354,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       finishPractice: (id, score) => {
         const first = p.practiced?.[id] === undefined;
         const coins = first ? 20 : score > (p.practiced?.[id] ?? 0) ? 5 : 0;
-        update((cur) => cheer(markActive(earn({ ...cur, practiced: { ...(cur.practiced ?? {}), [id]: Math.max(score, cur.practiced?.[id] ?? 0) } }, coins)), 15, 20));
+        update((cur) => cheer(tick(markActive(earn({ ...cur, practiced: { ...(cur.practiced ?? {}), [id]: Math.max(score, cur.practiced?.[id] ?? 0) } }, coins)), 'talk'), 15, 20));
         track('practice_done', { scenario: id, score });
         return coins;
       },

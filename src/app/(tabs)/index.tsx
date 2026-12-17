@@ -11,6 +11,7 @@ import { CoinIcon } from '@/components/icons';
 import { worlds } from '@/data/worlds';
 import { practiceOfTheDay } from '@/data/practice';
 import { PersonAvatar } from '@/components/PersonAvatar';
+import { DayRing } from '@/components/DayRing';
 import { dares, seasonRewards } from '@/data/dares';
 import { REWARD, today, useProgress } from '@/state/store';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
@@ -19,6 +20,7 @@ import { candy, colors, fonts, radius, size, space } from '@/theme';
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
   const daily = practiceOfTheDay();
+  const todayKey = today();
   const { p, openChest, setDare, finishDare, finishMission, claimSeason } = useProgress();
   const [chestWin, setChestWin] = useState<number | null>(null);
   const [spinning, setSpinning] = useState(false);
@@ -82,6 +84,8 @@ export default function TodayScreen() {
           <Title>Hoy</Title>
           <StatPill label="Monedas" value={p.coins} icon={<CoinIcon />} />
         </View>
+
+        <DayRing talk={!!(p.day?.day === todayKey && p.day.talk)} lesson={!!(p.day?.day === todayKey && p.day.lesson)} mission={!!(p.day?.day === todayKey && p.day.mission)} streak={p.streak} />
 
         {/* 0. the daily conversation: the main thing in Okio */}
         <Pressable accessibilityRole="button" accessibilityLabel={`Tu conversación de hoy: ${daily.title}, con ${daily.name}`} onPress={() => router.push(`/practica/${daily.id}`)} style={styles.daily}>

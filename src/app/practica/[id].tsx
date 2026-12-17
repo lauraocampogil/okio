@@ -19,7 +19,8 @@ const MARKS: Record<Mark, { label: string; bg: string; fg: string }> = {
 };
 import { PersonAvatar } from '@/components/PersonAvatar';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
-import { useProgress } from '@/state/store';
+import { daysBetween, today, useProgress } from '@/state/store';
+import { StreakCelebration } from '@/components/StreakCelebration';
 import { candy, colors, fonts, radius, size, space } from '@/theme';
 
 /**
@@ -30,7 +31,8 @@ export default function Practice() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const sc = (id === 'propia' ? preparedScenario() : null) ?? scenarios.find((s) => s.id === id) ?? scenarios[0];
   const insets = useSafeAreaInsets();
-  const { finishPractice } = useProgress();
+  const { finishPractice, p: prog } = useProgress();
+  const [streakNow, setStreakNow] = useState<number | null>(null);
   const [phase, setPhase] = useState<'brief' | 'chat' | 'review'>('brief');
   const [history, setHistory] = useState<Msg[]>([]);
   const [tips, setTips] = useState<Record<number, string>>({});
@@ -74,6 +76,8 @@ export default function Practice() {
     const r = await review(sc, history);
     setTyping(false);
     setResult(r);
+    // first thing done today: the streak goes up, and the result opens with a celebration
+    if (prog.lastActiveDay !== today()) setStreakNow(prog.lastActiveDay && daysBetween(prog.lastActiveDay, today()) === 1 ? prog.streak + 1 : 1);
     setCoins(finishPractice(sc.id, r.score));
     setPhase('review');
   };
@@ -106,7 +110,7 @@ export default function Practice() {
   }
 
   if (phase === 'review' && result) {
-    return <Result sc={sc.title} history={history} result={result} coins={coins} onAgain={() => { setHistory([]); setTips({}); setDone(false); setResult(null); setPhase('brief'); }} />;
+    return <Result sc={sc.title} history={history} result={result} coins={coins} streak={streakNow} onAgain={() => { setHistory([]); setTips({}); setDone(false); setResult(null); setPhase('brief'); }} />;
   }
 
   return (
@@ -230,7 +234,7 @@ function Dots() {
   );
 }
 
-function Result({ sc, history, result, coins, onAgain }: { sc: string; history: Msg[]; result: Review; coins: number; onAgain: () => void }) {
+function Result({ sc, history, result, coins, streak, onAgain }: { sc: string; history: Msg[]; result: Review; coins: number; streak: number | null; onAgain: () => void }) {
   const yours = history.filter((m) => m.from === 'you');
   const insets = useSafeAreaInsets();
   const score = useCountUp(result.score, 1100);
@@ -238,6 +242,7 @@ function Result({ sc, history, result, coins, onAgain }: { sc: string; history: 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.lg }]}>
       <ScrollView contentContainerStyle={styles.resultBody} showsVerticalScrollIndicator={false}>
+        {streak ? <StreakCelebration days={streak} /> : null}
         <OkioSays text={result.okio} tail="bottom" style={styles.briefSays} />
         <Okio pose="wave" size={150} face={great ? 'wow' : result.score >= 40 ? 'happy' : 'sad'} mood={great ? 'party' : 'idle'} />
         <Appear delay={200}>
