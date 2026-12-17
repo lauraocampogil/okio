@@ -51,12 +51,23 @@ h3 { font-size: 26px; letter-spacing: -0.02em; }
 .nav-cta { text-decoration: none; background: var(--orange); color: #fff; border-radius: 999px; padding: 13px 22px; font: 800 15px/1 var(--display); transition: transform 0.15s; }
 .nav-cta:active { transform: scale(0.97); }
 .nav-right { display: flex; align-items: center; gap: 8px; }
-.lang { text-decoration: none; color: var(--ink); font: 800 14px/1 var(--display); padding: 12px 12px; border-radius: 999px; background: var(--card); }
+.lang-menu { position: relative; }
+.lang-btn { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 14px; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); font: 800 14px/1 var(--display); cursor: pointer; }
+.lang-btn svg { transition: transform 0.2s; }
+.lang-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+.lang-list { position: absolute; right: 0; top: calc(100% + 8px); min-width: 160px; margin: 0; padding: 6px; list-style: none; background: #fff; border-radius: 18px; border: 1px solid rgba(35, 33, 42, 0.08); box-shadow: 0 12px 30px rgba(35, 33, 42, 0.12); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 0.18s, transform 0.18s; }
+.lang-list.open { opacity: 1; transform: none; pointer-events: auto; }
+.lang-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 12px; text-decoration: none; color: var(--ink); font: 700 15px/1 var(--body); }
+.lang-list a:hover, .lang-list a[aria-current='true'] { background: var(--card); }
+.lang-list a[aria-current='true']::after { content: '✓'; color: var(--orange); font-weight: 800; }
+/* the email box glows briefly when you arrive from "Apúntate" */
+.form-wrap.focus-glow { animation: glow 1.4s ease-out; border-radius: 999px; }
+@keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(255, 122, 61, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(255, 122, 61, 0); } }
 
 /* hero */
 .hero { padding: 150px 0 40px; }
 .hero-copy { text-align: center; display: flex; flex-direction: column; align-items: center; }
-.hero h1 { font-size: clamp(48px, 8vw, 112px); max-width: 12ch; margin-bottom: 26px; }
+.hero h1 { font-size: clamp(38px, 5.4vw, 72px); max-width: 14ch; margin-bottom: 22px; }
 .hero h1 .accent { color: var(--orange); }
 .lead { font-size: clamp(18px, 1.7vw, 21px); color: var(--ink-soft); max-width: 44ch; margin: 0 0 30px; }
 .form-wrap { width: 100%; display: flex; justify-content: center; }
@@ -123,7 +134,8 @@ h3 { font-size: 26px; letter-spacing: -0.02em; }
 .f-copy h2 { font-size: clamp(34px, 4.4vw, 58px); color: var(--ink); margin-bottom: 18px; }
 .f-copy > p:last-child { color: var(--ink-soft); font-size: 19px; max-width: 42ch; margin: 0; }
 .f-visual { position: relative; display: grid; place-items: center; padding-top: 90px; }
-.peek { position: absolute; top: 0; left: 50%; margin-left: -75px; width: 150px; z-index: 0; }
+.peek { position: absolute; top: 0; left: 50%; margin-left: -75px; width: 150px; height: 110px; overflow: hidden; z-index: 0; }
+.peek-in { will-change: transform; }
 .peek :global(.okio) { width: 150px; height: 150px; }
 .phone {
   position: relative; z-index: 1; width: min(380px, 100%); background: var(--card); border-radius: 40px; padding: 28px 22px;

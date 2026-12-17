@@ -13,8 +13,25 @@
   import { copy, type Lang } from '$lib/copy';
 
   let { lang }: { lang: Lang } = $props();
+  let langOpen = $state(false);
+  let langMenu: HTMLDivElement | undefined = $state();
+  onMount(() => {
+    const close = (e: MouseEvent) => { if (langMenu && !langMenu.contains(e.target as Node)) langOpen = false; };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') langOpen = false; };
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', esc); };
+  });
   const t = $derived(copy[lang]);
   onMount(() => { document.documentElement.lang = t.htmlLang; });
+  function focusJoin() {
+    const wrap = document.querySelector('#join');
+    const input = wrap?.querySelector('input');
+    input?.focus({ preventScroll: true });
+    wrap?.classList.remove('focus-glow');
+    void (wrap as HTMLElement | null)?.offsetWidth;
+    wrap?.classList.add('focus-glow');
+  }
 
   /* the scroll story: a value from 0 (before Okio) to 1 (after), driven by the scroll */
   let story = $state(0);
@@ -41,8 +58,14 @@
         gsap.ticker.lagSmoothing(0);
         document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
           a.addEventListener('click', (e) => {
-            const el = document.querySelector(a.getAttribute('href')!);
-            if (el) { e.preventDefault(); lenis!.scrollTo(el as HTMLElement, { offset: -90 }); }
+            const href = a.getAttribute('href')!;
+            const el = document.querySelector(href);
+            if (!el) return;
+            e.preventDefault();
+            if (href === '#join') {
+              // the whole hero in view (title, text and form), then the email box lights up
+              lenis!.scrollTo(0, { duration: 1.1, onComplete: () => focusJoin() });
+            } else lenis!.scrollTo(el as HTMLElement, { offset: -90 });
           })
         );
       }
@@ -83,7 +106,7 @@
             scrollTrigger: { trigger: row, start: 'top 70%' }
           });
           gsap.to(row.querySelector('.f-visual'), { y: -60, ease: 'none', scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true } });
-          gsap.fromTo(row.querySelector('.peek'), { yPercent: 80 }, { yPercent: 0, ease: 'power3.out', duration: 1, scrollTrigger: { trigger: row, start: 'top 55%' } });
+          gsap.fromTo(row.querySelector('.peek-in'), { yPercent: 105 }, { yPercent: 0, ease: 'power2.out', duration: 0.9, delay: 0.45, scrollTrigger: { trigger: row.querySelector('.phone'), start: 'top 70%' } });
         });
 
         // the row of Okios slides sideways as you scroll
@@ -127,7 +150,16 @@
 <header class="nav">
   <a class="brand" href="#top" aria-label={t.home}><img class="app-icon" src="{base}/okio/icon.png" alt="" width="36" height="36" /><Logo size={30} /></a>
   <div class="nav-right">
-    <a class="lang" href="{base}/{lang === 'es' ? 'en' : ''}" hreflang={lang === 'es' ? 'en' : 'es'} aria-label={t.other.name}>{t.other.label}</a>
+    <div class="lang-menu" bind:this={langMenu}>
+      <button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded={langOpen} onclick={() => (langOpen = !langOpen)} aria-label={lang === 'es' ? 'Idioma' : 'Language'}>
+        {lang === 'es' ? 'ES' : 'EN'}
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <ul class="lang-list" class:open={langOpen} role="listbox">
+        <li><a href="{base}/" hreflang="es" aria-current={lang === 'es'}>Español</a></li>
+        <li><a href="{base}/en" hreflang="en" aria-current={lang === 'en'}>English</a></li>
+      </ul>
+    </div>
     <a class="nav-cta" href="#join">{t.join}</a>
   </div>
 </header>
@@ -200,7 +232,7 @@
         <p>{t.f1.body}</p>
       </div>
       <div class="f-visual">
-        <div class="peek"><Okio pose="wow" size={150} pettable={false} /></div>
+        <div class="peek" aria-hidden="true"><div class="peek-in"><Okio pose="wow" size={150} pettable={false} /></div></div>
         <div class="phone">
           <p class="ph-q">{t.f1.q}</p>
           <p class="ph-opt">{t.f1.opts[0]}</p>
@@ -218,7 +250,7 @@
         <p>{t.f2.body}</p>
       </div>
       <div class="f-visual">
-        <div class="peek"><Okio pose="sarcastic" size={150} pettable={false} /></div>
+        <div class="peek" aria-hidden="true"><div class="peek-in"><Okio pose="sarcastic" size={150} pettable={false} /></div></div>
         <div class="phone chat">
           <p class="c-them"><b>Marta</b>{t.f2.them1}</p>
           <p class="c-me">{t.f2.me}</p>
@@ -235,7 +267,7 @@
         <p>{t.f3.body}</p>
       </div>
       <div class="f-visual">
-        <div class="peek"><Okio pose="happy" size={150} pettable={false} /></div>
+        <div class="peek" aria-hidden="true"><div class="peek-in"><Okio pose="happy" size={150} pettable={false} /></div></div>
         <div class="phone mission">
           <p class="m-tag">{t.f3.tag}</p>
           <p class="m-title">{t.f3.mission}</p>
