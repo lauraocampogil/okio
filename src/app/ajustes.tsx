@@ -131,7 +131,7 @@ export default function Settings() {
         </Group>
 
         {msg ? <Text style={s.msg}>{msg}</Text> : null}
-        <Text style={s.version}>Okio {version}</Text>
+        <Text style={s.version}>Okio {version} · Hecho por Unix Creative Studio en Bruselas</Text>
       </ScrollView>
     </View>
   );

@@ -333,5 +333,5 @@
 <footer class="foot wrap">
   <span class="brand small"><Logo size={22} /></span>
   <span>{t.foot}</span>
-  <span>© 2026 Okio</span>
+  <span>{t.madeBy} <a class="studio" href="https://unixcreativestudio.com" target="_blank" rel="noopener">Unix Creative Studio</a> · © 2026 Okio</span>
 </footer>

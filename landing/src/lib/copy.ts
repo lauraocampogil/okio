@@ -92,6 +92,7 @@ const es = {
   finalTitle: 'La próxima conversación importante va a salir bien.',
   finalSub: 'Apúntate a la lista de espera y prueba Okio antes que nadie.',
   foot: 'Hecho en Bruselas por personas que también fingen llamadas.',
+  madeBy: 'Una app de',
   form: {
     label: 'Correo',
     placeholder: 'tu@correo.com',
@@ -193,6 +194,7 @@ const en: typeof es = {
   finalTitle: 'Your next important conversation is going to go well.',
   finalSub: 'Join the waitlist and get Okio before everyone else.',
   foot: 'Made in Brussels by humans who also fake phone calls.',
+  madeBy: 'An app by',
   form: {
     label: 'Email',
     placeholder: 'you@email.com',
